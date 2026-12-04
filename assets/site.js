@@ -5,6 +5,8 @@
     skip:['본문으로 건너뛰기','Đến nội dung chính','Skip to content','跳到主要内容','Үндсэн агуулга руу'],
     nav:['주 메뉴','Điều hướng chính','Main navigation','主导航','Үндсэн цэс'],
     home:['홈','Trang chủ','Home','首页','Нүүр'],
+    admin:['관리자','Quản trị','Admin','管理','Удирдлага'],
+    startSurvey:['설문 시작','Bắt đầu khảo sát','Start the survey','开始问卷','Судалгааг эхлэх'],
     survey:['설문','Khảo sát','Survey','问卷','Асуулга'],
     explore:['탐색','Khám phá','Explore','探索','Судлах'],
     story:['데이터 스토리','Câu chuyện dữ liệu','Data Story','数据故事','Өгөгдлийн өгүүлэмж'],

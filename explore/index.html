@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>탐색 · Music Healing DNA 2.0</title>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://script.google.com https://script.googleusercontent.com">
+<link rel="stylesheet" href="../assets/site.css"><script src="../assets/site.js" defer></script>
+<link rel="stylesheet" href="../assets/results.css"><script src="../assets/results.js" defer></script><link rel="stylesheet" href="../assets/explore.css"><script src="../assets/explore.js" defer></script></head><body><a class="skip" href="#main" data-text="skip">본문으로 건너뛰기</a>
+<header class="site-shell"><div class="top">
+<a class="brand" href="../">Music Healing DNA 2.0</a><nav id="main-nav" class="nav" aria-label="주 메뉴"><a href="../" data-text="home">홈</a><a href="../survey/" data-text="survey">설문</a><a href="../explore/" aria-current="page" data-text="explore">탐색</a><a href="../story/" data-text="story">데이터 스토리</a><a class="admin-link" href="../admin/"><span aria-hidden="true">🔒</span> <span data-text="admin">관리자</span></a></nav>
+<div class="language"><select id="language" aria-label="언어 / Language"><option value="ko">한국어</option><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh">简体中文</option><option value="mn">Монгол</option></select></div></div></header>
+<main id="main"><p class="eyebrow">Listening Constellation</p>
+<h1 data-text="explore">탐색</h1><p data-text="exploreDetail">설문에 사용된 음악 장르와 청취 목적을 살펴보세요.</p>
+<section class="public-results" aria-labelledby="explore-results-heading">
+<h2 data-results-heading id="explore-results-heading">공개 연구 결과</h2>
+<p id="public-results-status" class="results-note" role="status">공개 통계를 불러오는 중입니다.</p>
+<div class="explore-tabs" role="tablist" aria-label="탐색 모드">
+<button type="button" role="tab" id="tab-genre" aria-controls="genre" aria-selected="true" tabindex="0">장르 우주</button>
+<button type="button" role="tab" id="tab-stress" aria-controls="stress" aria-selected="false" tabindex="-1">스트레스 궤도</button>
+<button type="button" role="tab" id="tab-generation" aria-controls="generation" aria-selected="false" tabindex="-1">세대별 스펙트럼</button>
+<button type="button" role="tab" id="tab-culture" aria-controls="culture" aria-selected="false" tabindex="-1">문화적 공명</button>
+<button type="button" role="tab" id="tab-rhythm" aria-controls="rhythm" aria-selected="false" tabindex="-1">음악 청취 리듬</button>
+<button type="button" role="tab" id="tab-emotion" aria-controls="emotion" aria-selected="false" tabindex="-1">음악 감정 별자리</button>
+</div>
+<section class="card explore-panel" id="genre" role="tabpanel" aria-labelledby="tab-genre" tabindex="0">
+  <div class="universe-controls">
+    <button type="button" data-universe="music" aria-controls="music-universe" aria-pressed="true" data-explore-text="music">음악 우주</button>
+    <button type="button" data-universe="data" aria-controls="data-universe" aria-pressed="false" data-explore-text="data">데이터 우주</button>
+  </div>
+  <div id="music-universe">
+    <p class="results-note" data-explore-text="catalogue">13개 행성으로 설문에 사용된 장르를 둘러보세요.</p>
+    <div class="orbit-plot" id="music-orbit"></div>
+    <div class="genre-choices" aria-label="설문의 음악 장르"></div>
+    <p class="selected-genre" role="status"></p>
+  </div>
+  <div id="data-universe" hidden>
+    <p class="results-note" data-explore-text="dataNote">행성의 면적은 공개된 장르 비율에 비례합니다.</p>
+    <div class="orbit-plot" id="data-orbit"></div>
+    <section class="orbit-summary result-chart" data-results="genres"></section>
+  </div>
+</section>
+<section class="card explore-panel" id="stress" role="tabpanel" aria-labelledby="tab-stress" tabindex="0" hidden>
+  <section class="result-chart" data-results="stress"></section>
+</section>
+<section class="card explore-panel" id="generation" role="tabpanel" aria-labelledby="tab-generation" tabindex="0" hidden>
+  <p data-explore-text="generation">참여자의 개인정보를 보호하기 위해 세대별 분포는 공개 집계에 포함하지 않습니다.</p>
+</section>
+<section class="card explore-panel" id="culture" role="tabpanel" aria-labelledby="tab-culture" tabindex="0" hidden>
+  <p data-explore-text="culture">참여자의 개인정보를 보호하기 위해 문화권별 분포는 공개 집계에 포함하지 않습니다.</p>
+</section>
+<section class="card explore-panel" id="rhythm" role="tabpanel" aria-labelledby="tab-rhythm" tabindex="0" hidden>
+  <div class="deck rhythm-charts">
+    <section class="result-chart" data-results="minutes"></section>
+    <section class="result-chart" data-results="correlation"></section>
+  </div>
+</section>
+<section class="card explore-panel" id="emotion" role="tabpanel" aria-labelledby="tab-emotion" tabindex="0" hidden>
+  <p data-explore-text="emotion">음악을 듣는 여섯 가지 목적입니다. 목적별 점수는 공개 집계에 포함되어 있지 않습니다.</p>
+  <ul class="purpose-grid" data-list="purposeList"></ul>
+</section>
+</section></main></body></html>

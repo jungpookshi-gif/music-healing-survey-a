@@ -112,6 +112,16 @@
     if (status) {
       status.textContent = failed ? t(latest ? 'stale' : 'unavailable') : latest ? t(latest.ready ? 'note' : 'insufficient') : t('loading');
     }
+    const orbit = document.getElementById('data-orbit');
+    if (orbit) {
+      const groups = (latest?.ready ? latest.genres : []).map(part => ({
+        key: part.key,
+        label: genres[part.key][langCodes.indexOf(locale())],
+        percent: part.percent,
+        share: part.percent === 0 ? '< 5%' : '≈ ' + fmt(part.percent) + '%',
+      }));
+      orbit.dispatchEvent(new CustomEvent('mhd:public-genres', {detail: {groups, sample: latest?.sample ?? 0}}));
+    }
     for (const target of targets) {
       const name = target.dataset.results;
       const title = element('h2','result-title',t(name));

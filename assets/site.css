@@ -37,3 +37,4 @@ details p{margin-bottom:.5rem}
 .lock-card h1{font-size:clamp(2rem,6.3vw,3.6rem);max-width:none}
 .skip{position:absolute;left:1rem;top:-10rem;z-index:3}.skip:focus{top:1rem;background:var(--bg);padding:.75rem}
 @media(max-width:40rem){.top{gap:.5rem}.top .nav{order:3;width:100%}.top .language{order:2}.nav a{padding-inline:.52rem}}
+.nav .admin-link{margin-inline-start:.35rem;border-color:#4a5670;color:var(--gold);gap:.42rem}
