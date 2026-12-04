@@ -2,14 +2,14 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>탐색 · Music Healing DNA 2.0</title>
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://script.google.com https://script.googleusercontent.com">
 <link rel="stylesheet" href="./assets/site.css"><script src="./assets/site.js" defer></script>
-</head><body><a class="skip" href="#main" data-text="skip">본문으로 건너뛰기</a>
+<link rel="stylesheet" href="./assets/results.css"><script src="./assets/results.js" defer></script></head><body><a class="skip" href="#main" data-text="skip">본문으로 건너뛰기</a>
 <header class="site-shell"><div class="top">
 <a class="brand" href="home.html">Music Healing DNA 2.0</a><nav id="main-nav" class="nav" aria-label="주 메뉴"><a href="home.html" data-text="home">홈</a><a href="./" data-text="survey">설문</a><a href="explore.html" aria-current="page" data-text="explore">탐색</a><a href="data-story.html" data-text="story">데이터 스토리</a></nav>
 <div class="language"><select id="language" aria-label="언어 / Language"><option value="ko">한국어</option><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh">简体中文</option><option value="mn">Монгол</option></select></div></div></header>
 <main id="main"><p class="eyebrow">Listening Constellation</p>
-<h1 data-text="explore">탐색</h1><p data-text="exploreDetail">설문에 사용된 음악 장르와 청취 목적을 살펴보세요.</p><div class="notice"><p data-text="waiting">공개 승인된 집계 결과가 준비되면 이곳에 표시됩니다.</p></div>
+<h1 data-text="explore">탐색</h1><p data-text="exploreDetail">설문에 사용된 음악 장르와 청취 목적을 살펴보세요.</p><section class="public-results"><h2 data-results-heading>공개 연구 결과</h2><p id="public-results-status" class="results-note" role="status">공개 통계를 불러오는 중입니다.</p><div class="deck"><section class="card result-chart" data-results="genres"></section><section class="card result-chart" data-results="stress"></section><section class="card result-chart" data-results="minutes"></section></div></section>
 <div class="deck taxonomy"><section class="card"><h2 data-text="taxonomy">설문의 음악 장르</h2>
 <p data-text="taxonomyNote">설문에서 선택할 수 있는 항목입니다.</p><ul data-list="genreList"></ul></section>
 <section class="card"><h2 data-text="purpose">음악을 듣는 목적</h2><ul data-list="purposeList"></ul></section></div></main></body></html>
