@@ -80,4 +80,14 @@
   --color-muted: var(--color-observatory-muted);
   --font-body: var(--font-research);
   --leading-body: var(--leading-research);
+
+  /* The private Apps Script styles already consume these names. */
+  --bg: var(--color-background);
+  --panel: var(--color-panel);
+  --edge: var(--color-border);
+  --ink: var(--color-ink);
+  --muted: var(--color-muted);
+  --gold: var(--color-gold);
+  --violet: var(--color-violet);
+  --mint: var(--color-mint);
 }
