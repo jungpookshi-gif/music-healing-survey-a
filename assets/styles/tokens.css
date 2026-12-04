@@ -1,0 +1,83 @@
+/* Shared values, with surface overrides that preserve the current page designs. */
+:root {
+  color-scheme: dark;
+
+  --color-ink: #e7ebf7;
+  --color-muted: #b0bdd5;
+  --color-background: #0e121b;
+  --color-panel: #151c2a;
+  --color-border: #323d52;
+  --color-header: #0e1421;
+  --color-halo: #211b36;
+  --color-gold: #dec79f;
+  --color-violet: #b69af4;
+  --color-mint: #63d1c0;
+  --color-cyan: #72d0d6;
+  --color-rose: #e3aeb8;
+  --color-control: #20283a;
+  --color-control-border: #4a5670;
+  --color-active: #28243d;
+  --color-active-border: #53436b;
+  --color-track: #252c41;
+  --color-on-gold: #161322;
+  --color-observatory-background: #0c1019;
+  --color-observatory-panel: #141c2a;
+  --color-observatory-border: #30394b;
+  --color-observatory-ink: #e8ebf5;
+  --color-observatory-muted: #aab5ce;
+
+  --font-body: system-ui, sans-serif;
+  --font-research: system-ui, -apple-system, sans-serif;
+  --font-display: Georgia, serif;
+  --text-body: 1rem;
+  --text-caption: .875rem;
+  --leading-body: 1.62;
+  --leading-research: 1.55;
+  --leading-display: 1.02;
+
+  --space-small: .5rem;
+  --space-layout: 1rem;
+  --space-card: 1.15rem;
+  --space-control: .43rem .75rem;
+  --border-width: 1px;
+  --radius-control: .6rem;
+  --radius-card: 1rem;
+  --radius-track: .3rem;
+  --focus-width: 2px;
+  --focus-offset: 4px;
+  --size-touch-target: 44px;
+
+  --layout-header: 76rem;
+  --layout-content: 70rem;
+  --layout-gateway: 42rem;
+  --layout-gutter: clamp(1rem, 5vw, 2.5rem);
+  --layout-page-spacing: clamp(2rem, 7vw, 5.5rem);
+
+  --motion-vinyl-duration: 36s;
+  --motion-vinyl-timing: linear;
+}
+:root[data-theme="survey"] {
+  --color-background: var(--color-observatory-background);
+  --color-panel: #151b2a;
+  --color-ink: var(--color-observatory-ink);
+  --color-muted: #b6bfd3;
+  --color-border: #343d50;
+  --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans", sans-serif;
+  --leading-body: var(--leading-research);
+  --layout-content: 1160px;
+  --layout-sidebar: 300px;
+  --layout-gutter: 28px;
+  --layout-page-spacing: 44px;
+  --radius-card: 24px;
+  --focus-width: 3px;
+  --focus-offset: 3px;
+}
+:root[data-theme="observatory"] {
+  --color-background: var(--color-observatory-background);
+  --color-panel: var(--color-observatory-panel);
+  --color-border: var(--color-observatory-border);
+  --color-ink: var(--color-observatory-ink);
+  --color-muted: var(--color-observatory-muted);
+  --font-body: var(--font-research);
+  --leading-body: var(--leading-research);
+}
