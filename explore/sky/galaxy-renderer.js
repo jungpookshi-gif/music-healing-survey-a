@@ -1,3 +1,5 @@
+import {visualDesign} from './design.js';
+
 const vertex = `
 attribute vec3 position, color;
 attribute float size, alpha, softness;
@@ -35,7 +37,7 @@ function particles(genres) {
   const add=(point,color,size,alpha,softness)=>values.push(...point,...color,size,alpha,softness);
   const colors=[[.74,.58,.99],[.34,.70,.94],[.46,.82,.73],[.99,.68,.51]];
   // Interleave layers so automatic detail changes preserve the nebula and the core.
-  for(let i=0;i<12200;i++){
+  for(let i=0;i<visualDesign.gpuParticles;i++){
     const arm=i%4, radius=.07+Math.sqrt(rand())*3.45;
     const cloud=i%19===0, background=i%13===0&&!cloud;
     const width=(rand()+rand()+rand()-1.5)*(cloud?.68:.36);
@@ -61,10 +63,10 @@ export function galaxyRenderer(canvas, genres, update, forceCanvas=false) {
   const getContext=()=>canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false});
   const ready=()=>{
     points=0;
-    if(forceCanvas)return update(false);
+    if(forceCanvas)return update(false,null,false,'FORCED_CANVAS');
     try {
       gl=getContext();
-      if(!gl || gl.isContextLost())return update(false);
+      if(!gl || gl.isContextLost())return update(false,null,false,'WEBGL_UNAVAILABLE');
       const compile=(type,source)=>{
         const shader=gl.createShader(type);
         gl.shaderSource(shader,source);
@@ -90,21 +92,22 @@ export function galaxyRenderer(canvas, genres, update, forceCanvas=false) {
       extension=gl.getExtension('WEBGL_lose_context');
       points=data.length/9;
       const diagnostic=gl.getExtension('WEBGL_debug_renderer_info');
-      update(true, diagnostic ? gl.getParameter(diagnostic.UNMASKED_RENDERER_WEBGL) : null, Boolean(extension));
+      update(true, diagnostic ? gl.getParameter(diagnostic.UNMASKED_RENDERER_WEBGL) : null, Boolean(extension),'SHADERS_LINKED');
     } catch(error) {
-      update(false);
+      update(false,null,false,'WEBGL_INITIALIZATION_FAILED');
       console.warn('Galaxy WebGL initialization:',error.message);
     }
   };
   canvas.addEventListener('webglcontextlost',event=>{
     event.preventDefault();
     points=0;
-    update(false);
+    update(false,null,false,'CONTEXT_LOST');
     if(pendingRestore)window.setTimeout(()=>extension?.restoreContext(),650);
   });
   canvas.addEventListener('webglcontextrestored',()=>{pendingRestore=false;ready()});
   ready();
   return {
+    bufferBytes(){return data.byteLength+(points?data.byteLength+canvas.width*canvas.height*4:0);},
     draw(view) {
       if(!points || gl.isContextLost())return;
       const {width,height,dpi,center,angle,scale,flat,glow,density,detail}=view;

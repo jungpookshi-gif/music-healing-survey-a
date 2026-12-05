@@ -1,0 +1,20 @@
+// Coordinates and category groups are editorial navigation, not acoustic similarity.
+const raw=[
+[['팝','Nhạc Pop','Pop','流行音乐','Поп хөгжим'],'#8da6f5',[-1.05,.65,.25],['대중적인 음악 장르입니다.','Nhạc đại chúng, với nhiều phong cách và giai điệu.','Popular music with varied styles and melodies.','具有多种风格和旋律的大众音乐。','Олон хэв маяг, аялгуутай түгээмэл хөгжим.']],
+[['발라드','Ballad','Ballad','抒情歌曲','Баллад'],'#d7a8db',[-.35,-.25,.95],['선율과 감정 표현을 중심으로 하는 음악입니다.','Thường chú trọng giai điệu và biểu đạt cảm xúc.','Music often emphasizing melody and emotional expression.','通常注重旋律和情感表达。','Аялгуу, сэтгэл хөдлөлийг илэрхийлэх хөгжим.']],
+[['클래식 / 피아노','Cổ điển / Piano','Classical / Piano','古典／钢琴','Сонгодог / төгөлдөр хуур'],'#e5c36e',[.95,.65,-.25],['클래식 음악과 피아노 작품을 포함합니다.','Gồm nhạc cổ điển và các tác phẩm piano.','Classical music and piano works.','包括古典音乐和钢琴作品。','Сонгодог хөгжим, төгөлдөр хуурын бүтээл.']],
+[['록 / 메탈','Rock / Metal','Rock / Metal','摇滚／金属','Рок / метал'],'#ee8585',[-1.55,1.18,-.8],['기타와 드럼 등 다양한 악기를 사용하는 음악입니다.','Thường sử dụng guitar, trống và nhiều cách biểu diễn.','Genres commonly featuring guitars and drums.','常使用吉他和鼓的音乐类型。','Гитар, бөмбөр түгээмэл ашигладаг төрөл.']],
+[['힙합 / 랩','Hip-hop / Rap','Hip-hop / Rap','嘻哈／说唱','Хип-хоп / рэп'],'#eca76c',[-1.35,-.7,-.45],['리듬과 랩을 중심으로 하는 다양한 스타일입니다.','Các phong cách tập trung vào nhịp điệu và rap.','Styles centered on rhythm and rap.','以节奏与说唱为主的风格。','Хэмнэл, рэпэд төвлөрсөн хэв маяг.']],
+[['알앤비 / 소울','R&B / Soul','R&B / Soul','节奏布鲁斯／灵魂乐','R&B / соул'],'#c58bb5',[-.7,-1.15,.4],['보컬, 리듬과 화성을 중심으로 하는 음악입니다.','Chú trọng giọng hát, nhịp điệu và hòa âm.','Music emphasizing vocals, rhythm and harmony.','注重人声、节奏与和声。','Дуу хоолой, хэмнэл, зохицлыг чухалчилдаг.']],
+[['로파이 / 칠','Lo-fi / Chill','Lo-fi / Chill','低保真／Chill','Лоу-фай / чилл'],'#63d1c0',[.35,-.55,-.85],['질감과 분위기를 강조하는 음악 스타일입니다.','Âm nhạc chú trọng kết cấu và không khí.','Styles emphasizing texture and atmosphere.','强调音色质感和氛围。','Дууны бүтэц, уур амьсгалыг чухалчилдаг.']],
+[['앰비언트 / 명상','Ambient / Thiền','Ambient / Meditation','氛围／冥想','Эмбиент / бясалгал'],'#86c8d9',[1.55,.05,.8],['공간감과 음향 질감을 활용하는 음악입니다.','Âm nhạc chú trọng không gian và kết cấu âm thanh.','Music emphasizing sonic space and texture.','注重声音空间和质感。','Дууны орон зай, бүтцийг чухалчилдаг.']],
+[['재즈 / 블루스','Jazz / Blues','Jazz / Blues','爵士／布鲁斯','Жазз / блюз'],'#d1b68a',[.05,-1.35,-.1],['독특한 화성, 리듬과 연주 전통을 포함합니다.','Có truyền thống hòa âm, nhịp điệu và biểu diễn riêng.','Genres with distinctive harmonic and performance traditions.','具有独特和声与表演传统。','Өвөрмөц зохицол, тоглолтын уламжлалтай.']],
+[['EDM / 전자 음악','EDM / Điện tử','EDM / Electronic','EDM／电子音乐','EDM / электрон'],'#9a8cff',[.05,1.35,-.65],['전자 음악 제작과 리듬의 다양한 스타일입니다.','Nhiều phong cách sản xuất và nhịp điệu điện tử.','Electronic production and rhythmic styles.','多种电子制作与节奏风格。','Электрон бүтээл, хэмнэлийн олон хэв маяг.']],
+[['어쿠스틱 / 포크','Acoustic / Folk','Acoustic / Folk','原声／民谣','Акустик / фолк'],'#91c99a',[1.1,-1.05,.2],['어쿠스틱 악기와 포크 음악을 포함합니다.','Gồm nhạc acoustic và folk.','Acoustic instrumentation and folk music.','包括原声乐器与民谣。','Акустик зэмсэг, ардын хөгжим.']],
+[['OST / 사운드트랙','OST / Nhạc phim','OST / Soundtrack','影视原声','Киноны хөгжим'],'#bec9f4',[.25,.25,1.15],['영화, 애니메이션, 게임의 사운드트랙입니다.','Nhạc phim, anime và trò chơi.','Film, animation and game soundtracks.','电影、动画和游戏原声。','Кино, анимэйшн, тоглоомын хөгжим.']],
+[['전통음악','Nhạc truyền thống','Traditional','传统音乐','Уламжлалт хөгжим'],'#d4a66f',[1.72,.85,-.85],['다양한 문화의 전통 음악입니다.','Âm nhạc truyền thống từ nhiều bối cảnh văn hóa.','Traditional music across cultural contexts.','来自多种文化背景的传统音乐。','Олон соёлын уламжлалт хөгжим.']]];
+
+export const genres=raw.map(([names,c,p,description],i)=>({names,c,p,description,i}));
+export const genreKeys=["pop", "ballad", "classical_piano", "rock_metal", "hiphop_rap", "rnb_soul", "lofi_chill", "ambient_meditation", "jazz_blues", "edm_electronic", "acoustic_folk", "ost_soundtrack", "traditional"];
+
+export const groups=['voice','voice','instrument','beat','beat','voice','instrument','instrument','instrument','beat','heritage','instrument','heritage'];

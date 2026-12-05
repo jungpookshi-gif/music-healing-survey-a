@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; frame-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<title>그래픽 진단 · Sky of Listening</title>
+<link rel="stylesheet" href="../../../assets/styles/tokens.css">
+<link rel="stylesheet" href="diagnostics.css">
+<script type="module" src="diagnostics.js"></script></head>
+<body><main>
+<header><a href="../">Sky of Listening</a><select id="language" aria-label="Language"><option value="ko">한국어</option><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh">中文</option><option value="mn">Монгол</option></select></header>
+<p id="build-id"></p><h1 data-label="heading">그래픽 및 공개 API 진단</h1>
+<p data-label="instructions">별지도의 진단 영역에서 WebGL 상태를 확인하고 4초 측정을 실행하세요.</p>
+<p><a href="../?diagnostics=1" data-label="full">독립 진단 열기</a> · <a href="../?diagnostics=1&amp;canvas=1" data-label="fallback">Canvas 강제 실행</a></p>
+<iframe id="diagnostic-galaxy" src="../?diagnostics=1&amp;embed=1" title="Sky of Listening graphics test" allow="fullscreen"></iframe>
+<section aria-labelledby="api-title"><h2 id="api-title" data-label="api">운영 공개 API</h2>
+<button id="read" type="button" disabled data-label="read">실제 응답 확인</button>
+<pre id="api-result" role="status"></pre></section>
+</main></body></html>

@@ -22,8 +22,13 @@ function validResult(value) {
 }
 
 
-export async function fetchPublicSummary(signal) {
-  const response = await fetch(publicSummaryEndpoint, {credentials:'omit', cache:'no-store', signal});
+export async function fetchPublicSummary(signal, onResponse) {
+  const request=new Request(publicSummaryEndpoint,{method:'GET',mode:'cors',credentials:'omit',cache:'no-store',signal});
+  const response=await fetch(request);
+  onResponse?.({
+    method:request.method,mode:request.mode,credentials:request.credentials,status:response.status,
+    type:response.type,redirected:response.redirected,finalHost:new URL(response.url).hostname,
+  });
   if (!response.ok) throw Error('HTTP');
   const values = await response.json();
   if (!validResult(values)) throw Error('Invalid public summary');

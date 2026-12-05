@@ -15,22 +15,47 @@ function svg(tag,attributes,text) {
   return node;
 }
 
-export function genreGalaxy(rows, label, share, title) {
-  const chart=svg('svg',{viewBox:'0 0 580 272',role:'img','aria-label':title,class:'quantitative-galaxy'});
+export function genreGalaxy(rows,label,share,title,angleLabel,onAngle,initialAngle) {
+  const root=html('div'), control=html('label',angleLabel), range=html('input'), tooltip=html('p');
+  root.className='data-galaxy-controls';
+  control.className='data-angle';
+  range.type='range';range.min='-35';range.max='55';range.step='1';range.value=initialAngle;
+  control.append(range);
+  tooltip.className='data-chart-tip';tooltip.setAttribute('aria-live','polite');
+  const chart=svg('svg',{viewBox:'0 0 580 310',role:'group','aria-label':title,class:'quantitative-galaxy'});
   chart.append(svg('title',{},title));
-  chart.append(svg('ellipse',{cx:290,cy:125,rx:208,ry:90,class:'data-orbit-guide'}));
-  for(const [i,row] of rows.entries()){
-    const angle=-Math.PI/2+Math.PI*2*i/rows.length;
-    const x=290+Math.cos(angle)*201,y=119+Math.sin(angle)*65;
-    // Screen-space disk area is proportional to the released percentage.
+  const guide=svg('path',{class:'data-orbit-guide'});
+  chart.append(guide);
+  const point=(theta,tilt)=>{
+    const x=190*Math.cos(theta), y=185*Math.sin(theta);
+    const z=y*Math.sin(tilt),perspective=700/(700+z);
+    return {x:290+x*perspective,y:145+y*Math.cos(tilt)*perspective,z};
+  };
+  const groups=rows.map((row,index)=>{
     const r=48*Math.sqrt(row.percent/100);
-    const group=svg('g',{'data-key':row.key,'data-percent':row.percent});
-    group.append(svg('title',{},label(row)+' · '+share(row.percent)));
-    if(r>0)group.append(svg('circle',{cx:x,cy:y,r,fill:dataColors[row.key]||'#dec79f',class:'data-disk'}));
-    group.append(svg('text',{x,y:y+r+16,class:'data-percent'},share(row.percent)));
+    const description=label(row)+' · '+share(row.percent);
+    const group=svg('g',{'data-key':row.key,'data-percent':row.percent,tabindex:0,'aria-label':description});
+    group.append(svg('title',{},description));
+    // Project the position. Radius stays in non-perspective SVG screen units.
+    if(r>0)group.append(svg('circle',{cx:0,cy:0,r,fill:dataColors[row.key]||'#dec79f',class:'data-disk'}));
+    group.append(svg('text',{x:0,y:r+16,class:'data-percent'},share(row.percent)));
+    for(const event of ['focus','pointerenter','click'])group.addEventListener(event,()=>{tooltip.textContent=description;});
     chart.append(group);
+    return {group,theta:-Math.PI/2+Math.PI*2*index/rows.length};
+  });
+  function render() {
+    const tilt=(55+Number(range.value))*Math.PI/180;
+    const vertices=Array.from({length:73},(_,i)=>point(i*Math.PI/36,tilt));
+    guide.setAttribute('d',vertices.map(({x,y},i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join(' ')+' Z');
+    for(const {group,theta} of groups){
+      const p=point(theta,tilt);
+      group.setAttribute('transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+')');
+    }
   }
-  return chart;
+  range.oninput=()=>{onAngle(Number(range.value));render();};
+  render();
+  root.append(control,chart,tooltip);
+  return root;
 }
 
 function bars(rows,label,share,withLegend=false) {
@@ -55,18 +80,18 @@ function bars(rows,label,share,withLegend=false) {
   return list;
 }
 
-export function researchContent({release,received,layout,language,index,t}) {
+export function researchContent({release,received,layout,language,index,t,onAngle=()=>{},angle=10}) {
   const content=document.createDocumentFragment();
   const text=key=>translations[key][index];
   const fmt=new Intl.NumberFormat(language,{maximumFractionDigits:1});
   const share=value=>value===0?'< 5%':'≈ '+fmt.format(value)+'%';
   const sample=html('p',text('sample')+' · '+fmt.format(release.sample));sample.className='sample';
   const note=html('p',text('note'));note.className='legendline';
-  content.append(sample,note);
+  content.append(sample,html('p',t('denominatorNote')),note);
   if(release.genres.length){
     const label=row=>genres[row.key][index];
     if(layout==='galaxy'){
-      content.append(genreGalaxy(release.genres,label,share,t('areaNote')));
+      content.append(genreGalaxy(release.genres,label,share,t('areaNote'),t('orbitAngle'),onAngle,angle));
       content.append(html('p',t('areaNote')),bars(release.genres,label,share,true));
     }else{
       content.append(bars(release.genres,label,share));
