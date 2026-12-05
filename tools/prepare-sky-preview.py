@@ -15,6 +15,7 @@ def main():
     parser.add_argument('--site-checkout', type=Path, required=True)
     parser.add_argument('--project-id', required=True)
     parser.add_argument('--audio-qa', type=Path, required=True, help='Private accepted Phase 9 SHA-256 CSV')
+    parser.add_argument('--private-candidates', type=Path, help='Private sourced catalogue for review')
     args = parser.parse_args()
     if not re.fullmatch(r'[0-9a-f]{40}', args.commit):
         raise ValueError('Use the complete verified GitHub development commit SHA.')
@@ -51,11 +52,32 @@ def main():
                 raise ValueError(f'Working copy differs from GitHub at {name}')
             if name.parts[0] in ('tools','tests','.github') or name.suffix == '.md':
                 continue
-            if name.suffix not in ('.css','.html','.js') and name.as_posix() != '.nojekyll':
+            if name.suffix not in ('.css','.html','.js') and name.as_posix() != '.nojekyll' and not (
+                name.suffix == '.json' and name.parent.as_posix() == 'explore/sky/catalogue/release'
+            ):
                 raise ValueError(f'Unexpected public asset {name}')
+            if name.parts[0] == 'private-preview':
+                name = Path('admin', *name.parts[1:])
             target = staging / name
             target.parent.mkdir(parents=True,exist_ok=True)
             target.write_bytes(content)
+        manager = staging / 'admin/library'
+        if not (manager / 'index.html').is_file():
+            raise ValueError('The owner-only Library Manager is missing.')
+        candidates = args.private_candidates or output / 'admin/library/candidates.json'
+        if candidates.is_file():
+            records = json.loads(candidates.read_bytes())
+            if records.get('schema') != 'music-healing-dna.catalogue.v1' or any(
+                row.get('status') not in ('draft', 'pending') for row in records['tracks']
+            ):
+                raise ValueError('The private candidate catalogue must be in review.')
+            shutil.copyfile(candidates, manager / 'candidates.json')
+        gateway = staging / 'admin/index.html'
+        markup = gateway.read_text()
+        marker = '</div></section></main>'
+        if markup.count(marker) != 1:
+            raise ValueError('The private admin gateway has changed.')
+        gateway.write_text(markup.replace(marker, '</div><p><a class="button" href="./library/">Music Library Manager</a></p></section></main>'))
         if not (staging / 'explore/sky/diagnostics/index.html').is_file():
             raise ValueError('The diagnostics page is missing.')
         private_source = output / 'explore/sky'

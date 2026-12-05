@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src https://upload.wikimedia.org; base-uri 'none'; form-action 'none'">
+<title>Music Library Manager · Music Healing DNA</title>
+<link rel="stylesheet" href="../../assets/styles/tokens.css"><link rel="stylesheet" href="manager.css">
+</head>
+<body>
+<header><a href="../" data-t="back">관리자 홈</a><h1>Music Library Manager</h1><select id="language" aria-label="Language"><option value="ko">한국어</option><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh">中文</option><option value="mn">Монгол</option></select></header>
+<main>
+<p data-t="scope">소유자 전용 미리보기 · 이 브라우저에서 독립적으로 저장됩니다. 내보내기로 백업할 수 있습니다.</p>
+<div class="toolbar">
+<button id="seed" type="button" data-t="seed">출처 검토 후보 가져오기</button>
+<label><span data-t="import">CSV / JSON 가져오기</span> <input type="file" accept=".csv,.json" id="import"></label>
+<button id="backup" type="button" data-t="backup">관리용 백업</button>
+<button id="export" type="button" data-t="export">게시용 스냅샷 미리보기</button>
+</div>
+<output id="message" aria-live="polite"></output>
+<section id="snapshot" hidden><h2 data-t="export">게시용 스냅샷 미리보기</h2><p id="snapshot-count"></p><button id="download" type="button" data-t="download">JSON 저장</button></section>
+<div class="workspace">
+<section aria-labelledby="list-title"><h2 id="list-title" data-t="list">목록</h2>
+<div class="toolbar"><label><span data-t="search">검색</span> <input type="search" id="query"></label><label><span data-t="status">상태</span> <select id="filter"><option value="">All</option></select></label></div>
+<p id="count"></p><ul id="tracks"></ul>
+<div class="toolbar"><button id="previous" type="button" data-t="previous">이전</button><output id="page"></output><button id="next" type="button" data-t="next">다음</button></div>
+</section>
+<section aria-labelledby="edit-title"><h2 id="edit-title" data-t="edit">곡 편집</h2>
+<form id="editor"><button id="new" type="button" data-t="new">새 곡</button><div id="fields"></div>
+<div class="toolbar"><button type="submit" data-t="save">저장</button><select id="transition" aria-label="Status"></select><button id="apply" type="button" data-t="apply">상태 변경</button></div></form>
+<section id="preview"><h3 data-t="preview">원본 음원 확인</h3><div class="toolbar"><a id="source" target="_blank" rel="noopener noreferrer" hidden data-t="source">원본 열기</a><button id="check" type="button" data-t="preview">원본 음원 확인</button></div><audio id="audio" controls preload="none" hidden></audio></section>
+</section>
+</div>
+<section><h2 data-t="journal">변경 이력</h2><button id="undo" type="button" data-t="undo">최근 작업 되돌리기</button><ol id="journal"></ol></section>
+</main><script type="module" src="manager.js"></script>
+</body></html>

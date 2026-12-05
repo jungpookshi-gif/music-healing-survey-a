@@ -48,3 +48,12 @@ html.sky-expanded{overflow:hidden}
 .data-chart-tip{min-height:1.3rem;color:var(--gold)}
 .quantitative-galaxy g[tabindex]:focus{outline:none}
 .quantitative-galaxy g[tabindex]:focus .data-disk,.quantitative-galaxy g[tabindex]:hover .data-disk{stroke-width:3}
+
+.library-filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.library-filters label{min-width:0;display:grid;gap:4px;font-size:11px;color:var(--muted)}
+.library-filters label:first-child{grid-column:span 2}
+.library-filters input,.library-filters select{width:100%;min-width:0}
+.track{flex-direction:column;align-items:flex-start;overflow-wrap:anywhere}
+.track-pages{align-items:center;justify-content:space-between;margin:7px 0 12px}
+.track-pages output{font-size:11px;color:var(--muted)}
+.track-details a{color:var(--cyan)}

@@ -1,0 +1,22 @@
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1120;color:#edf1fb;font:15px/1.5 system-ui}
+main,header{max-width:1160px;margin:auto;padding:16px}
+header{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1,h2,h3{margin:8px 0 12px;color:#eedbb5}
+a{color:#91d9e3}
+button,input,select{font:inherit;color:inherit;background:#16233a;border:1px solid #495870;border-radius:6px;padding:6px;max-width:100%}
+button:disabled{opacity:.45}
+:focus-visible{outline:2px solid #e5c67a;outline-offset:2px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+section{border:1px solid #343e52;border-radius:10px;padding:14px;margin-bottom:12px;min-width:0}
+#fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#fields label{display:grid;gap:3px;min-width:0}
+#fields label span{color:#b8c9db;font-size:12px}
+#tracks{padding:0;list-style:none}
+#tracks button{width:100%;text-align:left;margin-bottom:4px;overflow-wrap:anywhere}
+#message{display:block;min-height:2em;color:#e6cf95;overflow-wrap:anywhere}
+audio{max-width:100%}
+[hidden]{display:none!important}
+@media(max-width:760px){.workspace{grid-template-columns:1fr}#fields{grid-template-columns:1fr}}

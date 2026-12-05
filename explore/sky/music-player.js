@@ -1,6 +1,6 @@
-export function createMusicPlayer({audio,tracks,controls,allowed,render,onError}) {
-  let system=null,index=0,autonext=false,hover=false,generation=0;
-  const list=()=>system?tracks.filter(track=>track.genre===system):[];
+export function createMusicPlayer({audio,resolve,controls,allowed,render,onError}) {
+  let tracks=[],index=0,autonext=false,hover=false,generation=0;
+  const list=()=>tracks;
   const current=()=>list()[index];
   function stop(){
     generation++;
@@ -10,7 +10,8 @@ export function createMusicPlayer({audio,tracks,controls,allowed,render,onError}
     const available=list();
     if(!available.length||!allowed())return;
     index=(next+available.length)%available.length;
-    const url=new URL(available[index].file,import.meta.url).href;
+    const url=resolve(available[index]).audio;
+    if(!url){clear();render();return;}
     if(audio.src!==url){stop();audio.src=url;audio.load();}
     const request=++generation;
     audio.play().catch(error=>{
@@ -19,17 +20,25 @@ export function createMusicPlayer({audio,tracks,controls,allowed,render,onError}
     render();
   }
   function toggle(next){if(next===index&&!audio.paused)stop();else play(next);}
-  function setSystem(key){
-    if(key===system)return;
+  function clear(){
     stop();
     if(audio.hasAttribute('src')){audio.removeAttribute('src');audio.load();}
-    system=key;index=0;
+  }
+  function setTracks(next){
+    const activeId=current()?.id;
+    const preserved=next.findIndex(track=>track.id===activeId);
+    if(preserved<0)clear();
+    tracks=next;index=Math.max(0,preserved);
   }
   function setPressed(button,value){button.setAttribute('aria-pressed',String(value));}
   audio.volume=.20;
   for(const event of ['play','pause'])audio.addEventListener(event,render);
   audio.addEventListener('ended',()=>{
-    if(autonext&&!audio.loop&&list().length>1)play(index+1);
+    if(autonext&&!audio.loop&&list().length>1){
+      const following=list().slice(index+1).concat(list().slice(0,index));
+      const next=following.find(track=>resolve(track).audio);
+      if(next)play(list().indexOf(next));else render();
+    }
     else render();
   });
   controls.previous.onclick=()=>play(index-1);
@@ -55,5 +64,5 @@ export function createMusicPlayer({audio,tracks,controls,allowed,render,onError}
   });
   window.addEventListener('pagehide',stop);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-  return {list,current,play,toggle,stop,setSystem,get index(){return index;},get hover(){return hover;}};
+  return {list,current,play,toggle,stop,setTracks,get index(){return index;},get hover(){return hover;}};
 }
