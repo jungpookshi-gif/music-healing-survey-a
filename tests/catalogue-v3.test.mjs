@@ -5,7 +5,7 @@ import {resolveTrack} from '../explore/sky/catalogue/audio-provider.js';
 import {createCatalogue} from '../explore/sky/catalogue/store.js';
 import {SearchIndex} from '../explore/sky/catalogue/search-index.js';
 import {starBudget,starLayout} from '../explore/sky/catalogue/star-layout.js';
-import {acceptanceKey} from '../explore/sky/catalogue/acceptance.js';
+import {acceptanceKey,canApprove} from '../explore/sky/catalogue/acceptance.js';
 import {legalMedia} from '../explore/sky/catalogue/licenses.js';
 import {readImport} from '../private-preview/library/import.js';
 import {applyChange} from '../private-preview/library/journal.js';
@@ -25,6 +25,8 @@ test('review transitions, edit resets approval, invalid approvals, disabling and
   assert.throws(()=>applyChange(current,{kind:'batch-status',ids:[id],status:'approved',evidence:new Map()}),/QA evidence/);
   const evidence=new Map([[id,{key:acceptanceKey(current[0]), outcome:'PASS',metadataVerified:true,sourceVerified:true,
     rightsVerified:true,mode:'B',https:true,cors:true,mime:'audio/ogg',decode:true,started:true,progression:true,pause:true,resume:true,durationSec:20}]]);
+  const {culture,releaseYear,...legacy}=current[0];
+  assert.equal(canApprove(legacy,evidence.get(id)),true);
   for (const status of ['approved','published']) current=applyChange(current,{kind:'batch-status',ids:[id],status,evidence}).next;
   assert.equal(snapshot(current).tracks.length, 1);
   const edit = applyChange(current, {kind:'edit', record:{...current[0], title:'Edited candidate'}});

@@ -3,7 +3,7 @@ import {isReviewed,legalMedia} from './licenses.js';
 export const acceptanceSchema='music-healing-dna.playback-acceptance.v1';
 export function acceptanceKey(track) {
   return JSON.stringify([track.id,track.title,track.artist,track.genre,track.subgenre,track.vocal,
-    track.language,track.culture,track.releaseYear,track.sourceUrl,track.mediaUrl,track.licenseId,track.licenseUrl,track.attribution]);
+    track.language,track.culture??'',track.releaseYear??null,track.sourceUrl,track.mediaUrl,track.licenseId,track.licenseUrl,track.attribution]);
 }
 
 export function canApprove(track, evidence) {
