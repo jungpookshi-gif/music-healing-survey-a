@@ -1,4 +1,4 @@
-import {acceptanceKey} from '../../../explore/sky/catalogue/acceptance.js';
+import {acceptanceIndex,acceptanceKey} from '../../../explore/sky/catalogue/acceptance.js';
 import {legalMedia} from '../../../explore/sky/catalogue/licenses.js';
 const btn=document.querySelector('#run'), status=document.querySelector('#status'), output=document.querySelector('#evidence');
 const audio=document.querySelector('audio');
@@ -51,14 +51,30 @@ async function test(track){
 }
 const tracks=(await (await fetch('../candidates.json')).json()).tracks;
 const key='catalogue-v4-qa';
-const results=Object.assign(Object.create(null),JSON.parse(localStorage.getItem(key)||'{}'));
+const results=Object.create(null);
+try {
+ const evidence=await fetch('../acceptance.json',{credentials:'same-origin'});
+ if(evidence.ok){
+  const checks=acceptanceIndex(await evidence.json());
+  for(const track of tracks){
+   const known=checks.get(track.id);
+   if(known?.key===acceptanceKey(track))results[track.id]=known;
+  }
+ }
+} catch { /* A fresh catalogue may not have a deployed QA snapshot yet. */ }
+try {
+ const local=JSON.parse(localStorage.getItem(key)||'{}');
+ for(const track of tracks){
+  const known=local[track.id];
+  if(!results[track.id]&&known?.key===acceptanceKey(track))results[track.id]=known;
+ }
+} catch { /* The deployed evidence remains available if local storage is disabled. */ }
 function show(){
  const rows=tracks.map(track=>results[track.id]).filter(Boolean);
  document.querySelector('#download').disabled=!rows.length;
  status.textContent=rows.length+' / '+tracks.length;
  output.textContent=JSON.stringify(rows);
 }
-for(const track of tracks)if(results[track.id]?.key!==acceptanceKey(track))delete results[track.id];
 const retry=document.querySelector('#retry');
 show();btn.disabled=false;retry.disabled=false;
 function isTransient(row){return row?.outcome==='FAIL'&&(/timed out|Temporary provider error/.test(row.reason)||row.headError==='AbortError');}
