@@ -62,7 +62,35 @@ const matches=g=>!query||g.names.some(n=>n.toLowerCase().includes(query));
 const project=point=>projectPoint(point,{center,yaw,pitch,flat,width:W,height:H,zoom});
 function dot(x,y,r,color,a=1){ctx.globalAlpha=a;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
 function glow(x,y,r,color,a){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color+'00');ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.globalAlpha=1}
-let lastRenderKey="";function draw(){if(!W||!H)return;const renderKey=[W,H,dpr,yaw.toFixed(4),pitch.toFixed(4),zoom.toFixed(4),...center.map(x=>x.toFixed(4)),flat,selected,hover,query,group,level,lang,starScale,glowScale,density,nebulaScale,gpuOK,renderDetail,probe.active,mode,player.current()?.id,journeyLine?.join(",")].join("|");if(renderKey===lastRenderKey&&!probe.active)return false;lastRenderKey=renderKey;ctx.clearRect(0,0,W,H);renderer?.draw({width:W,height:H,dpi:dpr,center,angle:[yaw,pitch],scale:viewportScale(W,H,zoom),flat,glow:glowScale*nebulaScale,density,detail:renderDetail});if(!gpuOK){drawNebula();const n=Math.floor(dust.length*density*renderDetail);for(let i=0;i<n;i++){const s=dust[i],p=project(s.p);if(p.x<0||p.x>W||p.y<0||p.y>H)continue;const r=s.r*clamp(p.s,.6,1.5);ctx.fillStyle=s.c;ctx.globalAlpha=s.a*.72;ctx.fillRect(p.x-r/2,p.y-r/2,r,r);}ctx.globalAlpha=1;}
+// Decorative starlight only: deterministic positions, never respondent or track counts.
+const starlightPalette=['#9dc9ff','#c4a1ff','#f1c67d','#82e2d1','#f2a5c8','#f2f5ff'];
+function drawStarlight(time){
+ if(mode!=='music'||glowScale<=0)return;
+ const animate=!reduced&&currentQuality().name!=='low';
+ const limit=Math.min(dust.length,Math.floor(110*density*renderDetail));
+ ctx.save();
+ ctx.globalCompositeOperation='screen';
+ for(let i=0;i<limit;i++){
+   const star=dust[(i*23)%dust.length],p=project(star.p);
+   if(p.x<8||p.x>W-8||p.y<8||p.y>H-8)continue;
+   const color=starlightPalette[i%starlightPalette.length];
+   const wave=animate?.5+.5*Math.sin(time*.001*(.55+(i%7)*.10)+i*2.39996):.65;
+   const strength=Math.min(.86,(.22+.53*wave)*glowScale);
+   const radius=clamp((1.15+wave*1.35)*p.s*starScale,.8,4.2);
+   glow(p.x,p.y,radius*5,color,strength*.19);
+   dot(p.x,p.y,radius,color,strength);
+   dot(p.x,p.y,radius*.38,'#ffffff',strength*.85);
+   if(i%5===0&&strength>.25){
+     const ray=radius*(2.4+wave*1.8);
+     ctx.strokeStyle=color;ctx.lineWidth=.7;ctx.globalAlpha=strength*.48;
+     ctx.beginPath();ctx.moveTo(p.x-ray,p.y);ctx.lineTo(p.x+ray,p.y);
+     ctx.moveTo(p.x,p.y-ray*.8);ctx.lineTo(p.x,p.y+ray*.8);ctx.stroke();
+   }
+ }
+ ctx.restore();
+}
+let lastRenderKey="";function draw(time=performance.now()){if(!W||!H)return;const starlightTick=mode==='music'&&!reduced&&currentQuality().name!=='low'&&glowScale>0?Math.floor(time/100):0;const renderKey=[W,H,dpr,yaw.toFixed(4),pitch.toFixed(4),zoom.toFixed(4),...center.map(x=>x.toFixed(4)),flat,selected,hover,query,group,level,lang,starScale,glowScale,density,nebulaScale,gpuOK,renderDetail,probe.active,mode,starlightTick,player.current()?.id,journeyLine?.join(",")].join("|");if(renderKey===lastRenderKey&&!probe.active)return false;lastRenderKey=renderKey;ctx.clearRect(0,0,W,H);renderer?.draw({width:W,height:H,dpi:dpr,center,angle:[yaw,pitch],scale:viewportScale(W,H,zoom),flat,glow:glowScale*nebulaScale,density,detail:renderDetail});if(!gpuOK){drawNebula();const n=Math.floor(dust.length*density*renderDetail);for(let i=0;i<n;i++){const s=dust[i],p=project(s.p);if(p.x<0||p.x>W||p.y<0||p.y>H)continue;const r=s.r*clamp(p.s,.6,1.5);ctx.fillStyle=s.c;ctx.globalAlpha=s.a*.72;ctx.fillRect(p.x-r/2,p.y-r/2,r,r);}ctx.globalAlpha=1;}
+drawStarlight(time);
 let stars=G.map(g=>({...g,q:project(g.p)})).sort((a,b)=>b.q.z-a.q.z);visible=[];for(const g of stars){const p=g.q,ok=matches(g),alpha=ok&&groupVisible(g.i)?(level==='system'&&g.i!==selected?.17:1):.09,active=g.i===selected;const rr=clamp((active?6.8:4.5)*p.s*starScale,3.5,17);if(p.x<-80||p.x>W+80||p.y<-80||p.y>H+80)continue;glow(p.x,p.y,clamp(42*p.s* Math.sqrt(zoom),24,100),g.c,alpha*(active?.23:.10)*glowScale);if(!gpuOK&&alpha>.1)for(const s of halos[g.i].slice(0,Math.ceil(halos[g.i].length*renderDetail))){const q=project(s.p);dot(q.x,q.y,s.r*clamp(q.s,.6,1.5),g.c,s.a*alpha*.65)}dot(p.x,p.y,rr*2.7,g.c,.11*alpha);dot(p.x,p.y,rr,g.c,.95*alpha);dot(p.x,p.y,rr*.4,'#ffffff',.95*alpha);if(active||hover===g.i){ctx.strokeStyle=g.c;ctx.globalAlpha=alpha*.75;ctx.lineWidth=1;ctx.setLineDash([3,5]);ctx.beginPath();ctx.arc(p.x,p.y,rr+10,0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}visible.push({g,x:p.x,y:p.y,r:Math.max(18,rr+10)});}
 // Stable depth-sorted point marks; label placement avoids overlap with previously placed text.
 const rects=[];let labels=visible.slice().sort((a,b)=>(b.g.i===selected)-(a.g.i===selected)||(b.g.i===hover)-(a.g.i===hover));ctx.textAlign='center';ctx.textBaseline='top';for(const v of labels){if(!matches(v.g)||!groupVisible(v.g.i)||(level==='system'&&v.g.i!==selected))continue;const a=v.g.i===selected, h=v.g.i===hover;ctx.font=`${a?650:500} ${W<500?10:12}px system-ui`;const text=v.g.names[lang];let tw=ctx.measureText(text).width+10,yy=v.y+v.r+3;const rect={x:v.x-tw/2,y:yy,w:tw,h:17};if(!a&&!h&&(rect.x<2||rect.x+rect.w>W-2||rect.y>H-58||rects.some(r=>r.x<rect.x+rect.w&&r.x+r.w>rect.x&&r.y<rect.y+rect.h&&r.y+r.h>rect.y)))continue;rects.push(rect);ctx.fillStyle='#080d18bb';ctx.fillRect(rect.x,rect.y-2,rect.w,17);ctx.fillStyle=a?'#f3e5c7':v.g.c;ctx.fillText(text,v.x,yy)}
@@ -79,7 +107,7 @@ function frame(t){
  renderDetail=quality.detail;
  const moving=drift||journey||interaction.moving||Math.abs(targetYaw-yaw)>.002||
    Math.abs(targetPitch-pitch)>.002||Math.abs(targetZoom-zoom)>.002;
- if(quality.name==='auto'&&moving&&elapsed<500){
+ if(quality.name==='auto'&&(moving||(mode==='music'&&!reduced&&glowScale>0))&&elapsed<500){
    frameSamples++;spent+=elapsed;
    if(frameSamples>=45){
      const hz=1000*frameSamples/spent;
@@ -107,7 +135,7 @@ function frame(t){
  pitch+=(targetPitch-pitch)*k;zoom+=(targetZoom-zoom)*k;
  center=center.map((value,i)=>value+(targetCenter[i]-value)*k);
  if(mode==='music')library.resize(W,H,renderDetail);
- const start=performance.now(),rendered=draw();
+ const start=performance.now(),rendered=draw(t);
  probe.record(t,performance.now()-start,rendered===true);
 }
 
