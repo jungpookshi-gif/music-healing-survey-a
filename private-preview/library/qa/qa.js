@@ -22,6 +22,7 @@ async function play(){
  finally {clearTimeout(timer);}
 }
 async function test(track){
+ if(track.status==='rights-pending')return {id:track.id,outcome:'BLOCKED',stage:'rights-pending',reason:'Publication rights or recording metadata need review'};
  if(!legalMedia(track))return {id:track.id,outcome:'BLOCKED',stage:'link-only',reason:'No direct playback permitted'};
  let row={id:track.id,stage:'start'};
  const head=await response(track.mediaUrl);

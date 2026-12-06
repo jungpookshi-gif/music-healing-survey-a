@@ -69,7 +69,7 @@ def main():
         if candidates.is_file():
             records = json.loads(candidates.read_bytes())
             if records.get('schema') != 'music-healing-dna.catalogue.v1' or any(
-                row.get('status') not in ('draft', 'pending') for row in records['tracks']
+                row.get('status') not in ('draft', 'pending', 'rights-pending') for row in records['tracks']
             ):
                 raise ValueError('The private candidate catalogue must be in review.')
             shutil.copyfile(candidates, manager / 'candidates.json')

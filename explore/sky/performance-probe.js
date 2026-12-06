@@ -40,7 +40,7 @@ export function performanceProbe({start,output,readResources,drawState,t}) {
       output.textContent=[
         result.renderer+' · '+result.quality,
         'Genres '+result.objects.genres+' · Tracks '+result.objects.tracks+
-          ' · GPU points '+result.objects.gpuPoints+' · Canvas background budget '+result.objects.canvasBackgroundBudget,
+          ' · Decorative stars '+result.objects.decorativeStars+' · GPU points '+result.objects.gpuPoints+' · Canvas background budget '+result.objects.canvasBackgroundBudget,
         result.frames+' '+line('probeFrames')+' · '+result.fps+' FPS',
         line('probeFrameTime')+' '+format(result.medianFrameMs)+' / '+format(result.p95FrameMs)+' ms',
         line('probeCpuTime')+' '+format(result.p95CpuMs)+' ms',

@@ -16,7 +16,7 @@ export function applyChange(previous, operation) {
   const byId = new Map(before.map(row => [row.id, row]));
   if (operation.kind === 'import') {
     for (const record of operation.records) {
-      if (!['draft', 'pending'].includes(record.status)) throw Error('Imports must enter review');
+      if (!['draft', 'pending', 'rights-pending'].includes(record.status)) throw Error('Imports must enter review');
       if (byId.has(record.id)) throw Error('Existing ID: ' + record.id);
       byId.set(record.id, record);
     }

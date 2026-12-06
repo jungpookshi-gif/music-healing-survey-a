@@ -42,6 +42,6 @@ export function readImport(contents, json) {
   if (!Array.isArray(records)) throw Error('No import records');
   return validateCatalogue(records.map(row => {
     if (!row || typeof row !== 'object' || Array.isArray(row)) throw Error('Invalid import record');
-    return {...row, status: row.status === 'pending' ? 'pending' : 'draft'};
+    return {...row, status: ['pending','rights-pending'].includes(row.status) ? row.status : 'draft'};
   }));
 }

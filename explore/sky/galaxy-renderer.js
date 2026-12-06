@@ -35,7 +35,7 @@ function particles(genres) {
   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const values=[];
   const add=(point,color,size,alpha,softness)=>values.push(...point,...color,size,alpha,softness);
-  const colors=[[.74,.58,.99],[.34,.70,.94],[.46,.82,.73],[.99,.68,.51]];
+  const colors=[[.74,.58,.99],[.34,.70,.94],[.46,.82,.73],[.99,.68,.51],[.94,.50,.77]];
   // Interleave layers so automatic detail changes preserve the nebula and the core.
   for(let i=0;i<visualDesign.gpuParticles;i++){
     const arm=i%4, radius=.07+Math.sqrt(rand())*3.45;
