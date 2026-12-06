@@ -5,7 +5,7 @@ export const visualDesign = {
   nebulaCount: 94,
   gpuParticles: 12200,
   camera: {yaw:-.12,pitch:.12,zoom:1,zoomMin:.65,zoomMax:3.4,inertiaMs:105,journeyMs:4600},
-  star: {size:1, glow:1, density:1, nebula:1, brightness:1, twinkle:.65},
+  star: {size:1, glow:1, density:1, nebula:1, brightness:1, twinkle:.65, colorSpeed:1, bloomSpread:1},
 };
 
 const presets = {
