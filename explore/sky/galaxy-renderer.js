@@ -5,15 +5,15 @@ attribute vec3 position, color;
 attribute float size, alpha, softness;
 uniform vec3 center;
 uniform vec2 angle, viewport;
-uniform float scale, dpi, flat, glow;
-varying vec3 tint;
-varying float opacity, haze;
+uniform float scale, dpi, flatMode, glow;
+varying mediump vec3 tint;
+varying mediump float opacity, haze;
 void main() {
   vec3 p = position - center;
   float cy=cos(angle.x), sy=sin(angle.x), cp=cos(angle.y), sp=sin(angle.y);
   float x=p.x*cy-p.z*sy, z=p.x*sy+p.z*cy;
   float y=p.y*cp-z*sp, depth=p.y*sp+z*cp;
-  float perspective=mix(5.0/max(.7,5.0+depth),1.0,flat);
+  float perspective=mix(5.0/max(.7,5.0+depth),1.0,flatMode);
   gl_Position=vec4(x*scale*perspective*2.0/viewport.x,y*scale*perspective*2.0/viewport.y-.02,0.,1.);
   gl_PointSize=clamp(size*dpi*perspective,1.,100.);
   tint=color;
@@ -22,8 +22,8 @@ void main() {
 }`;
 const fragment = `
 precision mediump float;
-varying vec3 tint;
-varying float opacity, haze;
+varying mediump vec3 tint;
+varying mediump float opacity, haze;
 void main() {
   float d=length(gl_PointCoord-vec2(.5))*2.;
   float a=exp(-mix(6.,3.5,haze)*d*d)*(1.-smoothstep(.63,1.,d));
@@ -103,7 +103,7 @@ export function galaxyRenderer(canvas, genres, update, forceCanvas=false) {
         gl.enableVertexAttribArray(index);
         gl.vertexAttribPointer(index,size,gl.FLOAT,false,36,offset);
       }
-      uniforms=Object.fromEntries(['center','angle','viewport','scale','dpi','flat','glow'].map(name=>[name,gl.getUniformLocation(program,name)]));
+      uniforms=Object.fromEntries(['center','angle','viewport','scale','dpi','flatMode','glow'].map(name=>[name,gl.getUniformLocation(program,name)]));
       gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
       extension=gl.getExtension('WEBGL_lose_context');
       points=data.length/9;
@@ -136,7 +136,7 @@ export function galaxyRenderer(canvas, genres, update, forceCanvas=false) {
       gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(program);
       gl.uniform3f(uniforms.center,...center);gl.uniform2f(uniforms.angle,...angle);
       gl.uniform2f(uniforms.viewport,width,height);gl.uniform1f(uniforms.scale,scale);
-      gl.uniform1f(uniforms.dpi,dpi);gl.uniform1f(uniforms.flat,Number(flat));gl.uniform1f(uniforms.glow,glow);
+      gl.uniform1f(uniforms.dpi,dpi);gl.uniform1f(uniforms.flatMode,Number(flat));gl.uniform1f(uniforms.glow,glow);
       submitted=Math.floor(points*density*detail);
       gl.drawArrays(gl.POINTS,0,submitted);
     },
