@@ -4,6 +4,7 @@ import {legalMedia, licenses, providers, sourceLink, statuses, vocals} from '../
 import {SearchIndex} from '../../explore/sky/catalogue/search-index.js';
 import {languages} from '../../assets/scripts/i18n/languages.js';
 import {readImport} from './import.js';
+import {acceptanceIndex,canApprove} from '../../explore/sky/catalogue/acceptance.js';
 import {transitions} from './journal.js';
 import {listMusicLibrary, openMusicLibrary, writeMusicLibrary} from './storage.js';
 
@@ -26,6 +27,9 @@ const labels = {
   apply:['상태 변경','Đổi trạng thái','Change status','更改状态','Төлөв өөрчлөх'],
   preview:['원본 음원 확인','Kiểm tra âm thanh','Check source audio','检查源音频','Эх аудио шалгах'],
   source:['원본 열기','Mở nguồn','Open source','打开来源','Эх сурвалж нээх'],
+  batchApprove:['검증 완료 항목 일괄 승인','Duyệt các bài đã vượt QA','Approve verified tracks','批量批准已验证曲目','Баталгаажсан дууг зөвшөөрөх'],
+  batchRelease:['승인 항목을 게시용에 추가','Đưa các bài đã duyệt vào bản xuất','Include approved tracks in snapshot','将已批准曲目纳入发布快照','Зөвшөөрсөн дууг хувилбарт нэмэх'],
+  qa:['곡별 검증','Kiểm thử từng bài','Per-track QA','逐曲检查','Дуу бүрийг шалгах'],
   journal:['변경 이력','Nhật ký','Change history','更改历史','Өөрчлөлтийн түүх'],
   undo:['최근 작업 되돌리기','Hoàn tác thao tác cuối','Undo last action','撤销最近操作','Сүүлийн үйлдлийг буцаах'],
   done:['완료','Hoàn tất','Saved','已保存','Хадгаллаа'],
@@ -38,12 +42,14 @@ const statusLabels = {
   draft:['초안','Bản nháp','Draft','草稿','Ноорог'],
   pending:['검토 대기','Chờ duyệt','Pending Review','待审核','Хянахыг хүлээж буй'],
   approved:['승인','Đã duyệt','Approved','已批准','Зөвшөөрсөн'],
+  failed:['검증 실패','Không đạt','Failed','检查未通过','Амжилтгүй'],
+  'rights-pending':['권리 확인 중','Chờ xác minh quyền','Rights Pending','待确认权利','Эрх хүлээгдэж буй'],
   published:['게시용','Đã đưa vào bản xuất','Published in snapshot','已纳入发布快照','Нийтлэх хувилбарт орсон'],
   disabled:['비활성','Đã tắt','Disabled','已停用','Идэвхгүй']
 };
 const fieldsLabels = {
   id:'Track ID', title:'Title', artist:'Artist', genre:'Research genre', subgenre:'Subgenre',
-  vocal:'Vocal type', language:'Vocal language (BCP 47)', bpm:'BPM', duration:'Duration (seconds)',
+  vocal:'Vocal type', language:'Vocal language (BCP 47)', bpm:'BPM', duration:'Duration (seconds)', culture:'Cultural origin', releaseYear:'Release year',
   provider:'Provider', sourceId:'Provider recording ID', sourceUrl:'Canonical source URL', mediaUrl:'Audio URL',
   licenseId:'License', licenseUrl:'License URL', attribution:'Attribution / credit',
   evidenceUrl:'Rights evidence URL', reviewedAt:'Review date (YYYY-MM-DD)', rightsNote:'Rights review note'
@@ -52,7 +58,7 @@ const get = id => document.getElementById(id);
 const audio = get('audio'), editor = get('editor'), formFields = get('fields');
 const pageSize = 24;
 let db, records = [], listed = [], history = [], index = new SearchIndex([]), page = 0, editing = null, lang = 0;
-let audioCheck = 0;
+let audioCheck = 0, evidence = new Map();
 const t = key => (labels[key] || statusLabels[key])[lang];
 const message = value => { get('message').textContent = value; };
 const choices = {genre: genreKeys, vocal: vocals, provider: providers, licenseId: Object.keys(licenses)};
@@ -102,6 +108,9 @@ function edit(track) {
   labelStatus(get('transition'), track ? transitions[track.status] : []);
   get('apply').disabled = !track;
   get('transition').disabled = !track;
+  const verified=track?evidence.get(track.id):null;
+  get('verification').textContent=verified?[verified.outcome,verified.mode,verified.durationSec?verified.durationSec+' s':'',verified.reason||''].filter(Boolean).join(' · '):'';
+  get('verification').hidden=!verified;
   updateSource(track);
 }
 
@@ -150,6 +159,8 @@ async function refresh(id) {
     node.textContent = [entry.id, new Date(entry.at).toLocaleString(), entry.kind, entry.count].join(' · ');
     return node;
   }));
+  get('batch-approve').disabled=!records.some(row=>row.status==='pending'&&canApprove(row,evidence.get(row.id)));
+  get('batch-release').disabled=!records.some(row=>row.status==='approved'&&canApprove(row,evidence.get(row.id)));
   get('undo').disabled = !history.length || history[0].kind === 'undo';
   edit(records.find(track => track.id === id));
   filter();
@@ -191,8 +202,14 @@ editor.onsubmit = event => {
   act(() => mutate({kind: 'edit', record, create: !editing, expected: editing}, record.id));
 };
 get('apply').onclick = () => {
-  if (editing) act(() => mutate({kind: 'status', id: editing.id, status: get('transition').value, expected: editing}, editing.id));
+  if (editing) act(() => mutate({kind: 'status', id: editing.id, status: get('transition').value, expected: editing, evidence}, editing.id));
 };
+for(const [button,from,to] of [['batch-approve','pending','approved'],['batch-release','approved','published']]){
+  get(button).onclick=()=>act(()=>{
+    const ids=records.filter(row=>row.status===from&&canApprove(row,evidence.get(row.id))).map(row=>row.id);
+    return mutate({kind:'batch-status',ids,status:to,evidence},editing?.id);
+  });
+}
 get('undo').onclick = () => act(() => mutate({kind: 'undo', eventId: history[0]?.id}));
 get('import').onchange = event => act(async () => {
   const file = event.target.files[0];
@@ -202,7 +219,9 @@ get('import').onchange = event => act(async () => {
 get('seed').onclick = () => act(async () => {
   const response = await fetch('./candidates.json', {credentials: 'same-origin'});
   if (!response.ok) throw Error('Sourced candidate file is unavailable');
-  const rows = readImport(await response.text(), true);
+  const known=new Set(records.map(row=>row.id));
+  const rows = readImport(await response.text(), true).filter(row=>!known.has(row.id));
+  if(!rows.length){message(t('done')+' · 0');return;}
   await mutate({kind: 'import', records: rows});
 });
 get('backup').onclick = () => saveFile('mhd-music-library-backup.json', {schema: catalogueSchema, tracks: records});
@@ -229,6 +248,8 @@ try { get('language').value = localStorage.getItem('mhd.language') || 'ko'; } ca
 if (!get('language').value) get('language').value = 'ko';
 localize();
 try {
+  const result=await fetch('./acceptance.json',{credentials:'same-origin'}).catch(()=>null);
+  if (result?.ok) evidence=acceptanceIndex(await result.json());
   db = await openMusicLibrary();
   await refresh();
 } catch (error) { message(error.message); }

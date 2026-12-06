@@ -5,19 +5,27 @@ import {resolveTrack} from '../explore/sky/catalogue/audio-provider.js';
 import {createCatalogue} from '../explore/sky/catalogue/store.js';
 import {SearchIndex} from '../explore/sky/catalogue/search-index.js';
 import {starBudget,starLayout} from '../explore/sky/catalogue/star-layout.js';
+import {acceptanceKey} from '../explore/sky/catalogue/acceptance.js';
 import {legalMedia} from '../explore/sky/catalogue/licenses.js';
 import {readImport} from '../private-preview/library/import.js';
 import {applyChange} from '../private-preview/library/journal.js';
 import {fixtureTracks} from './catalogue-fixtures.mjs';
 
 test('review transitions, edit resets approval, invalid approvals, disabling and atomic rollback', () => {
-  const records = fixtureTracks(1);
+  const records = [{...fixtureTracks(1)[0],provider:'commons',
+    sourceUrl:'https://commons.wikimedia.org/wiki/File:Example.ogg',
+    mediaUrl:'https://upload.wikimedia.org/wikipedia/commons/a/a1/Example.ogg',
+    licenseId:'CC0-1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'}];
   const draft = readImport(JSON.stringify(records), true);
   assert.equal(draft[0].status, 'draft');
   let current = applyChange([], {kind:'import', records:draft}).next;
   const id = draft[0].id;
   assert.throws(() => applyChange(current, {kind:'status', id, status:'published'}), /Invalid status transition/);
-  for (const status of ['pending','approved','published']) current = applyChange(current, {kind:'status', id, status}).next;
+  current=applyChange(current,{kind:'status',id,status:'pending'}).next;
+  assert.throws(()=>applyChange(current,{kind:'batch-status',ids:[id],status:'approved',evidence:new Map()}),/QA evidence/);
+  const evidence=new Map([[id,{key:acceptanceKey(current[0]), outcome:'PASS',metadataVerified:true,sourceVerified:true,
+    rightsVerified:true,mode:'B',https:true,cors:true,mime:'audio/ogg',decode:true,started:true,progression:true,pause:true,resume:true,durationSec:20}]]);
+  for (const status of ['approved','published']) current=applyChange(current,{kind:'batch-status',ids:[id],status,evidence}).next;
   assert.equal(snapshot(current).tracks.length, 1);
   const edit = applyChange(current, {kind:'edit', record:{...current[0], title:'Edited candidate'}});
   assert.equal(edit.next[0].status,'pending');
@@ -26,7 +34,7 @@ test('review transitions, edit resets approval, invalid approvals, disabling and
   const disabled = applyChange(current, {kind:'status', id, status:'disabled'});
   assert.equal(snapshot(disabled.next).tracks.length,0);
   const missing = [{...draft[0], status:'pending', evidenceUrl:''}];
-  assert.throws(() => applyChange(missing, {kind:'status', id, status:'approved'}), /approval needs/i);
+  assert.throws(() => applyChange(missing, {kind:'status', id, status:'approved'}), /evidence is required/i);
   assert.throws(() => applyChange(current, {kind:'edit', expected: draft[0],record:current[0]}), /different tab/);
 });
 
@@ -75,7 +83,7 @@ test('desktop and compact star budgets preserve unique readable points', () => {
   }
 });
 
-for (const size of [130, 390, 1300, 6500]) test('catalogue '+size+' records', () => {
+for (const size of [130, 390, 1300, 3250, 6500, 10000]) test('catalogue '+size+' records', () => {
   const rows = validateCatalogue(fixtureTracks(size));
   const index = new SearchIndex(rows);
   assert.equal(index.search().length,size);

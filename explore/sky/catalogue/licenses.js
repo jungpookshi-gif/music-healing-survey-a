@@ -1,4 +1,4 @@
-export const statuses = ['draft', 'pending', 'approved', 'published', 'disabled'];
+export const statuses = ['draft', 'pending', 'approved', 'published', 'failed', 'rights-pending', 'disabled'];
 export const vocals = ['vocal', 'instrumental', 'unknown'];
 export const providers = ['commons', 'original', 'jamendo', 'spotify', 'youtube', 'link'];
 

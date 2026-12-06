@@ -3,7 +3,7 @@ import {isReviewed, legalMedia, licenses, providers, safeHttps, sourceLink, stat
 
 export const catalogueSchema = 'music-healing-dna.catalogue.v1';
 export const fields = ['id', 'title', 'artist', 'genre', 'subgenre', 'vocal', 'language', 'bpm',
-  'duration', 'provider', 'sourceId', 'sourceUrl', 'mediaUrl', 'licenseId', 'licenseUrl',
+  'duration', 'culture', 'releaseYear', 'provider', 'sourceId', 'sourceUrl', 'mediaUrl', 'licenseId', 'licenseUrl',
   'attribution', 'evidenceUrl', 'reviewedAt', 'rightsNote', 'status'];
 
 export function normalizeText(value) {
@@ -28,7 +28,7 @@ export function normalizeTrack(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw) || Object.keys(raw).some(key => !fields.includes(key))) throw Error('Unknown record field');
   const track = Object.fromEntries(fields.map(key => [key, '']));
   for (const key of fields) {
-    if (key === 'bpm' || key === 'duration') continue;
+    if (['bpm','duration','releaseYear'].includes(key)) continue;
     track[key] = scalar(raw[key], key.endsWith('Url') ? 1000 : key === 'rightsNote' ? 800 : 250);
   }
   track.status ||= 'draft';
@@ -36,6 +36,8 @@ export function normalizeTrack(raw) {
   track.licenseId ||= 'unknown';
   track.bpm = number(raw.bpm, 600);
   track.duration = number(raw.duration, 86400);
+  track.releaseYear = number(raw.releaseYear, 9999);
+  if (track.releaseYear != null && (!Number.isInteger(track.releaseYear) || track.releaseYear < 1000)) throw Error('Invalid release year');
   if (!/^[a-z0-9][a-z0-9_.-]{0,79}$/.test(track.id) || track.id.startsWith('phase9-') ||
       !track.title || !track.artist || !genreKeys.includes(track.genre)) throw Error('An ID, title, artist and valid genre are required');
   if (!statuses.includes(track.status) || !vocals.includes(track.vocal) ||

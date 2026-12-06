@@ -106,6 +106,19 @@ export function createLibraryView({catalogue, player, get, tr, urls, onChange}) 
     get('audioNotice').textContent = failed ? tr('catalogueError') : results.length ? '' : tr('trackEmpty');
   }
 
+  function focusGroups() {
+    const subgenre=get('track-subgenre').value, artist=get('track-artist').value;
+    if (artist) return [];
+    const field=subgenre?'artist':'subgenre';
+    const counts=new Map();
+    for(const row of results) if(row[field])counts.set(row[field],(counts.get(row[field])||0)+1);
+    return [...counts].map(([label,count])=>({field,label,count}))
+      .sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label)).slice(0,8);
+  }
+  function refine(cluster) {
+    get('track-'+cluster.field).value=cluster.label;
+    find();
+  }
   function find() {
     page = 0;
     const options = Object.fromEntries(filters.map(key => [key, get('track-' + key).value]));
@@ -147,7 +160,7 @@ export function createLibraryView({catalogue, player, get, tr, urls, onChange}) 
   }
 
   return {select: key => { if (genre !== key) pending = select(key); return pending; }, pending: () => pending, render, redraw, resize, pageTracks: () => results.slice(page * capacity, (page + 1) * capacity),
-    start: () => page * capacity, urls};
+    start: () => page * capacity, focusGroups, refine, urls};
 }
 
 export const trackUrls = track => resolveTrack(track, new URL('../', import.meta.url));

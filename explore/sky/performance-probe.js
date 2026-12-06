@@ -38,7 +38,9 @@ export function performanceProbe({start,output,readResources,drawState,t}) {
       const format=value=>Number.isFinite(value)?value.toFixed(1):'—';
       const line=key=>t(key);
       output.textContent=[
-        result.renderer,
+        result.renderer+' · '+result.quality,
+        'Genres '+result.objects.genres+' · Tracks '+result.objects.tracks+
+          ' · GPU points '+result.objects.gpuPoints+' · Canvas background budget '+result.objects.canvasBackgroundBudget,
         result.frames+' '+line('probeFrames')+' · '+result.fps+' FPS',
         line('probeFrameTime')+' '+format(result.medianFrameMs)+' / '+format(result.p95FrameMs)+' ms',
         line('probeCpuTime')+' '+format(result.p95CpuMs)+' ms',

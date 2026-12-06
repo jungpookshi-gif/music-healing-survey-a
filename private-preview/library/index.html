@@ -15,6 +15,9 @@
 <button id="seed" type="button" data-t="seed">출처 검토 후보 가져오기</button>
 <label><span data-t="import">CSV / JSON 가져오기</span> <input type="file" accept=".csv,.json" id="import"></label>
 <button id="backup" type="button" data-t="backup">관리용 백업</button>
+<a href="./qa/" data-t="qa">곡별 검증</a>
+<button id="batch-approve" type="button" disabled data-t="batchApprove">일괄 승인</button>
+<button id="batch-release" type="button" disabled data-t="batchRelease">게시용에 추가</button>
 <button id="export" type="button" data-t="export">게시용 스냅샷 미리보기</button>
 </div>
 <output id="message" aria-live="polite"></output>
@@ -28,6 +31,7 @@
 <section aria-labelledby="edit-title"><h2 id="edit-title" data-t="edit">곡 편집</h2>
 <form id="editor"><button id="new" type="button" data-t="new">새 곡</button><div id="fields"></div>
 <div class="toolbar"><button type="submit" data-t="save">저장</button><select id="transition" aria-label="Status"></select><button id="apply" type="button" data-t="apply">상태 변경</button></div></form>
+<output id="verification" aria-live="polite" hidden></output>
 <section id="preview"><h3 data-t="preview">원본 음원 확인</h3><div class="toolbar"><a id="source" target="_blank" rel="noopener noreferrer" hidden data-t="source">원본 열기</a><button id="check" type="button" data-t="preview">원본 음원 확인</button></div><audio id="audio" controls preload="none" hidden></audio></section>
 </section>
 </div>

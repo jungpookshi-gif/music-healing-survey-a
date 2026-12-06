@@ -16,6 +16,7 @@ def main():
     parser.add_argument('--project-id', required=True)
     parser.add_argument('--audio-qa', type=Path, required=True, help='Private accepted Phase 9 SHA-256 CSV')
     parser.add_argument('--private-candidates', type=Path, help='Private sourced catalogue for review')
+    parser.add_argument('--acceptance', type=Path, help='Private playback and rights evidence')
     args = parser.parse_args()
     if not re.fullmatch(r'[0-9a-f]{40}', args.commit):
         raise ValueError('Use the complete verified GitHub development commit SHA.')
@@ -72,6 +73,12 @@ def main():
             ):
                 raise ValueError('The private candidate catalogue must be in review.')
             shutil.copyfile(candidates, manager / 'candidates.json')
+        acceptance = args.acceptance or output / 'admin/library/acceptance.json'
+        if acceptance.is_file():
+            proof = json.loads(acceptance.read_bytes())
+            if proof.get('schema') != 'music-healing-dna.playback-acceptance.v1' or not isinstance(proof.get('records'), list):
+                raise ValueError('Invalid private acceptance evidence.')
+            shutil.copyfile(acceptance, manager / 'acceptance.json')
         gateway = staging / 'admin/index.html'
         markup = gateway.read_text()
         marker = '</div></section></main>'

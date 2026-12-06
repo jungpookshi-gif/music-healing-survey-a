@@ -58,20 +58,34 @@ function particles(genres) {
 }
 
 export function galaxyRenderer(canvas, genres, update, forceCanvas=false) {
-  let gl, program, uniforms, points=0, extension, pendingRestore;
+  let gl, program, buffer, uniforms, points=0, submitted=0, extension, pendingRestore, version;
   const data=particles(genres);
-  const getContext=()=>canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false});
+  const attributes={alpha:true,premultipliedAlpha:false,antialias:false};
+  function getContext() {
+    if (gl) return gl;
+    const modern=canvas.getContext('webgl2',attributes);
+    version=modern?'WebGL 2':'WebGL 1';
+    return modern||canvas.getContext('webgl',attributes);
+  }
+  const sourceFor=(source,fragmentShader)=>{
+    if(version!=='WebGL 2')return source;
+    const translated=source.replace(/\battribute\b/g,'in').replace(/\bvarying\b/g,fragmentShader?'in':'out');
+    return '#version 300 es\n'+(fragmentShader
+      ? translated.replace('precision mediump float;', 'precision mediump float;\nout vec4 fragColor;').replace('gl_FragColor','fragColor')
+      : translated);
+  };
   const ready=()=>{
-    points=0;
+    points=submitted=0;
     if(forceCanvas)return update(false,null,false,'FORCED_CANVAS');
     try {
       gl=getContext();
       if(!gl || gl.isContextLost())return update(false,null,false,'WEBGL_UNAVAILABLE');
       const compile=(type,source)=>{
         const shader=gl.createShader(type);
-        gl.shaderSource(shader,source);
+        if(!shader)throw Error('Could not allocate shader');
+        gl.shaderSource(shader,sourceFor(source,type===gl.FRAGMENT_SHADER));
         gl.compileShader(shader);
-        if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+        if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const message=gl.getShaderInfoLog(shader);gl.deleteShader(shader);throw Error(message||'Shader compilation failed');}
         return shader;
       };
       program=gl.createProgram();
@@ -80,7 +94,9 @@ export function galaxyRenderer(canvas, genres, update, forceCanvas=false) {
       gl.deleteShader(vs);gl.deleteShader(fs);
       if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
       gl.useProgram(program);
-      gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+      buffer=gl.createBuffer();
+      if(!buffer)throw Error('Could not allocate particle buffer');
+      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
       gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
       for(const [name,size,offset] of [['position',3,0],['color',3,12],['size',1,24],['alpha',1,28],['softness',1,32]]){
         const index=gl.getAttribLocation(program,name);
@@ -92,21 +108,25 @@ export function galaxyRenderer(canvas, genres, update, forceCanvas=false) {
       extension=gl.getExtension('WEBGL_lose_context');
       points=data.length/9;
       const diagnostic=gl.getExtension('WEBGL_debug_renderer_info');
-      update(true, diagnostic ? gl.getParameter(diagnostic.UNMASKED_RENDERER_WEBGL) : null, Boolean(extension),'SHADERS_LINKED');
+      update(true, diagnostic ? gl.getParameter(diagnostic.UNMASKED_RENDERER_WEBGL) : null, Boolean(extension),'SHADERS_LINKED',version);
     } catch(error) {
-      update(false,null,false,'WEBGL_INITIALIZATION_FAILED');
+      if(gl&&buffer)gl.deleteBuffer(buffer);
+      if(gl&&program)gl.deleteProgram(program);
+      points=submitted=0;
+      update(false,null,false,'WEBGL_INITIALIZATION_FAILED',version,error.message);
       console.warn('Galaxy WebGL initialization:',error.message);
     }
   };
   canvas.addEventListener('webglcontextlost',event=>{
     event.preventDefault();
-    points=0;
-    update(false,null,false,'CONTEXT_LOST');
+    points=submitted=0;
+    update(false,null,false,'CONTEXT_LOST',version);
     if(pendingRestore)window.setTimeout(()=>extension?.restoreContext(),650);
   });
   canvas.addEventListener('webglcontextrestored',()=>{pendingRestore=false;ready()});
   ready();
   return {
+    objectCount(){return submitted;},
     bufferBytes(){return data.byteLength+(points?data.byteLength+canvas.width*canvas.height*4:0);},
     draw(view) {
       if(!points || gl.isContextLost())return;
@@ -117,7 +137,8 @@ export function galaxyRenderer(canvas, genres, update, forceCanvas=false) {
       gl.uniform3f(uniforms.center,...center);gl.uniform2f(uniforms.angle,...angle);
       gl.uniform2f(uniforms.viewport,width,height);gl.uniform1f(uniforms.scale,scale);
       gl.uniform1f(uniforms.dpi,dpi);gl.uniform1f(uniforms.flat,Number(flat));gl.uniform1f(uniforms.glow,glow);
-      gl.drawArrays(gl.POINTS,0,Math.floor(points*density*detail));
+      submitted=Math.floor(points*density*detail);
+      gl.drawArrays(gl.POINTS,0,submitted);
     },
     testRestore() {
       if(!points||!extension)return false;
