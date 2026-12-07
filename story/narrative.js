@@ -35,7 +35,7 @@ const chapters=[
   ['현재 공개된 수치는 전체 응답자의 청취 시간 분포입니다. 연령별 비교를 위한 집계는 아직 공개되지 않았습니다.','Các số liệu công khai hiện mô tả thời lượng nghe của toàn bộ mẫu. Chưa có dữ liệu công bố để so sánh theo độ tuổi.','The current release shows listening time across the full sample. Age-group comparisons are awaiting an approved release.','当前公布的是全样本的聆听时长分布。年龄组对比数据尚未获准公开。','Одоогийн нийтэлсэн дүн нь нийт түүврийн сонсох хугацааг харуулна. Насны бүлгийг харьцуулах дүн хараахан нийтлэгдээгүй.'],
  ],
  ['fingerprint','Music Fingerprint',['나의 음악 지문은 어떤 모습일까요?','Dấu vân tay âm nhạc của bạn trông như thế nào?','What does your listening fingerprint look like?','你的聆听指纹是什么样子？','Таны сонсох хээ ямар харагдах вэ?'],['나만의 시간과 점수를 입력하면 두 개의 고리가 변합니다. 다른 참가자의 개인정보는 사용하지 않습니다.','Nhập thời lượng và stress để tạo hai vòng riêng của bạn. Không sử dụng hồ sơ của người tham gia khác.','Enter your own time and stress to shape two rings. No other participant’s profile is used.','输入自己的时长与压力生成两个圆环，不使用其他参与者的个人资料。','Өөрийн хугацаа, стрессийг оруулаад хоёр цагираг үүсгэ. Бусдын хувийн мэдээлэл ашиглахгүй.'],W.personalNote],
- ['flow','Emotional Flow',['스트레스와 음악 선택은 어떻게 연결될까요?','Stress, thể loại và mục đích nghe liên hệ ra sao?','How are stress, genres and listening purposes linked?','压力、音乐类型和聆听目的如何关联？','Стресс, төрөл ба сонсох зорилго хэрхэн холбоотой вэ?'],['응답의 공동 발생을 비교하려면 세부 교차 집계가 필요합니다.','Cần bảng chéo để đo sự đồng xuất hiện, không thể suy ra từ các tỷ lệ riêng lẻ.','Co-occurrence requires joint aggregates; it cannot be derived from marginal shares.','共同出现需要联合汇总，无法从边际比例推断。','Хамт тохиолдохыг хэмжихэд хамтарсан дүн хэрэгтэй.'],['승인된 연결만 두께로 표시합니다. 현재 연결선을 그리지 않습니다.','Chỉ vẽ độ dày cho liên kết được duyệt. Hiện không vẽ đường nối.','Only approved connections can receive widths. No links are drawn now.','只对获准连接编码宽度，目前不绘制连线。','Зөвшөөрөлтэй холбоог өргөнөөр дүрсэлнэ. Одоогоор шугам зурахгүй.']],
+ ['flow','Emotional Flow',['어떤 음악 장르를 선택했을까요?','Những thể loại nhạc nào được chọn?','Which music genres were selected?','受访者选择了哪些音乐类型？','Ямар хөгжмийн төрлүүдийг сонгосон бэ?'],['공개 집계에서 장르별 선택 비율을 비교합니다. 스트레스 수준이나 청취 목적과 교차한 집계는 아직 공개되지 않았습니다.','So sánh tỷ lệ chọn thể loại trong bản tổng hợp công khai. Dữ liệu theo mức căng thẳng hoặc mục đích nghe chưa được công bố.','Compare genre selection shares in the public release. Breakdowns by stress level or purpose of listening have not been published.','比较公开汇总中各音乐类型的选择比例。按压力水平或聆听目的细分的数据尚未公开。','Нийтэлсэн дүнгээр хөгжмийн төрөл бүрийн сонголтын хувийг харьцуулна. Стрессийн түвшин эсвэл сонсох зорилгоор задалсан дүн нийтлэгдээгүй.']],
  ['culture','Cultural Resonance',['문화적 배경과 음악 선택은 연결될까요?','Nền văn hóa có liên hệ với lựa chọn âm nhạc không?','Is cultural background related to genre choice?','文化背景是否与音乐选择相关？','Соёлын орчин хөгжмийн сонголттой холбоотой юу?'],['문화적 배경은 국적과 같지 않습니다. 공개된 문화권별 장르 집계가 필요합니다.','Nền văn hóa không đồng nghĩa với quốc tịch. Cần bảng chéo văn hóa và thể loại được duyệt.','Cultural background is not nationality. Approved culture-by-genre aggregates are required.','文化背景不等于国籍，需要获准公开的文化与类型交叉统计。','Соёлын орчин нь иргэншил биш. Зөвшөөрөлтэй соёл-төрлийн хүснэгт хэрэгтэй.'],['검증된 연결의 두께만 공동 응답 수를 나타냅니다. 현재 구조만 설명합니다.','Độ dày đường nối chỉ mã hóa số phản hồi chung đã được xác minh. Hiện chỉ giải thích cấu trúc.','Widths would encode verified shared responses. Only the structure is shown now.','线宽将表示经核实的共同回答数，目前仅说明结构。','Шугамын өргөн баталгаажсан хамтарсан хариултыг илтгэнэ. Одоогоор бүтцийг тайлбарлана.']]
 ];
 const $=id=>document.getElementById(id);const L=()=>Math.max(0,languages.indexOf(document.documentElement.lang));const tr=a=>a[L()];const t=k=>tr(W[k]);const tx=k=>tr(translations[k]);const fmt=(x,d=0)=>new Intl.NumberFormat(languages[L()],{maximumFractionDigits:d}).format(x);const share=p=>p===0?'< 5%':'≈ '+fmt(p)+'%';
@@ -47,7 +47,7 @@ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefine
 const ns='http://www.w3.org/2000/svg';const S=(tag,attrs={},text)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;return n};const add=(p,tag,a,text)=>{const n=S(tag,a,text);p.append(n);return n};const text=(p,x,y,s,attrs={})=>add(p,'text',{x,y,fill:'#dce6f8','font-size':12,'text-anchor':'middle',...attrs},s);
 const polar=(r,a)=>[260+r*Math.cos(a),222+r*Math.sin(a)];const arc=(r,a,b)=>{const p=polar(r,a),q=polar(r,b);return `M${p[0]} ${p[1]} A${r} ${r} 0 ${b-a>Math.PI?1:0} 1 ${q[0]} ${q[1]}`};
 function rows(key){if(!latest?.ready)return [];return (latest[key]||[]).map((v,i)=>({label:key==='genres'?tr(genres[v.key]):(v.from===v.to?fmt(v.from):key==='minutes'&&v.to===1440?'≥ '+fmt(v.from):fmt(v.from)+'–'+fmt(v.to))+' '+tx(key==='minutes'?'min':'point'),percent:v.percent,color:key==='stress'?spectrum[i]:key==='genres'?(genreColor[v.key]||color[i%color.length]):color[i%color.length],key:v.key,from:v.from,to:v.to}));}
-function insight(key){if(['flow','culture'].includes(key)){const src='genres';return (rows(src).length?aw('overall')+': '+insight(src)+' ':'')+aw('noLinks')+'.';}if(key==='fingerprint')return t('local');if(!latest?.ready)return tx(failed?'unavailable':'insufficient');if(key==='correlation'){const r=latest.correlation;return r===null?tx('insufficient'):(r<0?t('corrNeg'):r>0?t('corrPos'):t('corrZero'))+' ρ ≈ '+fmt(r,1)+'. '+tx('assocNote');}const a=key==='generation'?generationBands():rows(key);if(!a.length)return tx('insufficient');const max=Math.max(...a.map(x=>x.percent));if(max===0)return t('rounding');const top=a.filter(x=>x.percent===max);return t('biggest')+top.map(x=>x.label).join(' / ')+' · '+share(max)+'. '+(top.length>1?t('tie')+' ':'')+(key==='genres'&&a.some(x=>x.key==='pooled')?t('pooledNote'):'');}
+function insight(key){if(key==='flow')return insight('genres');if(key==='culture')return (rows('genres').length?aw('overall')+': '+insight('genres')+' ':'')+aw('noLinks')+'.';if(key==='fingerprint')return t('local');if(!latest?.ready)return tx(failed?'unavailable':'insufficient');if(key==='correlation'){const r=latest.correlation;return r===null?tx('insufficient'):(r<0?t('corrNeg'):r>0?t('corrPos'):t('corrZero'))+' ρ ≈ '+fmt(r,1)+'. '+tx('assocNote');}const a=key==='generation'?generationBands():rows(key);if(!a.length)return tx('insufficient');const max=Math.max(...a.map(x=>x.percent));if(max===0)return t('rounding');const top=a.filter(x=>x.percent===max);return t('biggest')+top.map(x=>x.label).join(' / ')+' · '+share(max)+'. '+(top.length>1?t('tie')+' ':'')+(key==='genres'&&a.some(x=>x.key==='pooled')?t('pooledNote'):'');}
 function rings(svg){for(const r of [48,96,144,192])add(svg,'circle',{cx:260,cy:222,r,fill:'none',stroke:'#324561','stroke-dasharray':'3 6','stroke-width':.8});}
 function stars(svg){for(let i=0;i<95;i++)add(svg,'circle',{cx:(i*137.51+21)%520,cy:(i*83.91+10)%440,r:i%17===0?1.1:.55,fill:'#ccdfff',opacity:.14+(i%5)*.04,class:'twinkle'});}
 function label(svg,x,y,s){text(svg,x,y,s,{'font-size':11,fill:'#aabbd6'});}
@@ -57,7 +57,6 @@ function ringArc(svg,r,p,c,width=10){if(p<=0)return;if(p>=100)add(svg,'circle',{
 const spectrum=['#ff952e','#ef47d3','#36dfff','#8d79ff','#76ed9f','#ff587e','#fbe477','#4da9ff','#dc8dff','#64e9ce','#ffb5a2','#b3d7ff','#a5b4c7'];
 const artWords={
  overall:['전체 공개 분포','Phân bố công khai toàn mẫu','Overall released distribution','整体公开分布','Нийтэлсэн нийт тархалт'],
- genreOnly:['장르 선택 분포만 표시','Chỉ phân bố lựa chọn thể loại','Genre composition only','仅展示类型构成','Зөвхөн төрлийн бүтэц'],
  noLinks:['교차 연결 미공개','Liên kết chéo chưa công bố','Cross-links not released','交叉连接未公开','Хөндлөн холбоо нийтлээгүй'],
  particles:['빛 입자는 장식입니다. 호 길이만 비율을 표시합니다.','Hạt sáng chỉ trang trí; độ dài cung mã hóa tỷ lệ.','Particles are decorative; only arc length encodes share.','光粒仅为装饰；仅弧长编码比例。','Гэрлийн цэгүүд чимэглэл; нумын урт хувийг илэрхийлнэ.'],
  wave:['각 능선은 전체 표본의 청취 시간 구간입니다. 기준선부터 정상까지의 높이가 공개 비율입니다. 너비와 면적에는 수치 의미가 없습니다.','Mỗi dãy núi là một khoảng thời lượng nghe của toàn mẫu. Độ cao từ đường cơ sở đến đỉnh biểu thị tỷ lệ công khai. Độ rộng và diện tích chỉ dùng để tạo hình.','Each ridge represents a listening-time band in the full sample. Height above its own baseline encodes the released share. Width and area are decorative.','每条山脊代表全样本的一个聆听时长区间。从基线到顶点的高度表示公开比例，宽度与面积仅用于造型。','Нуруу бүр нийт түүврийн сонсох хугацааны нэг бүлгийг дүрсэлнэ. Сууриас оргил хүртэлх өндөр нь нийтэлсэн хувь. Өргөн ба талбай нь чимэглэл.'],
@@ -67,7 +66,10 @@ const artWords={
  waveBandPlan:['0–1,440분 · 8개 구간 보기','0–1.440 phút · Xem 8 khoảng','0–1,440 minutes · View 8 bands','0–1,440 分钟 · 查看 8 个区间','0–1,440 минут · 8 бүлгийг харах'],
  waveBandPlanNote:['이 능선은 구간 배치를 보여 주는 예시입니다. 구간별 공개 비율은 아래 목록에 표시됩니다.','Các dãy núi minh họa cách bố trí tám khoảng. Danh sách bên dưới ghi tỷ lệ đã công bố cho từng khoảng.','These ridges illustrate the eight-band layout. The list below shows any released shares.','山脊用于展示八个区间的布局。已公开的比例见下方列表。','Эдгээр нуруу нь найман бүлгийн байрлалыг харуулна. Нийтэлсэн хувийг доорх жагсаалтаас харна.'],
  waveBandPending:['별도 공개 비율 없음','Chưa công bố tỷ lệ riêng','No separate share released','未单独公布比例','Тусдаа хувь нийтлээгүй'],
- flow:['리본 폭은 공개 장르 비율입니다. 합산 구조만 표시하며 스트레스·목적 간 연결은 없습니다.','Độ dày dải bằng tỷ lệ thể loại đã công bố. Chỉ biểu diễn cơ cấu, không nối stress với mục đích nghe.','Ribbon width encodes released genre share; aggregation only, no stress–purpose links.','带宽表示公开类型比例，仅为构成，不连接压力与目的。','Туузны өргөн төрлийн хувийг илэрхийлнэ; зөвхөн бүтэц, стресс-зорилгын холбоо биш.'],
+ flow:['장르마다 한 줄입니다. 점의 위치는 공통 0–100% 축에서 공개된 선택 비율을 나타냅니다.','Mỗi hàng là một thể loại. Vị trí chấm trên trục 0–100% thể hiện tỷ lệ lựa chọn đã công bố.','Each row is a genre. Dot position on the shared 0–100% axis encodes its released selection share.','每行代表一种音乐类型。圆点在共同的 0–100% 轴上表示已公开的选择比例。','Мөр бүр нэг хөгжмийн төрөл. 0–100%-ийн нэг тэнхлэг дээрх цэг нь нийтэлсэн сонголтын хувийг илэрхийлнэ.'],
+ flowScale:['공개 선택 비율','Tỷ lệ lựa chọn công bố','Released selection share','公开选择比例','Нийтэлсэн сонголтын хувь'],
+ flowPrecision:['막대 길이는 공개된 선택 비율입니다. 5% 미만은 수치 표시 없이 글자로 나타냅니다.','Độ dài thanh biểu thị tỷ lệ lựa chọn đã công bố. Mức dưới 5% chỉ có nhãn.','Bar lengths show released selection shares. Shares below 5% are shown as text.','条形长度表示已公开的选择比例。低于 5% 的比例仅用文字标注。','Баганын урт нь нийтэлсэн сонголтын хувийг харуулна. 5%-аас багыг бичгээр тэмдэглэнэ.'],
+ flowBelow:['5% 미만은 글자로만 표시합니다.','Mức dưới 5% chỉ có nhãn.','Shares below 5% are shown as text.','低于 5% 的比例仅用文字标注。','5%-аас багыг бичгээр тэмдэглэнэ.'],
  chord:['색 띠는 공개 장르 비율을 표시합니다. 문화권별 연결은 공개되지 않았습니다.','Dải màu biểu thị tỷ lệ thể loại công khai. Chưa có liên kết theo nền văn hóa.','Colored ribbons encode released genre shares. Cultural links are not released.','彩带编码公开类型比例，文化连接尚未公开。','Өнгөт тууз төрлийн хувийг илэрхийлнэ. Соёлын холбоо нийтлээгүй.'],
  unknown:['5% 미만은 정확한 호나 폭을 표시하지 않습니다.','Nhóm < 5% chỉ có nhãn, không vẽ độ dài hoặc độ dày định lượng.','Below-5% groups have labels only, with no quantitative arc or width.','低于5%的组仅标注，不绘制定量弧长或带宽。','5%-аас бага бүлэгт зөвхөн шошго, тоон өргөн байхгүй.'],
 };
@@ -348,7 +350,51 @@ function generationPrecision(bands){
  chart.append(scale);
  return chart;
 }
-function compositionFlow(svg,a){const defs=artDefs(svg),scale=a.length>8?1.5:2.2,positive=a.filter(d=>d.percent>0),total=positive.reduce((s,d)=>s+d.percent*scale,0),gap=14,top=(380-total-gap*(a.length-1))/2+32;let sy=222-total/2,dy=top;const trunk=sy; text(svg,96,34,aw('genreOnly'),{'font-size':12,fill:'#dec79f'});text(svg,420,34,aw('noLinks'),{'font-size':11,fill:'#aabbd6'});a.forEach((d,i)=>{const c=d.color,h=d.percent*scale,yy=dy; if(h){const g=grad(defs,'flow-'+i,c,spectrum[(i+3)%spectrum.length]);const path=`M104 ${sy} C173 ${sy} 207 ${yy} 278 ${yy} L278 ${yy+h} C207 ${yy+h} 173 ${sy+h} 104 ${sy+h} Z`;add(svg,'path',{d:path,fill:g,'fill-opacity':.9,stroke:c,'stroke-opacity':.17});add(svg,'rect',{x:278,y:yy,width:12,height:h,fill:c,rx:1});sy+=h;}else add(svg,'line',{x1:278,x2:290,y1:yy,y2:yy,stroke:c,'stroke-dasharray':'2 2'});text(svg,300,yy+h/2+4,`${i+1} · ${share(d.percent)}`,{'text-anchor':'start','font-size':10,fill:c});dy+=h+gap;});if(total>0)add(svg,'rect',{x:85,y:trunk,width:19,height:total,fill:'#57b8d7',rx:2});add(svg,'rect',{x:406,y:105,width:99,height:210,rx:10,fill:'#101827',stroke:'#576b8c','stroke-dasharray':'5 7'});text(svg,455,182,'STRESS',{'font-size':10});text(svg,455,205,'×',{'font-size':18,fill:'#dec79f'});text(svg,455,228,'PURPOSE',{'font-size':10});text(svg,455,267,'—',{'font-size':20});}
+function genrePulse(bands,specimen=false){
+  if(!bands.length)return el('p',t('noData'),'genre-pulse-empty');
+  const figure=el('figure',undefined,'genre-pulse');
+  if(specimen)figure.setAttribute('aria-hidden','true');
+  else figure.setAttribute('aria-label',aw('flowScale'));
+  const plot=el('div',undefined,'genre-pulse-plot');
+  if(!specimen&&bands.length>6){
+    plot.tabIndex=0;
+    plot.setAttribute('role','region');
+    plot.setAttribute('aria-label',aw('flowScale'));
+  }
+  if(!specimen){
+    const scale=el('div',undefined,'genre-pulse-scale');
+    scale.setAttribute('aria-hidden','true');
+    const ticks=el('div',undefined,'genre-pulse-ticks');
+    for(const value of [0,25,50,75,100]){
+      const tick=el('span',fmt(value)+'%');
+      tick.style.left=value+'%';
+      ticks.append(tick);
+    }
+    scale.append(el('span',aw('flowScale')),ticks);
+    plot.append(scale);
+  }
+  const list=el('ol',undefined,'genre-pulse-list');
+  list.setAttribute('role','list');
+  for(const band of bands){
+    const row=el('li',undefined,'genre-pulse-row');
+    const meta=el('span',undefined,'genre-pulse-meta');
+    meta.append(el('span',band.label));
+    if(!specimen)meta.append(el('strong',share(band.percent)));
+    const lane=el('span',undefined,'genre-pulse-lane');
+    lane.setAttribute('aria-hidden','true');
+    const position=specimen?band.position:band.percent;
+    if(position>0){
+      lane.style.setProperty('--pulse-color',band.color);
+      lane.style.setProperty('--pulse-position',position+'%');
+      lane.append(el('span',undefined,'genre-pulse-trail'),el('span',undefined,'genre-pulse-dot'));
+    }
+    row.append(meta,lane);
+    list.append(row);
+  }
+  plot.append(list);
+  figure.append(plot);
+  return figure;
+}
 function culturalRing(svg,a){const defs=artDefs(svg);const left=-Math.PI/2,right=left+Math.PI;add(svg,'path',{d:arc(171,right,left+Math.PI*2),stroke:'#647995','stroke-dasharray':'4 7','stroke-opacity':.55,fill:'none','stroke-width':1.5});text(svg,140,222,t('culture'),{'font-size':13,fill:'#aabbd6'});text(svg,140,241,'—',{'font-size':20,fill:'#aabbd6'});const sector=Math.PI/a.length; a.forEach((d,i)=>{const angle=left+(i+.5)*sector,c=d.color,p=polar(171,angle),q=polar(198,angle),start=angle-sector*.42,end=angle+sector*.42;add(svg,'path',{d:arc(171,start,end),stroke:c,'stroke-opacity':.17,'stroke-width':10,fill:'none'});if(d.percent>0){const span=(end-start)*d.percent/100;add(svg,'path',{d:arc(171,angle-span/2,angle+span/2),stroke:c,'stroke-width':10,fill:'none'});const g=grad(defs,'chord-'+i,c,spectrum[(i+4)%spectrum.length]);const b1=polar(157,angle-span/2),b2=polar(157,angle+span/2);const w=d.percent*.22;add(svg,'path',{d:`M263 ${222-w/2} Q310 ${222-w/2} ${b1[0]} ${b1[1]} L${b2[0]} ${b2[1]} Q310 ${222+w/2} 263 ${222+w/2} Z`,fill:g,'fill-opacity':.65});}text(svg,q[0],q[1]+3,`${i+1}`,{'font-size':10,fill:c});});add(svg,'circle',{cx:260,cy:222,r:23,fill:'#0b1526',stroke:'#dec79f','stroke-opacity':.6});text(svg,260,226,'DNA',{'font-size':10,fill:'#dec79f'});text(svg,260,430,aw('noLinks'),{'font-size':11,fill:'#dec79f'});}
 
 function draw(key){
@@ -358,6 +404,10 @@ function draw(key){
   if(!bands.length)return el('p',t('noData'),'generation-empty');
   return precision?generationPrecision(bands):listeningWave(bands,'story');
  }
+ if(key==='flow'){
+   const bands=rows('genres');
+   if(!precision||!bands.length)return genrePulse(bands);
+ }
  const source=key==='flow'||key==='culture'?'genres':key;const a=['minutes','stress','genres'].includes(source)?rows(source):[];const svg=baseSvg(chapters[active][1]);const has=latest?.ready&&a.length;
  if(precision&&has){const h=Math.min(48,370/a.length);a.forEach((d,i)=>{const y=42+i*h; text(svg,15,y,d.label,{'text-anchor':'start','font-size':11});add(svg,'rect',{x:15,y:y+7,width:390,height:Math.max(8,h-22),rx:3,fill:'#25344d'});if(d.percent>0)add(svg,'rect',{x:15,y:y+7,width:390*d.percent/100,height:Math.max(8,h-22),rx:3,fill:d.color});text(svg,505,y+14,share(d.percent),{'text-anchor':'end','font-size':12,fill:d.color});});label(svg,210,437,'0% — 100%');return svg;}
  if(key==='genres'&&has){rings(svg);add(svg,'circle',{cx:260,cy:222,r:36,fill:'#14233a',stroke:'#dec79f'});text(svg,260,219,'MUSIC',{'font-size':12,fill:'#dec79f'});text(svg,260,235,'DNA',{'font-size':12,fill:'#dec79f'});a.forEach((d,i)=>{const ang=-Math.PI/2+i*2*Math.PI/a.length;const [x,y]=polar(a.length>8&&i%2?145:175,ang);add(svg,'line',{x1:260,y1:222,x2:x,y2:y,stroke:d.color,'stroke-opacity':.22});if(d.percent>0){const r=32*Math.sqrt(d.percent/100);add(svg,'circle',{cx:x,cy:y,r:r*1.9,fill:d.color,opacity:.08});add(svg,'circle',{cx:x,cy:y,r,fill:d.color,'fill-opacity':.77,stroke:d.color,'stroke-width':1});}else add(svg,'circle',{cx:x,cy:y,r:4,fill:'none',stroke:d.color,'stroke-dasharray':'2 2'});text(svg,x,y+3,String(i+1),{'font-size':10,fill:'#fff'});add(svg,'title',{},d.label+' '+share(d.percent));label(svg,x,Math.min(440,y+36),share(d.percent));});return svg;}
@@ -366,30 +416,29 @@ function draw(key){
  if(key==='correlation'&&latest?.ready&&latest.correlation!==null){const r=latest.correlation;add(svg,'line',{x1:45,y1:230,x2:475,y2:230,stroke:'#677c9c','stroke-width':2});for(const v of [-1,-.5,0,.5,1]){const x=260+v*215;add(svg,'line',{x1:x,x2:x,y1:222,y2:239,stroke:'#677c9c'});label(svg,x,258,fmt(v,1));}const x=260+r*215;add(svg,'circle',{cx:x,cy:230,r:24,fill:'#8da6f5',opacity:.14});add(svg,'circle',{cx:x,cy:230,r:7,fill:'#dec79f'});text(svg,x,193,'ρ ≈ '+fmt(r,1),{'font-size':22,fill:'#dec79f'});return svg;}
  if(key==='fingerprint'){rings(svg);for(const [r,v,c,max] of [[115,minutes,'#8da6f5',1440],[160,stress,'#e5c36e',10]]){add(svg,'circle',{cx:260,cy:222,r,fill:'none',stroke:c,'stroke-opacity':.2,'stroke-width':14});if(v!==null)ringArc(svg,r,v/max*100,c,12);}text(svg,260,210,minutes===null?'—':fmt(minutes)+' '+tx('min'),{'font-size':20,fill:'#8da6f5'});text(svg,260,242,stress===null?'—':fmt(stress)+'/10',{'font-size':20,fill:'#e5c36e'});return svg;}
  // Approved marginals may be shown, never fabricated joint links.
- if(key==='flow'&&rows('genres').length){compositionFlow(svg,rows('genres'));}
- else if(key==='culture'&&rows('genres').length){culturalRing(svg,rows('genres'));}
+ if(key==='culture'&&rows('genres').length){culturalRing(svg,rows('genres'));}
  else {rings(svg);text(svg,260,222,t('noData'),{'font-size':15,fill:'#dec79f'});}return svg;
 }
 function values(key){if(key==='flow'||key==='culture')key='genres';if(['generation','genres','minutes','stress'].includes(key))return (key==='generation'?generationBands():rows(key)).map((r,i)=>[`${i+1}. ${r.label}`,share(r.percent)]);if(key==='correlation'&&latest?.ready&&latest.correlation!==null)return [['Spearman ρ','≈ '+fmt(latest.correlation,1)]];if(key==='fingerprint')return [[t('yourTime'),minutes===null?'—':fmt(minutes)],[t('yourStress'),stress===null?'—':fmt(stress)]];return [];}
 function renderVisual(){const c=chapters[active],key=c[0];$('story-visual-title').textContent=c[1];const motionLocked=key==='generation'&&motionPreference.matches;
-$('story-visual').dataset.motion=reduced||motionLocked?'off':'on';$('story-art').textContent=t('art');$('story-precision').textContent=t('precision');$('story-art').setAttribute('aria-pressed',String(!precision||!['minutes','stress','genres','generation','flow','culture'].includes(key)));$('story-precision').setAttribute('aria-pressed',String(precision&&['minutes','stress','genres','generation','flow','culture'].includes(key)));$('story-precision').disabled=!['minutes','stress','genres','generation','flow','culture'].includes(key);$('story-art').disabled=$('story-precision').disabled;$('story-motion').textContent=t('motion');$('story-motion').setAttribute('aria-pressed',String(reduced||motionLocked));$('story-motion').disabled=motionLocked;$('story-graphic').replaceChildren(draw(key));$('story-caption').textContent=key==='generation'?aw(precision?'wavePrecision':'wave')+' '+aw('waveNoAge')+'.':precision&&['flow','culture'].includes(key)?aw('overall')+' · '+aw('noLinks')+'. '+aw('unknown'):key==='stress'?tr(c[4])+' '+aw('particles')+' '+aw('unknown'):key==='flow'?aw('flow')+' '+aw('unknown'):key==='culture'?aw('chord')+' '+aw('unknown'):tr(c[4]);$('story-legend').replaceChildren(...values(key).map(v=>{const s=el('span',v[0]+' · ');s.append(el('b',v[1]));return s;}));$('story-table-title').textContent=t('table');const tb=$('story-values');tb.replaceChildren();const header=el('tr');header.append(el('th',t('label')),el('th',t('value')));tb.append(header);for(const v of values(key)){const r=el('tr');r.append(el('td',v[0]),el('td',v[1]));tb.append(r);}if(!values(key).length){const r=el('tr');const td=el('td',t('noData'));td.colSpan=2;r.append(td);tb.append(r);} }
+$('story-visual').dataset.motion=reduced||motionLocked?'off':'on';$('story-art').textContent=t('art');$('story-precision').textContent=t('precision');$('story-art').setAttribute('aria-pressed',String(!precision||!['minutes','stress','genres','generation','flow','culture'].includes(key)));$('story-precision').setAttribute('aria-pressed',String(precision&&['minutes','stress','genres','generation','flow','culture'].includes(key)));$('story-precision').disabled=!['minutes','stress','genres','generation','flow','culture'].includes(key);$('story-art').disabled=$('story-precision').disabled;$('story-motion').textContent=t('motion');$('story-motion').setAttribute('aria-pressed',String(reduced||motionLocked));$('story-motion').disabled=motionLocked;$('story-graphic').replaceChildren(draw(key));$('story-caption').textContent=key==='generation'?aw(precision?'wavePrecision':'wave')+' '+aw('waveNoAge')+'.':key==='flow'?aw(precision?'flowPrecision':'flow')+(precision?'':' '+aw('flowBelow')):precision&&key==='culture'?aw('overall')+' · '+aw('noLinks')+'. '+aw('unknown'):key==='stress'?tr(c[4])+' '+aw('particles')+' '+aw('unknown'):key==='culture'?aw('chord')+' '+aw('unknown'):tr(c[4]);$('story-legend').replaceChildren(...values(key).map(v=>{const s=el('span',v[0]+' · ');s.append(el('b',v[1]));return s;}));$('story-table-title').textContent=t('table');const tb=$('story-values');tb.replaceChildren();const header=el('tr');header.append(el('th',t('label')),el('th',t('value')));tb.append(header);for(const v of values(key)){const r=el('tr');r.append(el('td',v[0]),el('td',v[1]));tb.append(r);}if(!values(key).length){const r=el('tr');const td=el('td',t('noData'));td.colSpan=2;r.append(td);tb.append(r);} }
 function choose(i,scroll=false){if(i<0||i>=chapters.length)return;active=i;for(const [j,section] of [...document.querySelectorAll('.story-step')].entries()){if(i===j)section.setAttribute('aria-current','step');else section.removeAttribute('aria-current');}for(const [j,b] of [...$('story-nav').children].entries())b.setAttribute('aria-pressed',String(i===j));renderVisual();if(scroll){
   const key=chapters[i][0];
   // A direct jump lets the visible-section observer skip intervening chapters.
-  $('chapter-'+key).scrollIntoView({behavior:reduced||key==='generation'?'instant':'smooth',block:'start'});
+  $('chapter-'+key).scrollIntoView({behavior:reduced||key==='generation'||key==='flow'?'instant':'smooth',block:'start'});
 }}
 function rangeInput(kind,max,label,chapter){const wrap=el('div',undefined,'story-input');const id='input-'+kind+'-'+chapter;const l=el('label',label);l.htmlFor=id;const output=el('output',kind==='minutes'?(minutes===null?t('choose'):fmt(minutes)):(stress===null?t('choose'):fmt(stress)));const input=el('input');input.type='range';input.id=id;input.min='0';input.max=String(max);input.value=String(kind==='minutes'?(minutes??60):(stress??5));input.setAttribute('aria-label',label);const change=()=>{if(kind==='minutes')minutes=Number(input.value);else stress=Number(input.value);output.textContent=fmt(Number(input.value));document.querySelectorAll(`input[data-kind="${kind}"]`).forEach(n=>{n.value=input.value;n.nextElementSibling.textContent=output.textContent;});updateInsights();renderVisual();};input.addEventListener('input',change);input.addEventListener('change',change);input.dataset.kind=kind;wrap.append(l,input,output);return wrap;}
 function updateInsights(){updateGenerationPlan();for(const c of chapters){const n=$('insight-'+c[0]);if(n)n.textContent=insight(c[0]);}const mine=$('my-band');if(mine){const b=rows('minutes').find(r=>minutes!==null&&minutes>=r.from&&minutes<=r.to);mine.textContent=minutes===null?t('choose'):b?t('yourBand')+': '+b.label+' · '+share(b.percent):t('noData');}}
 
 function renderAtlas(){
  const root=$('live-atlas'),grid=$('live-atlas-grid'); if(!root||!grid)return;
- const entries=[['flow','genres',compositionFlow,'flow'],['culture','genres',culturalRing,'chord'],['stress','stress',particleOrbit,'particles'],['generation','minutes',null,'wave']];
+ const entries=[['flow','genres',null,'flow'],['culture','genres',culturalRing,'chord'],['stress','stress',particleOrbit,'particles'],['generation','minutes',null,'wave']];
  const ready=entries.filter(([,source])=>rows(source).length);root.hidden=!ready.length;grid.replaceChildren();
  $('live-atlas-note').textContent=(failed?tx('stale')+' ':'')+tx('note');
  for(const [key,source,paint,method] of ready){
   const title=chapters.find(c=>c[0]===key)[1],card=el('article',undefined,'atlas-card');card.append(el('h3',title));
   const bands=key==='generation'?generationBands():rows(source);
-  const graphic=key==='generation'?listeningWave(bands,'released'):baseSvg(title);
+  const graphic=key==='generation'?listeningWave(bands,'released'):key==='flow'?genrePulse(bands):baseSvg(title);
   if(paint)paint(graphic,bands);
   const ids=new Map();for(const n of graphic.querySelectorAll('[id]')){const old=n.id,newId='atlas-'+key+'-'+old;ids.set(old,newId);n.id=newId;}
   for(const n of graphic.querySelectorAll('*'))for(const attr of ['fill','stroke','filter','clip-path','mask']){const v=n.getAttribute(attr);if(v&&v.startsWith('url(#')){const id=v.slice(5,-1);if(ids.has(id))n.setAttribute(attr,'url(#'+ids.get(id)+')');}}
@@ -407,6 +456,16 @@ const generationSpecimen=$('generation-specimen');
 if(generationSpecimen){
   generationSpecimen.replaceChildren(listeningWave(generationDesignBands,'design'));
 }
+const flowSpecimen=$('flow-specimen');
+if(flowSpecimen){
+  const stops=[68,43,55,28];
+  const hues=['#48afff','#37dfc6','#ff58b0','#ffb93f'];
+  flowSpecimen.replaceChildren(genrePulse(stops.map((position,i)=>({
+    label:String(i+1).padStart(2,'0'),position,color:hues[i],
+  })),true));
+}
 build();
-if(location.hash==='#chapter-generation')choose(chapters.findIndex(chapter=>chapter[0]==='generation'),true);
+if(location.hash==='#chapter-generation'||location.hash==='#chapter-flow'){
+  choose(chapters.findIndex(chapter=>'#chapter-'+chapter[0]===location.hash),true);
+}
 refresh();setInterval(refresh,300000);
