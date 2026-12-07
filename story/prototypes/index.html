@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<title>Every Mind Has Its Own Sound · Music Healing DNA</title>
+<link rel="stylesheet" href="./prototype.css">
+<script type="module" src="./prototype.js"></script>
+</head><body>
+<a href="#main" class="skip" data-copy="skip">본문으로</a>
+<header class="shell shell-top"><a class="brand" href="./"><span class="brand-ring" aria-hidden="true"></span> Music Healing DNA <small>2.0</small></a>
+<label class="language"><span class="visually-hidden">언어 / Language</span><select id="language"><option value="ko">한국어</option><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh">中文</option><option value="mn">Монгол</option></select></label></header>
+<main id="main">
+<section id="home">
+  <div class="hero shell">
+    <div class="hero-copy"><p class="eyebrow" data-copy="review">데이터 스토리 미리보기</p><h1>Every Mind<br>Has Its Own <em>Sound.</em></h1>
+    <p class="hero-lead" data-copy="hero">모든 마음에는 저마다의 소리가 있다</p><a class="primary" href="?model=orbit" data-copy="begin">스트레스 궤도 열기</a></div>
+    <div id="hero-art" class="hero-art" aria-hidden="true"></div>
+  </div>
+  <div class="shell chapter-list" id="chapter-list"></div>
+  <section class="shell final-discovery"><p class="eyebrow" data-copy="final">최종 발견</p><h2>Discover Your Music DNA</h2><p data-copy="finalCopy"></p></section>
+</section>
+<article id="chapter" class="chapter" hidden>
+  <div class="shell chapter-head">
+    <nav id="chapter-nav" aria-label="Chapters"></nav>
+    <div class="chapter-intro"><div><p class="eyebrow" id="chapter-number"></p><h1 id="chapter-title"></h1><p id="chapter-question"></p></div>
+    <p id="chapter-lead"></p></div>
+  </div>
+  <div class="shell">
+    <section id="exhibit" class="exhibit" aria-label="Visualization">
+      <div class="toolbar">
+        <div id="view-controls" class="control-set"><button type="button" id="art" aria-pressed="true" data-copy="art">예술 보기</button><button type="button" id="precise" aria-pressed="false" data-copy="precision">정밀 보기</button></div>
+        <div id="filters" class="control-set" hidden><label id="mode-label" for="mode" data-copy="mode">분석 기준</label><select id="mode"></select></div>
+        <label id="glow-label" for="glow" hidden><span data-copy="glow">빛의 강도</span> <input id="glow" type="range" min="1" max="3" value="2"></label>
+        <button type="button" id="motion" aria-pressed="false" data-copy="pause">동작 멈춤</button>
+      </div>
+      <div class="visual" id="art-panel"><div id="diagram"></div><div id="missing" class="empty-message" hidden><strong data-copy="unavailable">공개 데이터 부족</strong><p id="missing-reason"></p></div></div>
+      <div id="precise-panel" class="precise-panel" hidden><h2 data-copy="precision">정밀 보기</h2><div id="precision-content"></div></div>
+      <div class="legend-zone"><div id="legend" class="legend"></div><p id="reading"></p><p id="selection" role="status"></p></div>
+    </section>
+    <section class="findings"><div><h2 data-copy="readout">데이터에서 읽은 내용</h2><p id="finding"></p></div><div><h2 data-copy="limits">읽을 때 주의할 점</h2><p id="limitation"></p></div></section>
+    <footer class="source"><p id="source-status" role="status"></p><button type="button" id="refresh" data-copy="refresh">새로 고침</button></footer>
+  </div>
+</article>
+<noscript><p class="shell">JavaScript가 필요합니다. / JavaScript is required.</p></noscript>
+</main></body></html>
