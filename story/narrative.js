@@ -1,4 +1,4 @@
-import {fetchPublicSummary} from '../assets/scripts/api/public-summary.js';
+import {fetchPublicSummary} from '../assets/scripts/api/public-summary.js?v=duration-bands-20261208';
 import {genres,translations} from '../assets/scripts/i18n/results.js';
 // The public page never requests raw responses, private APIs or new cross-tabs.
 const languages=['ko','vi','en','zh','mn'];
@@ -47,7 +47,7 @@ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefine
 const ns='http://www.w3.org/2000/svg';const S=(tag,attrs={},text)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;return n};const add=(p,tag,a,text)=>{const n=S(tag,a,text);p.append(n);return n};const text=(p,x,y,s,attrs={})=>add(p,'text',{x,y,fill:'#dce6f8','font-size':12,'text-anchor':'middle',...attrs},s);
 const polar=(r,a)=>[260+r*Math.cos(a),222+r*Math.sin(a)];const arc=(r,a,b)=>{const p=polar(r,a),q=polar(r,b);return `M${p[0]} ${p[1]} A${r} ${r} 0 ${b-a>Math.PI?1:0} 1 ${q[0]} ${q[1]}`};
 function rows(key){if(!latest?.ready)return [];return (latest[key]||[]).map((v,i)=>({label:key==='genres'?tr(genres[v.key]):(v.from===v.to?fmt(v.from):key==='minutes'&&v.to===1440?'≥ '+fmt(v.from):fmt(v.from)+'–'+fmt(v.to))+' '+tx(key==='minutes'?'min':'point'),percent:v.percent,color:key==='stress'?spectrum[i]:key==='genres'?(genreColor[v.key]||color[i%color.length]):color[i%color.length],key:v.key,from:v.from,to:v.to}));}
-function insight(key){if(key==='generation')return insight('minutes');if(['flow','culture'].includes(key)){const src='genres';return (rows(src).length?aw('overall')+': '+insight(src)+' ':'')+aw('noLinks')+'.';}if(key==='fingerprint')return t('local');if(!latest?.ready)return tx(failed?'unavailable':'insufficient');if(key==='correlation'){const r=latest.correlation;return r===null?tx('insufficient'):(r<0?t('corrNeg'):r>0?t('corrPos'):t('corrZero'))+' ρ ≈ '+fmt(r,1)+'. '+tx('assocNote');}const a=rows(key);if(!a.length)return tx('insufficient');const max=Math.max(...a.map(x=>x.percent));if(max===0)return t('rounding');const top=a.filter(x=>x.percent===max);return t('biggest')+top.map(x=>x.label).join(' / ')+' · '+share(max)+'. '+(top.length>1?t('tie')+' ':'')+(key==='genres'&&a.some(x=>x.key==='pooled')?t('pooledNote'):'');}
+function insight(key){if(['flow','culture'].includes(key)){const src='genres';return (rows(src).length?aw('overall')+': '+insight(src)+' ':'')+aw('noLinks')+'.';}if(key==='fingerprint')return t('local');if(!latest?.ready)return tx(failed?'unavailable':'insufficient');if(key==='correlation'){const r=latest.correlation;return r===null?tx('insufficient'):(r<0?t('corrNeg'):r>0?t('corrPos'):t('corrZero'))+' ρ ≈ '+fmt(r,1)+'. '+tx('assocNote');}const a=key==='generation'?generationBands():rows(key);if(!a.length)return tx('insufficient');const max=Math.max(...a.map(x=>x.percent));if(max===0)return t('rounding');const top=a.filter(x=>x.percent===max);return t('biggest')+top.map(x=>x.label).join(' / ')+' · '+share(max)+'. '+(top.length>1?t('tie')+' ':'')+(key==='genres'&&a.some(x=>x.key==='pooled')?t('pooledNote'):'');}
 function rings(svg){for(const r of [48,96,144,192])add(svg,'circle',{cx:260,cy:222,r,fill:'none',stroke:'#324561','stroke-dasharray':'3 6','stroke-width':.8});}
 function stars(svg){for(let i=0;i<95;i++)add(svg,'circle',{cx:(i*137.51+21)%520,cy:(i*83.91+10)%440,r:i%17===0?1.1:.55,fill:'#ccdfff',opacity:.14+(i%5)*.04,class:'twinkle'});}
 function label(svg,x,y,s){text(svg,x,y,s,{'font-size':11,fill:'#aabbd6'});}
@@ -64,6 +64,9 @@ const artWords={
  wavePrecision:['막대 길이는 전체 표본의 청취 시간 구간별 공개 비율입니다. 5% 미만인 구간은 글자로 표시합니다.','Độ dài thanh biểu thị tỷ lệ công khai của từng khoảng thời lượng trên toàn mẫu. Khoảng dưới 5% chỉ hiển thị nhãn.','Bar lengths encode the released shares of listening-time bands in the full sample. Bands below 5% are labeled only.','条形长度表示全样本各聆听时长区间的公开比例。低于 5% 的区间仅用文字标注。','Баганын урт нь нийт түүврийн сонсох хугацааны бүлэг бүрийн нийтэлсэн хувь. 5%-аас бага бүлгийг бичгээр тэмдэглэнэ.'],
  waveScope:['전체 표본 · 청취 시간','Toàn mẫu · Thời lượng nghe','Full sample · Listening time','全样本 · 聆听时长','Нийт түүвэр · Сонсох хугацаа'],
  waveNoAge:['연령별 집계 미공개','Chưa công bố theo độ tuổi','Age-group data pending','年龄组数据尚未公开','Насны бүлгийн дүн нийтлэгдээгүй'],
+ waveBandPlan:['0–1,440분 · 8개 구간 보기','0–1.440 phút · Xem 8 khoảng','0–1,440 minutes · View 8 bands','0–1,440 分钟 · 查看 8 个区间','0–1,440 минут · 8 бүлгийг харах'],
+ waveBandPlanNote:['이 능선은 구간 배치를 보여 주는 예시입니다. 구간별 공개 비율은 아래 목록에 표시됩니다.','Các dãy núi minh họa cách bố trí tám khoảng. Danh sách bên dưới ghi tỷ lệ đã công bố cho từng khoảng.','These ridges illustrate the eight-band layout. The list below shows any released shares.','山脊用于展示八个区间的布局。已公开的比例见下方列表。','Эдгээр нуруу нь найман бүлгийн байрлалыг харуулна. Нийтэлсэн хувийг доорх жагсаалтаас харна.'],
+ waveBandPending:['별도 공개 비율 없음','Chưa công bố tỷ lệ riêng','No separate share released','未单独公布比例','Тусдаа хувь нийтлээгүй'],
  flow:['리본 폭은 공개 장르 비율입니다. 합산 구조만 표시하며 스트레스·목적 간 연결은 없습니다.','Độ dày dải bằng tỷ lệ thể loại đã công bố. Chỉ biểu diễn cơ cấu, không nối stress với mục đích nghe.','Ribbon width encodes released genre share; aggregation only, no stress–purpose links.','带宽表示公开类型比例，仅为构成，不连接压力与目的。','Туузны өргөн төрлийн хувийг илэрхийлнэ; зөвхөн бүтэц, стресс-зорилгын холбоо биш.'],
  chord:['색 띠는 공개 장르 비율을 표시합니다. 문화권별 연결은 공개되지 않았습니다.','Dải màu biểu thị tỷ lệ thể loại công khai. Chưa có liên kết theo nền văn hóa.','Colored ribbons encode released genre shares. Cultural links are not released.','彩带编码公开类型比例，文化连接尚未公开。','Өнгөт тууз төрлийн хувийг илэрхийлнэ. Соёлын холбоо нийтлээгүй.'],
  unknown:['5% 미만은 정확한 호나 폭을 표시하지 않습니다.','Nhóm < 5% chỉ có nhãn, không vẽ độ dài hoặc độ dày định lượng.','Below-5% groups have labels only, with no quantitative arc or width.','低于5%的组仅标注，不绘制定量弧长或带宽。','5%-аас бага бүлэгт зөвхөн шошго, тоон өргөн байхгүй.'],
@@ -88,6 +91,10 @@ const ridgeColors=[
  ['#7BB8D3','#377FA3','#122B44'],
 ];
 const warmRidge=['#FAB17C','#E26F39','#572920'];
+const generationBinEdges=[0,31,61,121,241,481,721,1081,1441];
+const generationDesignBands=generationBinEdges.slice(0,-1).map((from,i)=>({
+  from,to:generationBinEdges[i+1]-1,designHeight:[28,35,37,32,29,33,25,21][i],
+}));
 
 function ridgeContour(left,right,x,y,height,index){
   const [rise,fall]=ridgeProfiles[index%ridgeProfiles.length];
@@ -123,33 +130,68 @@ function ridgeGradient(defs,id,colors){
 }
 
 function durationMark(band){
- return band.to===1440?'≥'+fmt(band.from):band.from===band.to?fmt(band.from):fmt(band.from)+'–'+fmt(band.to);
+ return band.from===band.to?fmt(band.from):fmt(band.from)+'–'+fmt(band.to);
+}
+
+function generationBands(){
+ return rows('minutes').map(band=>({...band,label:durationMark(band)+' '+tx('min')}));
+}
+
+function generationPlan(){
+ const detail=el('details',undefined,'generation-plan');
+ detail.open=new URLSearchParams(location.search).get('bands')==='detail';
+ const list=el('ul',undefined,'generation-plan-ranges');
+ list.id='generation-plan-ranges';
+ detail.append(
+   el('summary',aw('waveBandPlan')),
+   el('p',t('designOnly'),'atlas-badge'),
+   el('p',aw('waveBandPlanNote'),'story-note'),
+   listeningWave(generationDesignBands,'planned'),
+   list
+ );
+ return detail;
+}
+
+function updateGenerationPlan(){
+ const list=$('generation-plan-ranges');
+ if(!list)return;
+ const released=generationBands();
+ list.replaceChildren(...generationDesignBands.map(band=>{
+   const value=released.find(item=>item.from===band.from&&item.to===band.to);
+   const item=el('li');
+   item.append(el('span',durationMark(band)+' '+tx('min')),
+     el('strong',value?share(value.percent):aw('waveBandPending')));
+   return item;
+ }));
 }
 
 function listeningWave(bands,variant){
- const specimen=variant==='design';
+ const specimen=variant==='design'||variant==='planned';
+ const dense=bands.length>4;
  const figure=el('div',undefined,'generation-landscape generation-'+variant);
  const svg=S('svg',{viewBox:'0 0 640 400',class:'generation-svg',role:'group','aria-label':aw('waveScope')});
+ svg.classList.toggle('is-dense',dense);
  if(specimen){svg.removeAttribute('role');svg.removeAttribute('aria-label');svg.setAttribute('aria-hidden','true');}
  figure.append(svg);
  const plot={left:26,right:614,axis:353};
- const max=Math.max(...bands.map(band=>band.percent));
- const baselineSpacing={2:77,3:60,4:48,5:45}[bands.length];
+ const heights=bands.map(band=>specimen?band.designHeight:band.percent);
+ const max=Math.max(...heights);
+ const baselineSpacing=dense?184/(bands.length-1):{2:77,3:60,4:48}[bands.length];
  const finalBaseline=331;
- const centerSpacing={2:146,3:112,4:89,5:73}[bands.length];
+ const centerSpacing=dense?455/(bands.length-1):{2:146,3:112,4:89}[bands.length];
  const ceiling=Math.max(20,Math.ceil(max/10)*10);
  const baselines=bands.map((_,i)=>finalBaseline-(bands.length-1-i)*baselineSpacing);
  const peakClearance=specimen?30:50;
  // All ridges use one scale. The uppermost usable height keeps every peak label in the frame.
- const scale=Math.min(208/ceiling,...bands.flatMap((band,i)=>
-   band.percent>0?[(baselines[i]-peakClearance)/band.percent]:[]
+ const scale=Math.min((dense?156:208)/ceiling,...heights.flatMap((height,i)=>
+   height>0?[(baselines[i]-peakClearance)/height]:[]
  ));
- const warm=bands.filter(band=>band.percent===max).length===1&&max>0;
+ const warm=heights.filter(height=>height===max).length===1&&max>0;
  const points=bands.map((band,index)=>{
    const x=320+(index-(bands.length-1)/2)*centerSpacing;
    const y=baselines[index];
-   const height=band.percent*scale;
-   const colors=warm&&band.percent===max?warmRidge:ridgeColors[index%ridgeColors.length];
+   const height=heights[index]*scale;
+   const colors=warm&&heights[index]===max?warmRidge:ridgeColors[index%ridgeColors.length];
    return {band,x,y,top:y-height,height,colors};
  });
  const defs=add(svg,'defs',{});
@@ -244,6 +286,14 @@ function listeningWave(bands,variant){
      if(!specimen)interactive(shape,index);
    }
    add(axis,'line',{x1:x,x2:x,y1:plot.axis,y2:plot.axis+6,stroke:'#9CB3C8'});
+   const axisLabel=parent=>{
+     if(band.from!==band.to&&(dense||band.to>=1000)){
+       const tick=text(parent,x,plot.axis+21,'',{class:'generation-tick'});
+       add(tick,'tspan',{x},fmt(band.from)+'–');
+       add(tick,'tspan',{x,dy:17},fmt(band.to));
+     }else text(parent,x,plot.axis+27,durationMark(band),{class:'generation-tick'});
+   };
+   if(variant==='planned')axisLabel(marks);
    if(specimen)return;
    const name=band.label+' · '+share(band.percent);
    const control=add(marks,'g',{role:'button',tabindex:0,'aria-label':name,'aria-pressed':'false'});
@@ -254,11 +304,12 @@ function listeningWave(bands,variant){
    control.addEventListener('keydown',event=>{
      if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSelection(event,index);}
    });
-   add(control,'rect',{x:x-37,y:top-40,width:74,height:69,fill:'transparent'});
-   add(control,'rect',{x:x-41,y:plot.axis,width:82,height:44,fill:'transparent'});
+   const targetHalf=Math.min(41,centerSpacing*.46);
+   add(control,'rect',{x:x-targetHalf,y:top-40,width:2*targetHalf,height:69,fill:'transparent'});
+   add(control,'rect',{x:x-targetHalf,y:plot.axis,width:2*targetHalf,height:44,fill:'transparent'});
    if(height)add(control,'circle',{cx:x,cy:top,r:3,fill:'#E3EDF5',stroke:colors[0],'stroke-width':1.1});
    text(control,x,top-12,share(band.percent),{class:'generation-share',fill:colors[0]});
-   text(control,x,plot.axis+27,durationMark(band),{class:'generation-tick'});
+   axisLabel(control);
  });
  if(specimen)return figure;
  figure.append(tooltip);
@@ -302,7 +353,7 @@ function culturalRing(svg,a){const defs=artDefs(svg);const left=-Math.PI/2,right
 
 function draw(key){
  if(key==='generation'){
-  const bands=rows('minutes');
+  const bands=generationBands();
   generationEntrance?.disconnect();
   if(!bands.length)return el('p',t('noData'),'generation-empty');
   return precision?generationPrecision(bands):listeningWave(bands,'story');
@@ -319,7 +370,7 @@ function draw(key){
  else if(key==='culture'&&rows('genres').length){culturalRing(svg,rows('genres'));}
  else {rings(svg);text(svg,260,222,t('noData'),{'font-size':15,fill:'#dec79f'});}return svg;
 }
-function values(key){if(key==='generation')key='minutes';if(key==='flow'||key==='culture')key='genres';if(['genres','minutes','stress'].includes(key))return rows(key).map((r,i)=>[`${i+1}. ${r.label}`,share(r.percent)]);if(key==='correlation'&&latest?.ready&&latest.correlation!==null)return [['Spearman ρ','≈ '+fmt(latest.correlation,1)]];if(key==='fingerprint')return [[t('yourTime'),minutes===null?'—':fmt(minutes)],[t('yourStress'),stress===null?'—':fmt(stress)]];return [];}
+function values(key){if(key==='flow'||key==='culture')key='genres';if(['generation','genres','minutes','stress'].includes(key))return (key==='generation'?generationBands():rows(key)).map((r,i)=>[`${i+1}. ${r.label}`,share(r.percent)]);if(key==='correlation'&&latest?.ready&&latest.correlation!==null)return [['Spearman ρ','≈ '+fmt(latest.correlation,1)]];if(key==='fingerprint')return [[t('yourTime'),minutes===null?'—':fmt(minutes)],[t('yourStress'),stress===null?'—':fmt(stress)]];return [];}
 function renderVisual(){const c=chapters[active],key=c[0];$('story-visual-title').textContent=c[1];const motionLocked=key==='generation'&&motionPreference.matches;
 $('story-visual').dataset.motion=reduced||motionLocked?'off':'on';$('story-art').textContent=t('art');$('story-precision').textContent=t('precision');$('story-art').setAttribute('aria-pressed',String(!precision||!['minutes','stress','genres','generation','flow','culture'].includes(key)));$('story-precision').setAttribute('aria-pressed',String(precision&&['minutes','stress','genres','generation','flow','culture'].includes(key)));$('story-precision').disabled=!['minutes','stress','genres','generation','flow','culture'].includes(key);$('story-art').disabled=$('story-precision').disabled;$('story-motion').textContent=t('motion');$('story-motion').setAttribute('aria-pressed',String(reduced||motionLocked));$('story-motion').disabled=motionLocked;$('story-graphic').replaceChildren(draw(key));$('story-caption').textContent=key==='generation'?aw(precision?'wavePrecision':'wave')+' '+aw('waveNoAge')+'.':precision&&['flow','culture'].includes(key)?aw('overall')+' · '+aw('noLinks')+'. '+aw('unknown'):key==='stress'?tr(c[4])+' '+aw('particles')+' '+aw('unknown'):key==='flow'?aw('flow')+' '+aw('unknown'):key==='culture'?aw('chord')+' '+aw('unknown'):tr(c[4]);$('story-legend').replaceChildren(...values(key).map(v=>{const s=el('span',v[0]+' · ');s.append(el('b',v[1]));return s;}));$('story-table-title').textContent=t('table');const tb=$('story-values');tb.replaceChildren();const header=el('tr');header.append(el('th',t('label')),el('th',t('value')));tb.append(header);for(const v of values(key)){const r=el('tr');r.append(el('td',v[0]),el('td',v[1]));tb.append(r);}if(!values(key).length){const r=el('tr');const td=el('td',t('noData'));td.colSpan=2;r.append(td);tb.append(r);} }
 function choose(i,scroll=false){if(i<0||i>=chapters.length)return;active=i;for(const [j,section] of [...document.querySelectorAll('.story-step')].entries()){if(i===j)section.setAttribute('aria-current','step');else section.removeAttribute('aria-current');}for(const [j,b] of [...$('story-nav').children].entries())b.setAttribute('aria-pressed',String(i===j));renderVisual();if(scroll){
@@ -328,7 +379,7 @@ function choose(i,scroll=false){if(i<0||i>=chapters.length)return;active=i;for(c
   $('chapter-'+key).scrollIntoView({behavior:reduced||key==='generation'?'instant':'smooth',block:'start'});
 }}
 function rangeInput(kind,max,label,chapter){const wrap=el('div',undefined,'story-input');const id='input-'+kind+'-'+chapter;const l=el('label',label);l.htmlFor=id;const output=el('output',kind==='minutes'?(minutes===null?t('choose'):fmt(minutes)):(stress===null?t('choose'):fmt(stress)));const input=el('input');input.type='range';input.id=id;input.min='0';input.max=String(max);input.value=String(kind==='minutes'?(minutes??60):(stress??5));input.setAttribute('aria-label',label);const change=()=>{if(kind==='minutes')minutes=Number(input.value);else stress=Number(input.value);output.textContent=fmt(Number(input.value));document.querySelectorAll(`input[data-kind="${kind}"]`).forEach(n=>{n.value=input.value;n.nextElementSibling.textContent=output.textContent;});updateInsights();renderVisual();};input.addEventListener('input',change);input.addEventListener('change',change);input.dataset.kind=kind;wrap.append(l,input,output);return wrap;}
-function updateInsights(){for(const c of chapters){const n=$('insight-'+c[0]);if(n)n.textContent=insight(c[0]);}const mine=$('my-band');if(mine){const b=rows('minutes').find(r=>minutes!==null&&minutes>=r.from&&minutes<=r.to);mine.textContent=minutes===null?t('choose'):b?t('yourBand')+': '+b.label+' · '+share(b.percent):t('noData');}}
+function updateInsights(){updateGenerationPlan();for(const c of chapters){const n=$('insight-'+c[0]);if(n)n.textContent=insight(c[0]);}const mine=$('my-band');if(mine){const b=rows('minutes').find(r=>minutes!==null&&minutes>=r.from&&minutes<=r.to);mine.textContent=minutes===null?t('choose'):b?t('yourBand')+': '+b.label+' · '+share(b.percent):t('noData');}}
 
 function renderAtlas(){
  const root=$('live-atlas'),grid=$('live-atlas-grid'); if(!root||!grid)return;
@@ -337,7 +388,7 @@ function renderAtlas(){
  $('live-atlas-note').textContent=(failed?tx('stale')+' ':'')+tx('note');
  for(const [key,source,paint,method] of ready){
   const title=chapters.find(c=>c[0]===key)[1],card=el('article',undefined,'atlas-card');card.append(el('h3',title));
-  const bands=rows(source);
+  const bands=key==='generation'?generationBands():rows(source);
   const graphic=key==='generation'?listeningWave(bands,'released'):baseSvg(title);
   if(paint)paint(graphic,bands);
   const ids=new Map();for(const n of graphic.querySelectorAll('[id]')){const old=n.id,newId='atlas-'+key+'-'+old;ids.set(old,newId);n.id=newId;}
@@ -348,13 +399,13 @@ function renderAtlas(){
 }
 
 function renderContent(){document.querySelectorAll('[data-story]').forEach(n=>n.textContent=t(n.dataset.story));$('story-source').textContent=tx('note')+' '+tx('percentNote')+' '+t('rounding');$('story-status').textContent=failed?tx(latest?'stale':'unavailable'):latest?tx(latest.ready?'note':'insufficient'):tx('loading');$('story-sample').textContent=latest?.ready?tx('sample')+' · '+fmt(latest.sample):'—';$('story-refresh').disabled=pending;updateInsights();renderVisual();renderAtlas();if($('story-runtime'))$('story-runtime').textContent='R20261207.2 · '+t('runtimeReady');}
-function build(){observer?.disconnect();$('story-nav').replaceChildren();$('story-steps').replaceChildren();chapters.forEach((c,i)=>{const b=el('button',String(i+1).padStart(2,'0')+' · '+c[1],'story-btn');b.type='button';b.addEventListener('click',()=>choose(i,true));$('story-nav').append(b);const sec=el('section',undefined,'story-step');sec.id='chapter-'+c[0];sec.dataset.index=i;const card=el('div',undefined,'story-card');card.append(el('p',String(i+1).padStart(2,'0')+' / '+c[1],'story-kicker'),el('h2',tr(c[2])),el('p',tr(c[3])));if(c[0]==='minutes'||c[0]==='fingerprint'){card.append(rangeInput('minutes',1440,t('yourTime'),c[0]));if(c[0]==='fingerprint')card.append(rangeInput('stress',10,t('yourStress'),c[0]));else {const mine=el('p',t('choose'),'story-note');mine.id='my-band';card.append(mine);}card.append(el('p',t('local'),'story-note'));}const ins=el('div',undefined,'story-insight');const result=el('span',insight(c[0]));result.id='insight-'+c[0];ins.append(el('strong',t('insight')),result);card.append(ins,el('p',t('method')+' · '+(c[0]==='generation'?aw('wave'):c[0]==='flow'?aw('flow'):c[0]==='culture'?aw('chord'):c[0]==='stress'?tr(c[4])+' '+aw('particles'):tr(c[4])),'story-note'));sec.append(card);$('story-steps').append(sec);});choose(active);renderContent();if('IntersectionObserver'in window){observer=new IntersectionObserver(entries=>{const candidates=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);if(candidates.length)choose(Number(candidates[0].target.dataset.index));},{rootMargin:'-40% 0px -35% 0px',threshold:0});document.querySelectorAll('.story-step').forEach(n=>observer.observe(n));}}
-async function refresh(){if(pending||document.hidden)return;pending=true;lastAttempt=Date.now();$('story-refresh').disabled=true;const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);try{const result=await fetchPublicSummary(c.signal);if(result.genres.some((v,i)=>result.genres.findIndex(x=>x.key===v.key)!==i))throw Error('duplicate genre');latest=result;failed=false;}catch{failed=true;}finally{clearTimeout(timer);pending=false;renderContent();}}
+function build(){observer?.disconnect();$('story-nav').replaceChildren();$('story-steps').replaceChildren();chapters.forEach((c,i)=>{const b=el('button',String(i+1).padStart(2,'0')+' · '+c[1],'story-btn');b.type='button';b.addEventListener('click',()=>choose(i,true));$('story-nav').append(b);const sec=el('section',undefined,'story-step');sec.id='chapter-'+c[0];sec.dataset.index=i;const card=el('div',undefined,'story-card');card.append(el('p',String(i+1).padStart(2,'0')+' / '+c[1],'story-kicker'),el('h2',tr(c[2])),el('p',tr(c[3])));if(c[0]==='minutes'||c[0]==='fingerprint'){card.append(rangeInput('minutes',1440,t('yourTime'),c[0]));if(c[0]==='fingerprint')card.append(rangeInput('stress',10,t('yourStress'),c[0]));else {const mine=el('p',t('choose'),'story-note');mine.id='my-band';card.append(mine);}card.append(el('p',t('local'),'story-note'));}const ins=el('div',undefined,'story-insight');const result=el('span',insight(c[0]));result.id='insight-'+c[0];ins.append(el('strong',t('insight')),result);card.append(ins,el('p',t('method')+' · '+(c[0]==='generation'?aw('wave'):c[0]==='flow'?aw('flow'):c[0]==='culture'?aw('chord'):c[0]==='stress'?tr(c[4])+' '+aw('particles'):tr(c[4])),'story-note'));if(c[0]==='generation')card.append(generationPlan());sec.append(card);$('story-steps').append(sec);});choose(active);renderContent();if('IntersectionObserver'in window){observer=new IntersectionObserver(entries=>{const candidates=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);if(candidates.length)choose(Number(candidates[0].target.dataset.index));},{rootMargin:'-40% 0px -35% 0px',threshold:0});document.querySelectorAll('.story-step').forEach(n=>observer.observe(n));}}
+async function refresh(){if(pending||document.hidden)return;pending=true;lastAttempt=Date.now();$('story-refresh').disabled=true;const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);try{const result=await fetchPublicSummary(c.signal,undefined,{minuteBandLimit:generationDesignBands.length});if(result.genres.some((v,i)=>result.genres.findIndex(x=>x.key===v.key)!==i))throw Error('duplicate genre');latest=result;failed=false;}catch{failed=true;}finally{clearTimeout(timer);pending=false;renderContent();}}
 motionPreference.addEventListener?.('change',e=>{reduced=e.matches;renderVisual()});
 $('story-art').addEventListener('click',()=>{precision=false;renderVisual()});$('story-precision').addEventListener('click',()=>{precision=true;renderVisual()});$('story-motion').addEventListener('click',()=>{reduced=!reduced;renderVisual()});$('story-refresh').addEventListener('click',refresh);$('language').addEventListener('change',build);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAttempt>=300000)refresh()});document.querySelectorAll('[data-atlas-chapter]').forEach(a=>a.addEventListener('click',e=>{const index=chapters.findIndex(c=>c[0]===a.dataset.atlasChapter);if(index>=0){e.preventDefault();choose(index,true);}}));
 const generationSpecimen=$('generation-specimen');
 if(generationSpecimen){
-  generationSpecimen.replaceChildren(listeningWave([28,35,37,32].map(percent=>({percent})),'design'));
+  generationSpecimen.replaceChildren(listeningWave(generationDesignBands,'design'));
 }
 build();
 if(location.hash==='#chapter-generation')choose(chapters.findIndex(chapter=>chapter[0]==='generation'),true);
