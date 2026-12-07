@@ -9,17 +9,13 @@
 .story-visual[data-motion=off] .twinkle{animation:none}
 .story-visual svg{overflow:visible}
 
-/* Visible, independent design specimens and released-data atlas. */
-.art-gallery{margin:1.25rem 0 2rem;padding:clamp(.75rem,2vw,1.5rem);border:1px solid #34435d;border-radius:1rem;background:#0b1322}.art-gallery h2{color:#dec79f;margin-bottom:.4rem}.atlas-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.atlas-card{min-width:0;background:#101a2c;border:1px solid #354762;border-radius:.8rem;padding:.85rem;overflow:hidden}.atlas-card h3{font:1.15rem Georgia,serif;color:#e2d5bd;margin:.2rem 0 .65rem}.atlas-specimen,.atlas-live{background:#080d19;border-radius:.5rem;overflow:hidden}.atlas-card svg{display:block;width:100%;height:auto}.atlas-badge{color:#f3d28c;font-size:.78rem;margin:.65rem 0}.atlas-card a{display:inline-flex;align-items:center;text-decoration:none;font-size:.83rem}.atlas-values{padding-inline-start:1.1rem;font-size:.8rem;color:#d4e0f4;margin:.5rem 0}.atlas-live .twinkle{animation:none}.story-runtime{font-size:.75rem} @media(max-width:650px){.atlas-grid{grid-template-columns:minmax(0,1fr)}}
-
 /* Generation Waves only */
+.generation-plan-badge{color:#f3d28c;font-size:.78rem;margin:.65rem 0}
 .generation-landscape{position:relative;min-width:0;border-radius:.6rem}
-.story-visual .generation-svg,.atlas-card .generation-svg,.generation-plan .generation-svg{
+.story-visual .generation-svg,.generation-plan .generation-svg{
   display:block;width:100%;height:auto;min-height:0;max-height:none;overflow:hidden;
   border-radius:.6rem;background:#080F1A
 }
-.atlas-card .generation-landscape{--generation-label-size:22px}
-.atlas-live:has(.generation-landscape){overflow:visible}
 .generation-gridline{stroke:#334C60;stroke-opacity:.41;stroke-width:1}
 .generation-crest{stroke-width:1.15;stroke-linecap:round;pointer-events:none}
 .generation-fill{pointer-events:fill}
@@ -147,9 +143,6 @@
     transition:opacity 360ms ease,transform 360ms ease
   }
 }
-.genre-pulse[aria-hidden=true]{--pulse-columns:2.4rem minmax(0,1fr)}
-.genre-pulse[aria-hidden=true] .genre-pulse-meta{color:#a9c0da;font-variant-numeric:tabular-nums}
-.genre-pulse[aria-hidden=true] .genre-pulse-row{min-height:3.9rem}
 .genre-pulse-empty{min-height:6rem;display:grid;place-items:center}
 @media(max-width:480px){
   .genre-pulse{--pulse-columns:minmax(5.2rem,1fr) minmax(0,1.8fr);padding:.7rem}
