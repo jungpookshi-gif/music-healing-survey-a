@@ -106,9 +106,9 @@ function ridgeContour(left,right,x,y,height,index){
 
 function ridgeGradient(defs,id,colors){
   const [highlight,body,base]=colors;
-  const gradient=add(defs,'linearGradient',{id,x1:'30%',x2:'66%',y1:'0%',y2:'100%'});
+  const gradient=add(defs,'linearGradient',{id,x1:'26%',x2:'72%',y1:'0%',y2:'100%'});
   for(const [offset,color,opacity] of [
-    [0,highlight,.9],[.23,body,.78],[.57,body,.52],[.82,base,.58],[1,base,.3],
+    [0,highlight,.92],[.22,body,.84],[.5,body,.58],[.77,base,.55],[1,base,.14],
   ])add(gradient,'stop',{offset,'stop-color':color,'stop-opacity':opacity});
   return 'url(#'+id+')';
 }
@@ -125,15 +125,20 @@ function listeningWave(bands,variant){
  figure.append(svg);
  const plot={left:26,right:614,axis:353};
  const max=Math.max(...bands.map(band=>band.percent));
- const baselineSpacing={2:77,3:48,4:42,5:37}[bands.length];
+ const baselineSpacing={2:77,3:60,4:48,5:45}[bands.length];
  const finalBaseline=331;
  const centerSpacing={2:146,3:112,4:89,5:73}[bands.length];
  const ceiling=Math.max(20,Math.ceil(max/10)*10);
- const scale=154/ceiling;
+ const baselines=bands.map((_,i)=>finalBaseline-(bands.length-1-i)*baselineSpacing);
+ const peakClearance=specimen?30:50;
+ // All ridges use one scale. The uppermost usable height keeps every peak label in the frame.
+ const scale=Math.min(208/ceiling,...bands.flatMap((band,i)=>
+   band.percent>0?[(baselines[i]-peakClearance)/band.percent]:[]
+ ));
  const warm=bands.filter(band=>band.percent===max).length===1&&max>0;
  const points=bands.map((band,index)=>{
    const x=320+(index-(bands.length-1)/2)*centerSpacing;
-   const y=finalBaseline-(bands.length-1-index)*baselineSpacing;
+   const y=baselines[index];
    const height=band.percent*scale;
    const colors=warm&&band.percent===max?warmRidge:ridgeColors[index%ridgeColors.length];
    return {band,x,y,top:y-height,height,colors};
@@ -209,7 +214,16 @@ function listeningWave(bands,variant){
    add(layer,'line',{x1:plot.left,x2:plot.right,y1:y,y2:y,stroke:colors[0],'stroke-opacity':.22});
    if(height){
      const contour=ridgeContour(plot.left,plot.right,x,y,height,index);
-     const shape=add(layer,'path',{d:contour+` L${plot.left} ${y} Z`,fill:gradient,class:'generation-fill'});
+     const area=contour+` L${plot.left} ${y} Z`;
+     const shape=add(layer,'path',{d:area,fill:gradient,class:'generation-fill'});
+     const lightId=`ridge-light-${variant}-${index}`;
+     const light=add(defs,'radialGradient',{
+       id:lightId,gradientUnits:'userSpaceOnUse',cx:x,cy:top+height*.12,r:height*.92,
+     });
+     add(light,'stop',{offset:0,'stop-color':colors[0],'stop-opacity':.33});
+     add(light,'stop',{offset:.43,'stop-color':colors[1],'stop-opacity':.2});
+     add(light,'stop',{offset:1,'stop-color':colors[1],'stop-opacity':0});
+     add(layer,'path',{d:area,fill:`url(#${lightId})`,'pointer-events':'none'});
      add(layer,'path',{d:contour,fill:'none',stroke:colors[0],class:'generation-crest'});
      if(!specimen)interactive(shape,index);
    }
@@ -292,7 +306,11 @@ function draw(key){
 function values(key){if(key==='generation')key='minutes';if(key==='flow'||key==='culture')key='genres';if(['genres','minutes','stress'].includes(key))return rows(key).map((r,i)=>[`${i+1}. ${r.label}`,share(r.percent)]);if(key==='correlation'&&latest?.ready&&latest.correlation!==null)return [['Spearman ρ','≈ '+fmt(latest.correlation,1)]];if(key==='fingerprint')return [[t('yourTime'),minutes===null?'—':fmt(minutes)],[t('yourStress'),stress===null?'—':fmt(stress)]];return [];}
 function renderVisual(){const c=chapters[active],key=c[0];$('story-visual-title').textContent=c[1];const motionLocked=key==='generation'&&motionPreference.matches;
 $('story-visual').dataset.motion=reduced||motionLocked?'off':'on';$('story-art').textContent=t('art');$('story-precision').textContent=t('precision');$('story-art').setAttribute('aria-pressed',String(!precision||!['minutes','stress','genres','generation','flow','culture'].includes(key)));$('story-precision').setAttribute('aria-pressed',String(precision&&['minutes','stress','genres','generation','flow','culture'].includes(key)));$('story-precision').disabled=!['minutes','stress','genres','generation','flow','culture'].includes(key);$('story-art').disabled=$('story-precision').disabled;$('story-motion').textContent=t('motion');$('story-motion').setAttribute('aria-pressed',String(reduced||motionLocked));$('story-motion').disabled=motionLocked;$('story-graphic').replaceChildren(draw(key));$('story-caption').textContent=key==='generation'?aw(precision?'wavePrecision':'wave')+' '+aw('waveNoAge')+'.':precision&&['flow','culture'].includes(key)?aw('overall')+' · '+aw('noLinks')+'. '+aw('unknown'):key==='stress'?tr(c[4])+' '+aw('particles')+' '+aw('unknown'):key==='flow'?aw('flow')+' '+aw('unknown'):key==='culture'?aw('chord')+' '+aw('unknown'):tr(c[4]);$('story-legend').replaceChildren(...values(key).map(v=>{const s=el('span',v[0]+' · ');s.append(el('b',v[1]));return s;}));$('story-table-title').textContent=t('table');const tb=$('story-values');tb.replaceChildren();const header=el('tr');header.append(el('th',t('label')),el('th',t('value')));tb.append(header);for(const v of values(key)){const r=el('tr');r.append(el('td',v[0]),el('td',v[1]));tb.append(r);}if(!values(key).length){const r=el('tr');const td=el('td',t('noData'));td.colSpan=2;r.append(td);tb.append(r);} }
-function choose(i,scroll=false){if(i<0||i>=chapters.length)return;active=i;for(const [j,section] of [...document.querySelectorAll('.story-step')].entries()){if(i===j)section.setAttribute('aria-current','step');else section.removeAttribute('aria-current');}for(const [j,b] of [...$('story-nav').children].entries())b.setAttribute('aria-pressed',String(i===j));renderVisual();if(scroll)$('chapter-'+chapters[i][0]).scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});}
+function choose(i,scroll=false){if(i<0||i>=chapters.length)return;active=i;for(const [j,section] of [...document.querySelectorAll('.story-step')].entries()){if(i===j)section.setAttribute('aria-current','step');else section.removeAttribute('aria-current');}for(const [j,b] of [...$('story-nav').children].entries())b.setAttribute('aria-pressed',String(i===j));renderVisual();if(scroll){
+  const key=chapters[i][0];
+  // A direct jump lets the visible-section observer skip intervening chapters.
+  $('chapter-'+key).scrollIntoView({behavior:reduced||key==='generation'?'instant':'smooth',block:'start'});
+}}
 function rangeInput(kind,max,label,chapter){const wrap=el('div',undefined,'story-input');const id='input-'+kind+'-'+chapter;const l=el('label',label);l.htmlFor=id;const output=el('output',kind==='minutes'?(minutes===null?t('choose'):fmt(minutes)):(stress===null?t('choose'):fmt(stress)));const input=el('input');input.type='range';input.id=id;input.min='0';input.max=String(max);input.value=String(kind==='minutes'?(minutes??60):(stress??5));input.setAttribute('aria-label',label);const change=()=>{if(kind==='minutes')minutes=Number(input.value);else stress=Number(input.value);output.textContent=fmt(Number(input.value));document.querySelectorAll(`input[data-kind="${kind}"]`).forEach(n=>{n.value=input.value;n.nextElementSibling.textContent=output.textContent;});updateInsights();renderVisual();};input.addEventListener('input',change);input.addEventListener('change',change);input.dataset.kind=kind;wrap.append(l,input,output);return wrap;}
 function updateInsights(){for(const c of chapters){const n=$('insight-'+c[0]);if(n)n.textContent=insight(c[0]);}const mine=$('my-band');if(mine){const b=rows('minutes').find(r=>minutes!==null&&minutes>=r.from&&minutes<=r.to);mine.textContent=minutes===null?t('choose'):b?t('yourBand')+': '+b.label+' · '+share(b.percent):t('noData');}}
 
@@ -322,4 +340,6 @@ const generationSpecimen=$('generation-specimen');
 if(generationSpecimen){
   generationSpecimen.replaceChildren(listeningWave([28,35,31,37,32].map(percent=>({percent})),'design'));
 }
-build();refresh();setInterval(refresh,300000);
+build();
+if(location.hash==='#chapter-generation')choose(chapters.findIndex(chapter=>chapter[0]==='generation'),true);
+refresh();setInterval(refresh,300000);
