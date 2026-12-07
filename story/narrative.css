@@ -169,3 +169,16 @@
 }
 .culture-times{color:#9bb1d2}
 .culture-pending-content strong{font-size:clamp(1rem,2vw,1.25rem);color:var(--story-gold)}
+
+@media(max-width:800px){
+  .story-visual{
+    max-height:46vh;max-height:46svh;overflow:auto;
+    scrollbar-gutter:stable
+  }
+  .story-step{
+    scroll-margin-top:calc(46vh + 12px);
+    scroll-margin-top:calc(46svh + 12px)
+  }
+  /* The chapter already repeats the chart instructions below the visual. */
+  #story-caption{display:none}
+}
