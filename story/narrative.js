@@ -3,7 +3,6 @@ import {genres,translations} from '../assets/scripts/i18n/results.js';
 // The public page never requests raw responses, private APIs or new cross-tabs.
 const languages=['ko','vi','en','zh','mn'];
 const W={
-designOnly:["디자인 예시 · 실제 데이터 아님", "MẪU THIẾT KẾ · KHÔNG PHẢI DỮ LIỆU", "DESIGN ONLY · NOT SURVEY DATA", "设计示例 · 非调查数据", "ДИЗАЙНЫ ЖИШЭЭ · БОДИТ ӨГӨГДӨЛ БИШ"],
 
  title:['우리의 음악, 우리의 이야기','Âm nhạc của chúng ta, câu chuyện của chúng ta','Our music, our story','我们的音乐，我们的故事','Бидний хөгжим, бидний түүх'],
  lead:['음악은 일상에서 어떤 역할을 할까요? 공개된 설문 집계로 질문을 따라가며 발견해 보세요.','Âm nhạc có vai trò gì trong cuộc sống? Đi qua từng câu hỏi và khám phá dữ liệu khảo sát đã được công bố.','What role does music play in daily life? Follow the questions through the released survey aggregates.','音乐在日常生活中扮演什么角色？跟随问题探索已公开的问卷汇总。','Хөгжим өдөр тутам ямар үүрэгтэй вэ? Нийтэлсэн судалгааны дүнгээр асуулт бүрийг судлаарай.'],
@@ -25,9 +24,9 @@ const chapters=[
  ['stress','Stress Orbit',['우리의 스트레스는 어디에 모일까요?','Mức độ căng thẳng tập trung ở đâu?','Where do stress scores cluster?','压力评分集中在哪里？','Стрессийн оноо хаана төвлөрдөг вэ?'],['지난 7일의 자기 보고 스트레스 분포를 살펴봅니다.','Quan sát phân bố stress tự báo cáo trong bảy ngày qua.','Explore self-reported stress over the past seven days.','观察过去七天的自报压力分布。','Сүүлийн долоо хоногийн өөрийн үнэлсэн стрессийн тархалтыг харна.'],['고리마다 하나의 점수 구간입니다. 색과 반지름은 구간을 구분하고, 채워진 호의 비율은 공개 비율입니다.','Mỗi quỹ đạo là một khoảng điểm. Màu và bán kính phân biệt nhóm; phần cung được tô biểu thị tỷ lệ.','Each orbit is a score band. Color and radius identify bands; the filled fraction of each ring encodes the share.','每条轨道代表一个评分区间；颜色和半径区分组别，填充弧比例表示占比。','Тойрог бүр нэг онооны бүлэг; өнгө ба радиус бүлгийг ялгаж, дүүрсэн нум хувь хэмжээг илтгэнэ.']],
  ['genres','Genre Constellation',['스트레스를 받을 때 어떤 음악을 찾나요?','Khi căng thẳng, chúng ta tìm đến âm nhạc nào?','What music do we turn to when stressed?','压力下我们会选择什么音乐？','Стресстэй үед бид ямар хөгжим сонгодог вэ?'],['선택한 장르의 공개 비율을 별자리로 비교합니다.','So sánh tỷ lệ lựa chọn thể loại qua chòm sao âm nhạc.','Compare released genre shares in a musical constellation.','在音乐星座中比较已公开的类型选择比例。','Хөгжмийн оддын зургаар нийтэлсэн төрлийн хувийг харьцуулна.'],['별의 중심 원 면적은 공개 비율에 비례합니다. 위치와 연결선은 배치 구조일 뿐 상관이 아닙니다.','Diện tích lõi sao tỷ lệ với tỷ lệ công khai. Vị trí và đường nối chỉ là cấu trúc bố trí, không phải tương quan.','Star-core area is proportional to the released share. Positions and links are layout, not correlations.','星核面积与公开比例成正比；位置及连线仅为布局，不代表相关性。','Одны төвийн талбай нь хувьтай пропорциональ. Байрлал ба шугам нь зохиомж, корреляц биш.']],
  ['correlation','Resonance',['오래 들을수록 스트레스가 낮을까요?','Nghe lâu hơn có đi cùng stress thấp hơn?','Is longer listening associated with lower stress?','听得更久是否伴随更低压力？','Удаан сонсох нь бага стресстэй холбоотой юу?'],['두 분포만으로 개인 간 관계를 추정할 수 없습니다. 공개된 순위 상관을 확인합니다.','Hai phân bố riêng không cho biết mối liên hệ từng người. Hãy xem tương quan thứ hạng đã công bố.','Two separate distributions cannot establish individual association. Examine the released rank correlation.','两个单独分布不能说明个体关系，请查看公开秩相关。','Хоёр тусдаа тархалт хувь хүний холбоог тогтоохгүй. Нийтэлсэн эрэмбийн корреляцыг харна.'],['−1에서 +1까지의 축에 공개된 ρ를 표시합니다. 공개 API에는 신뢰구간이 없습니다.','Trục −1 đến +1 đánh dấu ρ công khai. API không có khoảng tin cậy.','The axis from −1 to +1 marks released ρ. The API has no confidence interval.','−1至+1的轴标记公开ρ，API没有置信区间。','−1-ээс +1 хүртэлх тэнхлэг нийтэлсэн ρ-г тэмдэглэнэ. API итгэлцлийн интервалгүй.']],
- ['generation','Generation Waves',
-  ['연령별 청취 습관은 다를까요?','Các nhóm tuổi có thói quen nghe khác nhau không?','Do age groups listen differently?','不同年龄组的聆听习惯有差异吗？','Насны бүлгүүд өөрөөр сонсдог уу?'],
-  ['현재 공개된 수치는 전체 응답자의 청취 시간 분포입니다. 연령별 비교를 위한 집계는 아직 공개되지 않았습니다.','Các số liệu công khai hiện mô tả thời lượng nghe của toàn bộ mẫu. Chưa có dữ liệu công bố để so sánh theo độ tuổi.','The current release shows listening time across the full sample. Age-group comparisons are awaiting an approved release.','当前公布的是全样本的聆听时长分布。年龄组对比数据尚未获准公开。','Одоогийн нийтэлсэн дүн нь нийт түүврийн сонсох хугацааг харуулна. Насны бүлгийг харьцуулах дүн хараахан нийтлэгдээгүй.'],
+ ['generation','Listening Waves',
+  ['어느 청취 시간 구간의 비율이 가장 높을까요?','Khoảng thời lượng nghe nhạc nào phổ biến nhất?','Which daily listening-time band is most common?','每天听音乐的哪个时长区间最常见？','Өдөрт хөгжим сонсох аль хугацааны бүлэг хамгийн түгээмэл вэ?'],
+  ['전체 응답자의 하루 청취 시간을 0–1,440분의 8개 구간으로 살펴봅니다. 구간별 비율이 공개되면 해당 능선에 자동으로 반영됩니다.','Khám phá thời lượng nghe nhạc mỗi ngày của toàn bộ mẫu qua 8 khoảng từ 0 đến 1.440 phút. Khi tỷ lệ của một khoảng được công bố, dãy núi tương ứng sẽ tự cập nhật.','Explore daily listening time across eight bands from 0 to 1,440 minutes. A ridge updates when a share is released for its band.','将全体样本的每日听歌时长划分为 0 至 1,440 分钟的八个区间。区间比例公布后，对应山脊会自动更新。','Нийт түүврийн өдөр тутмын хөгжим сонсох хугацааг 0–1,440 минутын найман бүлгээр харна. Бүлгийн хувь нийтлэгдэхэд харгалзах нуруу автоматаар шинэчлэгдэнэ.'],
  ],
  ['fingerprint','Music Fingerprint',['나의 음악 지문은 어떤 모습일까요?','Dấu vân tay âm nhạc của bạn trông như thế nào?','What does your listening fingerprint look like?','你的聆听指纹是什么样子？','Таны сонсох хээ ямар харагдах вэ?'],['나만의 시간과 점수를 입력하면 두 개의 고리가 변합니다. 다른 참가자의 개인정보는 사용하지 않습니다.','Nhập thời lượng và stress để tạo hai vòng riêng của bạn. Không sử dụng hồ sơ của người tham gia khác.','Enter your own time and stress to shape two rings. No other participant’s profile is used.','输入自己的时长与压力生成两个圆环，不使用其他参与者的个人资料。','Өөрийн хугацаа, стрессийг оруулаад хоёр цагираг үүсгэ. Бусдын хувийн мэдээлэл ашиглахгүй.'],W.personalNote],
  ['flow','Emotional Flow',['어떤 음악 장르를 선택했을까요?','Những thể loại nhạc nào được chọn?','Which music genres were selected?','受访者选择了哪些音乐类型？','Ямар хөгжмийн төрлүүдийг сонгосон бэ?'],['공개 집계에서 장르별 선택 비율을 비교합니다. 스트레스 수준이나 청취 목적과 교차한 집계는 아직 공개되지 않았습니다.','So sánh tỷ lệ chọn thể loại trong bản tổng hợp công khai. Dữ liệu theo mức căng thẳng hoặc mục đích nghe chưa được công bố.','Compare genre selection shares in the public release. Breakdowns by stress level or purpose of listening have not been published.','比较公开汇总中各音乐类型的选择比例。按压力水平或聆听目的细分的数据尚未公开。','Нийтэлсэн дүнгээр хөгжмийн төрөл бүрийн сонголтын хувийг харьцуулна. Стрессийн түвшин эсвэл сонсох зорилгоор задалсан дүн нийтлэгдээгүй.']],
@@ -58,10 +57,10 @@ const artWords={
  wave:['각 능선은 전체 표본의 청취 시간 구간입니다. 기준선부터 정상까지의 높이가 공개 비율입니다. 너비와 면적에는 수치 의미가 없습니다.','Mỗi dãy núi là một khoảng thời lượng nghe của toàn mẫu. Độ cao từ đường cơ sở đến đỉnh biểu thị tỷ lệ công khai. Độ rộng và diện tích chỉ dùng để tạo hình.','Each ridge represents a listening-time band in the full sample. Height above its own baseline encodes the released share. Width and area are decorative.','每条山脊代表全样本的一个聆听时长区间。从基线到顶点的高度表示公开比例，宽度与面积仅用于造型。','Нуруу бүр нийт түүврийн сонсох хугацааны нэг бүлгийг дүрсэлнэ. Сууриас оргил хүртэлх өндөр нь нийтэлсэн хувь. Өргөн ба талбай нь чимэглэл.'],
  wavePrecision:['막대 길이는 전체 표본의 청취 시간 구간별 공개 비율입니다. 5% 미만인 구간은 글자로 표시합니다.','Độ dài thanh biểu thị tỷ lệ công khai của từng khoảng thời lượng trên toàn mẫu. Khoảng dưới 5% chỉ hiển thị nhãn.','Bar lengths encode the released shares of listening-time bands in the full sample. Bands below 5% are labeled only.','条形长度表示全样本各聆听时长区间的公开比例。低于 5% 的区间仅用文字标注。','Баганын урт нь нийт түүврийн сонсох хугацааны бүлэг бүрийн нийтэлсэн хувь. 5%-аас бага бүлгийг бичгээр тэмдэглэнэ.'],
  waveScope:['전체 표본 · 청취 시간','Toàn mẫu · Thời lượng nghe','Full sample · Listening time','全样本 · 聆听时长','Нийт түүвэр · Сонсох хугацаа'],
- waveNoAge:['연령별 집계 미공개','Chưa công bố theo độ tuổi','Age-group data pending','年龄组数据尚未公开','Насны бүлгийн дүн нийтлэгдээгүй'],
- waveBandPlan:['0–1,440분 · 8개 구간 보기','0–1.440 phút · Xem 8 khoảng','0–1,440 minutes · View 8 bands','0–1,440 分钟 · 查看 8 个区间','0–1,440 минут · 8 бүлгийг харах'],
- waveBandPlanNote:['이 능선은 구간 배치를 보여 주는 예시입니다. 구간별 공개 비율은 아래 목록에 표시됩니다.','Các dãy núi minh họa cách bố trí tám khoảng. Danh sách bên dưới ghi tỷ lệ đã công bố cho từng khoảng.','These ridges illustrate the eight-band layout. The list below shows any released shares.','山脊用于展示八个区间的布局。已公开的比例见下方列表。','Эдгээр нуруу нь найман бүлгийн байрлалыг харуулна. Нийтэлсэн хувийг доорх жагсаалтаас харна.'],
  waveBandPending:['별도 공개 비율 없음','Chưa công bố tỷ lệ riêng','No separate share released','未单独公布比例','Тусдаа хувь нийтлээгүй'],
+ wavePendingNote:['—는 별도 공개 비율이 없는 구간입니다.','Dấu — chỉ khoảng chưa có tỷ lệ công bố riêng.','A dash marks a band without a separately published share.','— 表示该区间尚无单独公布的比例。','Зураас нь хувь нь тусдаа нийтлэгдээгүй бүлгийг тэмдэглэнэ.'],
+ waveOtherBands:['별도로 공개된 집계 구간','Các khoảng gộp hoặc khác ranh giới do nguồn công bố','Other ranges released by the data source','数据源公布的其他区间','Өгөгдлийн эх сурвалжийн нийтэлсэн бусад бүлэг'],
+ waveOtherBandsNote:['이 비율은 표시된 구간 전체에 해당합니다.','Tỷ lệ áp dụng cho toàn bộ khoảng được ghi.','Each share applies to the full range shown.','比例适用于标注的完整区间。','Хувь нь тэмдэглэсэн бүх мужид хамаарна.'],
  flow:['장르마다 한 줄입니다. 점의 위치는 공통 0–100% 축에서 공개된 선택 비율을 나타냅니다.','Mỗi hàng là một thể loại. Vị trí chấm trên trục 0–100% thể hiện tỷ lệ lựa chọn đã công bố.','Each row is a genre. Dot position on the shared 0–100% axis encodes its released selection share.','每行代表一种音乐类型。圆点在共同的 0–100% 轴上表示已公开的选择比例。','Мөр бүр нэг хөгжмийн төрөл. 0–100%-ийн нэг тэнхлэг дээрх цэг нь нийтэлсэн сонголтын хувийг илэрхийлнэ.'],
  flowScale:['공개 선택 비율','Tỷ lệ lựa chọn công bố','Released selection share','公开选择比例','Нийтэлсэн сонголтын хувь'],
  flowPrecision:['막대 길이는 공개된 선택 비율입니다. 5% 미만은 수치 표시 없이 글자로 나타냅니다.','Độ dài thanh biểu thị tỷ lệ lựa chọn đã công bố. Mức dưới 5% chỉ có nhãn.','Bar lengths show released selection shares. Shares below 5% are shown as text.','条形长度表示已公开的选择比例。低于 5% 的比例仅用文字标注。','Баганын урт нь нийтэлсэн сонголтын хувийг харуулна. 5%-аас багыг бичгээр тэмдэглэнэ.'],
@@ -92,8 +91,8 @@ const ridgeColors=[
 ];
 const warmRidge=['#FAB17C','#E26F39','#572920'];
 const generationBinEdges=[0,31,61,121,241,481,721,1081,1441];
-const generationDesignBands=generationBinEdges.slice(0,-1).map((from,i)=>({
-  from,to:generationBinEdges[i+1]-1,designHeight:[28,35,37,32,29,33,25,21][i],
+const listeningRanges=generationBinEdges.slice(0,-1).map((from,i)=>({
+  from,to:generationBinEdges[i+1]-1,
 }));
 
 function ridgeContour(left,right,x,y,height,index){
@@ -137,54 +136,46 @@ function generationBands(){
  return rows('minutes').map(band=>({...band,label:durationMark(band)+' '+tx('min')}));
 }
 
-function generationPlan(){
- const detail=el('details',undefined,'generation-plan');
- detail.open=new URLSearchParams(location.search).get('bands')==='detail';
- const list=el('ul',undefined,'generation-plan-ranges');
- list.id='generation-plan-ranges';
- detail.append(
-   el('summary',aw('waveBandPlan')),
-   el('p',t('designOnly'),'generation-plan-badge'),
-   el('p',aw('waveBandPlanNote'),'story-note'),
-   listeningWave(generationDesignBands,'planned'),
-   list
- );
- return detail;
-}
-
-function updateGenerationPlan(){
- const list=$('generation-plan-ranges');
- if(!list)return;
+function listeningDistribution(){
  const released=generationBands();
- list.replaceChildren(...generationDesignBands.map(band=>{
-   const value=released.find(item=>item.from===band.from&&item.to===band.to);
-   const item=el('li');
-   item.append(el('span',durationMark(band)+' '+tx('min')),
-     el('strong',value?share(value.percent):aw('waveBandPending')));
-   return item;
- }));
+ const bands=listeningRanges.map(range=>{
+   const match=released.find(band=>band.from===range.from&&band.to===range.to);
+   return match??{...range,label:durationMark(range)+' '+tx('min'),percent:null};
+ });
+ // Preserve source ranges spanning several slots. Rounded combined shares
+ // cannot be assigned to smaller bands or reconstructed from other ranges.
+ const other=released.filter(band=>!bands.includes(band));
+ return {bands,other};
 }
 
-function listeningWave(bands,variant){
- const specimen=variant==='planned';
- const dense=bands.length>4;
- const figure=el('div',undefined,'generation-landscape generation-'+variant);
+function listeningValue(band){
+ return band.percent===null?aw('waveBandPending'):share(band.percent);
+}
+
+function listeningOtherRanges(other){
+ const group=el('div',undefined,'generation-other');
+ group.append(el('strong',aw('waveOtherBands')));
+ const list=el('ul');
+ for(const band of other)list.append(el('li',band.label+' · '+listeningValue(band)));
+ group.append(list,el('p',aw('waveOtherBandsNote')));
+ return group;
+}
+
+function listeningWave({bands,other}){
+ const figure=el('div',undefined,'generation-landscape');
  const svg=S('svg',{viewBox:'0 0 640 400',class:'generation-svg',role:'group','aria-label':aw('waveScope')});
- svg.classList.toggle('is-dense',dense);
- if(specimen){svg.removeAttribute('role');svg.removeAttribute('aria-label');svg.setAttribute('aria-hidden','true');}
  figure.append(svg);
  const plot={left:26,right:614,axis:353};
- const heights=bands.map(band=>specimen?band.designHeight:band.percent);
+ const heights=bands.map(band=>band.percent??0);
  const max=Math.max(...heights);
- const baselineSpacing=dense?184/(bands.length-1):{2:77,3:60,4:48}[bands.length];
+ const baselineSpacing=184/(bands.length-1);
  const finalBaseline=331;
- const centerSpacing=dense?455/(bands.length-1):{2:146,3:112,4:89}[bands.length];
+ const centerSpacing=494/(bands.length-1);
  const ceiling=Math.max(20,Math.ceil(max/10)*10);
  const baselines=bands.map((_,i)=>finalBaseline-(bands.length-1-i)*baselineSpacing);
- const peakClearance=specimen?30:50;
- // All ridges use one scale. The uppermost usable height keeps every peak label in the frame.
- const scale=Math.min((dense?156:208)/ceiling,...heights.flatMap((height,i)=>
-   height>0?[(baselines[i]-peakClearance)/height]:[]
+ // All published ridges share the same scale above their own baselines.
+ const scale=Math.min(156/ceiling,...heights.flatMap((height,i)=>
+   height>0?[(baselines[i]-50)/height]:[]
  ));
  const warm=heights.filter(height=>height===max).length===1&&max>0;
  const points=bands.map((band,index)=>{
@@ -195,16 +186,16 @@ function listeningWave(bands,variant){
    return {band,x,y,top:y-height,height,colors};
  });
  const defs=add(svg,'defs',{});
- const backdrop=add(defs,'radialGradient',{id:'landscape-'+variant,cx:'69%',cy:'19%',r:'90%'});
+ const backdrop=add(defs,'radialGradient',{id:'landscape-listening',cx:'69%',cy:'19%',r:'90%'});
  for(const [offset,color] of [[0,'#102B3C'],[.53,'#0B1725'],[1,'#080F1A']]){
    add(backdrop,'stop',{offset,'stop-color':color});
  }
- const grain=add(defs,'pattern',{id:'landscape-grain-'+variant,width:13,height:11,patternUnits:'userSpaceOnUse'});
+ const grain=add(defs,'pattern',{id:'landscape-grain-listening',width:13,height:11,patternUnits:'userSpaceOnUse'});
  add(grain,'circle',{cx:2,cy:3,r:.55,fill:'#9CB3C8',opacity:.23});
  add(grain,'circle',{cx:8,cy:8,r:.4,fill:'#9CB3C8',opacity:.17});
  const grid=add(svg,'g',{'aria-hidden':'true'});
- add(grid,'rect',{width:640,height:400,rx:14,fill:`url(#landscape-${variant})`});
- add(grid,'rect',{x:plot.left,y:21,width:plot.right-plot.left,height:plot.axis-21,fill:`url(#landscape-grain-${variant})`,opacity:.42});
+ add(grid,'rect',{width:640,height:400,rx:14,fill:`url(#landscape-listening)`});
+ add(grid,'rect',{x:plot.left,y:21,width:plot.right-plot.left,height:plot.axis-21,fill:`url(#landscape-grain-listening)`,opacity:.42});
  for(const y of [55,93,131,169,207,245,283,321]){
    add(grid,'line',{x1:plot.left,x2:plot.right,y1:y,y2:y,class:'generation-gridline','stroke-dasharray':'2 5'});
  }
@@ -214,9 +205,9 @@ function listeningWave(bands,variant){
  const layers=add(svg,'g',{class:'generation-layers','aria-hidden':'true'});
  const axis=add(svg,'g',{'aria-hidden':'true'});
  add(axis,'line',{x1:plot.left,x2:plot.right,y1:plot.axis,y2:plot.axis,stroke:'#607D93'});
- if(!specimen){
-   // The bracket shows a fixed share of each ridge's local baseline scale.
-   const step=ceiling<=30?10:20, floor=plot.axis-17, top=floor-step*scale;
+ if(max>0){
+   // The bracket shows the same height calibration used for every ridge.
+   const step=ceiling<=30?10:20, floor=plot.axis-50, top=floor-step*scale;
    add(axis,'path',{d:`M36 ${top} H43 V${floor} H36`,fill:'none',stroke:'#9CB3C8'});
    text(axis,49,top+5,step+'%',{class:'generation-scale','text-anchor':'start'});
    text(axis,49,floor+5,'0%',{class:'generation-scale','text-anchor':'start'});
@@ -239,8 +230,7 @@ function listeningWave(bands,variant){
    if(selected<0)return;
    const {band}=points[selected];
    tooltip.replaceChildren(
-      el('strong',band.label+' · '+share(band.percent)),
-      el('span',aw('waveScope')+' · '+tx('sample')+' '+fmt(latest.sample))
+      el('strong',band.label+' · '+listeningValue(band))
    );
  }
  function toggleSelection(event,index){
@@ -259,15 +249,15 @@ function listeningWave(bands,variant){
    node.addEventListener('click',event=>toggleSelection(event,index));
  }
  points.forEach(({band,x,y,top,height,colors},index)=>{
-   const gradient=ridgeGradient(defs,`ridge-${variant}-${index}`,colors);
    const layer=add(layers,'g',{class:'generation-layer'});
    shapes.push(layer);
-   add(layer,'line',{x1:plot.left,x2:plot.right,y1:y,y2:y,stroke:colors[0],'stroke-opacity':.12});
    if(height){
+     const gradient=ridgeGradient(defs,`ridge-${index}`,colors);
+     add(layer,'line',{x1:plot.left,x2:plot.right,y1:y,y2:y,stroke:colors[0],'stroke-opacity':.12});
      const contour=ridgeContour(plot.left,plot.right,x,y,height,index);
      const area=contour+` L${plot.left} ${y} Z`;
      const shape=add(layer,'path',{d:area,fill:gradient,class:'generation-fill'});
-     const lightId=`ridge-light-${variant}-${index}`;
+     const lightId=`ridge-light-${index}`;
      const light=add(defs,'radialGradient',{
        id:lightId,gradientUnits:'userSpaceOnUse',cx:0,cy:0,r:1,
        gradientTransform:`translate(${x+26} ${top+height*.31}) scale(${78+height*.27} ${height*.74})`,
@@ -276,26 +266,17 @@ function listeningWave(bands,variant){
      add(light,'stop',{offset:.44,'stop-color':colors[1],'stop-opacity':.18});
      add(light,'stop',{offset:1,'stop-color':colors[1],'stop-opacity':0});
      add(layer,'path',{d:area,fill:`url(#${lightId})`,'pointer-events':'none'});
-     const rimId=`ridge-rim-${variant}-${index}`;
+     const rimId=`ridge-rim-${index}`;
      const rim=add(defs,'linearGradient',{id:rimId,gradientUnits:'userSpaceOnUse',x1:plot.left,x2:plot.right});
      const crest=(x-plot.left)/(plot.right-plot.left);
      for(const [offset,opacity] of [[0,.12],[crest*.67,.53],[crest,.91],[crest+(1-crest)*.42,.55],[1,.11]]){
        add(rim,'stop',{offset,'stop-color':colors[0],'stop-opacity':opacity});
      }
      add(layer,'path',{d:contour,fill:'none',stroke:`url(#${rimId})`,class:'generation-crest'});
-     if(!specimen)interactive(shape,index);
+     interactive(shape,index);
    }
    add(axis,'line',{x1:x,x2:x,y1:plot.axis,y2:plot.axis+6,stroke:'#9CB3C8'});
-   const axisLabel=parent=>{
-     if(band.from!==band.to&&(dense||band.to>=1000)){
-       const tick=text(parent,x,plot.axis+21,'',{class:'generation-tick'});
-       add(tick,'tspan',{x},fmt(band.from)+'–');
-       add(tick,'tspan',{x,dy:17},fmt(band.to));
-     }else text(parent,x,plot.axis+27,durationMark(band),{class:'generation-tick'});
-   };
-   if(variant==='planned')axisLabel(marks);
-   if(specimen)return;
-   const name=band.label+' · '+share(band.percent);
+   const name=band.label+' · '+listeningValue(band);
    const control=add(marks,'g',{role:'button',tabindex:0,'aria-label':name,'aria-pressed':'false'});
    controls.push(control);
    interactive(control,index);
@@ -305,19 +286,25 @@ function listeningWave(bands,variant){
      if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSelection(event,index);}
    });
    const targetHalf=Math.min(41,centerSpacing*.46);
-   add(control,'rect',{x:x-targetHalf,y:top-40,width:2*targetHalf,height:69,fill:'transparent'});
-   add(control,'rect',{x:x-targetHalf,y:plot.axis,width:2*targetHalf,height:44,fill:'transparent'});
-   if(height)add(control,'circle',{cx:x,cy:top,r:3,fill:'#E3EDF5',stroke:colors[0],'stroke-width':1.1});
-   text(control,x,top-12,share(band.percent),{class:'generation-share',fill:colors[0]});
-   axisLabel(control);
+   add(control,'rect',{x:x-targetHalf,y:plot.axis-17,width:2*targetHalf,height:60,fill:'transparent'});
+   if(band.percent===null){
+     text(control,x,plot.axis-7,'—',{class:'generation-pending'});
+   }else{
+     add(control,'rect',{x:x-targetHalf,y:top-40,width:2*targetHalf,height:69,fill:'transparent'});
+     if(height)add(control,'circle',{cx:x,cy:top,r:3,fill:'#E3EDF5',stroke:colors[0],'stroke-width':1.1});
+     text(control,x,top-12,listeningValue(band),{class:'generation-share',fill:colors[0]});
+   }
+   const tick=text(control,x,plot.axis+18,'',{class:'generation-tick'});
+   add(tick,'tspan',{x},fmt(band.from)+'–');
+   add(tick,'tspan',{x,dy:19},fmt(band.to));
  });
- if(specimen)return figure;
  figure.append(tooltip);
+ if(other.length)figure.append(listeningOtherRanges(other));
  svg.addEventListener('click',()=>{pinned=-1;focused=-1;hovered=-1;updateSelection();});
  figure.addEventListener('keydown',event=>{
    if(event.key==='Escape'){pinned=-1;focused=-1;hovered=-1;updateSelection();}
  });
- if(variant==='story'&&!reduced&&!motionPreference.matches&&'IntersectionObserver'in window){
+ if(!reduced&&!motionPreference.matches&&'IntersectionObserver'in window){
    generationEntrance=new IntersectionObserver(entries=>{
      if(!entries.some(entry=>entry.isIntersecting))return;
      generationEntrance.disconnect();
@@ -328,24 +315,27 @@ function listeningWave(bands,variant){
  return figure;
 }
 
-function generationPrecision(bands){
+function generationPrecision({bands,other}){
  const chart=el('div',undefined,'generation-precision');
  chart.setAttribute('role','group');
  chart.setAttribute('aria-label',aw('waveScope'));
+ chart.tabIndex=0;
  for(const band of bands){
    const row=el('div',undefined,'generation-bar-row');
-   row.append(el('span',band.label),el('strong',share(band.percent)));
-   const track=el('progress',undefined,'generation-bar');
-   track.max=100;
-   track.value=band.percent;
-   track.setAttribute('aria-hidden','true');
-   if(!band.percent)track.classList.add('generation-bar-unquantified');
-   row.append(track);
+   row.append(el('span',band.label),el('strong',listeningValue(band)));
+   if(band.percent>0){
+     const track=el('progress',undefined,'generation-bar');
+     track.max=100;
+     track.value=band.percent;
+     track.setAttribute('aria-hidden','true');
+     row.append(track);
+   }
    chart.append(row);
  }
  const scale=el('div',undefined,'generation-bar-scale');
  for(const value of [0,25,50,75,100])scale.append(el('span',value+'%'));
  chart.append(scale);
+ if(other.length)chart.append(listeningOtherRanges(other));
  return chart;
 }
 function genrePulse(bands){
@@ -438,10 +428,9 @@ function culturalRing(svg,a){const defs=artDefs(svg);const left=-Math.PI/2,right
 
 function draw(key){
  if(key==='generation'){
-  const bands=generationBands();
   generationEntrance?.disconnect();
-  if(!bands.length)return el('p',t('noData'),'generation-empty');
-  return precision?generationPrecision(bands):listeningWave(bands,'story');
+  const distribution=listeningDistribution();
+  return precision?generationPrecision(distribution):listeningWave(distribution);
  }
  const source=key==='culture'?'genres':key;const a=['minutes','stress','genres'].includes(source)?rows(source):[];const svg=baseSvg(chapters[active][1]);const has=latest?.ready&&a.length;
  if(precision&&has){const h=Math.min(48,370/a.length);a.forEach((d,i)=>{const y=42+i*h; text(svg,15,y,d.label,{'text-anchor':'start','font-size':11});add(svg,'rect',{x:15,y:y+7,width:390,height:Math.max(8,h-22),rx:3,fill:'#25344d'});if(d.percent>0)add(svg,'rect',{x:15,y:y+7,width:390*d.percent/100,height:Math.max(8,h-22),rx:3,fill:d.color});text(svg,505,y+14,share(d.percent),{'text-anchor':'end','font-size':12,fill:d.color});});label(svg,210,437,'0% — 100%');return svg;}
@@ -454,20 +443,20 @@ function draw(key){
  if(key==='culture'&&rows('genres').length){culturalRing(svg,rows('genres'));}
  else {rings(svg);text(svg,260,222,t('noData'),{'font-size':15,fill:'#dec79f'});}return svg;
 }
-function values(key){if(key==='flow')return orderFlowBands(rows('genres'),precision).map((r,i)=>[i+1+'. '+r.label,share(r.percent)]);if(key==='culture')key='genres';if(['generation','genres','minutes','stress'].includes(key))return (key==='generation'?generationBands():rows(key)).map((r,i)=>[`${i+1}. ${r.label}`,share(r.percent)]);if(key==='correlation'&&latest?.ready&&latest.correlation!==null)return [['Spearman ρ','≈ '+fmt(latest.correlation,1)]];if(key==='fingerprint')return [[t('yourTime'),minutes===null?'—':fmt(minutes)],[t('yourStress'),stress===null?'—':fmt(stress)]];return [];}
+function values(key){if(key==='flow')return orderFlowBands(rows('genres'),precision).map((r,i)=>[i+1+'. '+r.label,share(r.percent)]);if(key==='culture')key='genres';if(key==='generation'){const {bands,other}=listeningDistribution();return [...bands,...other].map(band=>[band.label,listeningValue(band)]);}if(['genres','minutes','stress'].includes(key))return rows(key).map((r,i)=>[`${i+1}. ${r.label}`,share(r.percent)]);if(key==='correlation'&&latest?.ready&&latest.correlation!==null)return [['Spearman ρ','≈ '+fmt(latest.correlation,1)]];if(key==='fingerprint')return [[t('yourTime'),minutes===null?'—':fmt(minutes)],[t('yourStress'),stress===null?'—':fmt(stress)]];return [];}
 function renderVisual(animateFlow=false){const c=chapters[active],key=c[0];$('story-visual-title').textContent=c[1];const motionLocked=(key==='generation'||key==='flow')&&motionPreference.matches;
-$('story-visual').dataset.motion=reduced||motionLocked?'off':'on';$('story-art').textContent=t('art');$('story-precision').textContent=t('precision');$('story-art').setAttribute('aria-pressed',String(!precision||!['minutes','stress','genres','generation','flow','culture'].includes(key)));$('story-precision').setAttribute('aria-pressed',String(precision&&['minutes','stress','genres','generation','flow','culture'].includes(key)));$('story-precision').disabled=!['minutes','stress','genres','generation','flow','culture'].includes(key);$('story-art').disabled=$('story-precision').disabled;$('story-motion').textContent=t('motion');$('story-motion').setAttribute('aria-pressed',String(reduced||motionLocked));$('story-motion').disabled=motionLocked;if(key==='flow')renderStoryFlow($('story-graphic'),animateFlow);else $('story-graphic').replaceChildren(draw(key));$('story-caption').textContent=key==='generation'?aw(precision?'wavePrecision':'wave')+' '+aw('waveNoAge')+'.':key==='flow'?aw(precision?'flowPrecision':'flow')+(precision?'':' '+aw('flowBelow'))+' '+aw(precision?'flowOrderShare':'flowOrderName')+'.':precision&&key==='culture'?aw('overall')+' · '+aw('noLinks')+'. '+aw('unknown'):key==='stress'?tr(c[4])+' '+aw('particles')+' '+aw('unknown'):key==='culture'?aw('chord')+' '+aw('unknown'):tr(c[4]);$('story-legend').replaceChildren(...values(key).map(v=>{const s=el('span',v[0]+' · ');s.append(el('b',v[1]));return s;}));$('story-table-title').textContent=t('table');const tb=$('story-values');tb.replaceChildren();const header=el('tr');header.append(el('th',t('label')),el('th',t('value')));tb.append(header);for(const v of values(key)){const r=el('tr');r.append(el('td',v[0]),el('td',v[1]));tb.append(r);}if(!values(key).length){const r=el('tr');const td=el('td',t('noData'));td.colSpan=2;r.append(td);tb.append(r);} }
+$('story-visual').dataset.motion=reduced||motionLocked?'off':'on';$('story-art').textContent=t('art');$('story-precision').textContent=t('precision');$('story-art').setAttribute('aria-pressed',String(!precision||!['minutes','stress','genres','generation','flow','culture'].includes(key)));$('story-precision').setAttribute('aria-pressed',String(precision&&['minutes','stress','genres','generation','flow','culture'].includes(key)));$('story-precision').disabled=!['minutes','stress','genres','generation','flow','culture'].includes(key);$('story-art').disabled=$('story-precision').disabled;$('story-motion').textContent=t('motion');$('story-motion').setAttribute('aria-pressed',String(reduced||motionLocked));$('story-motion').disabled=motionLocked;if(key==='flow')renderStoryFlow($('story-graphic'),animateFlow);else $('story-graphic').replaceChildren(draw(key));$('story-caption').textContent=key==='generation'?aw(precision?'wavePrecision':'wave')+' '+aw('wavePendingNote'):key==='flow'?aw(precision?'flowPrecision':'flow')+(precision?'':' '+aw('flowBelow'))+' '+aw(precision?'flowOrderShare':'flowOrderName')+'.':precision&&key==='culture'?aw('overall')+' · '+aw('noLinks')+'. '+aw('unknown'):key==='stress'?tr(c[4])+' '+aw('particles')+' '+aw('unknown'):key==='culture'?aw('chord')+' '+aw('unknown'):tr(c[4]);$('story-legend').replaceChildren(...(key==='generation'?[]:values(key)).map(v=>{const s=el('span',v[0]+' · ');s.append(el('b',v[1]));return s;}));$('story-table-title').textContent=t('table');const tb=$('story-values');tb.replaceChildren();const header=el('tr');header.append(el('th',t('label')),el('th',t('value')));tb.append(header);for(const v of values(key)){const r=el('tr');r.append(el('td',v[0]),el('td',v[1]));tb.append(r);}if(!values(key).length){const r=el('tr');const td=el('td',t('noData'));td.colSpan=2;r.append(td);tb.append(r);} }
 function choose(i,scroll=false){if(i<0||i>=chapters.length)return;active=i;for(const [j,section] of [...document.querySelectorAll('.story-step')].entries()){if(i===j)section.setAttribute('aria-current','step');else section.removeAttribute('aria-current');}for(const [j,b] of [...$('story-nav').children].entries())b.setAttribute('aria-pressed',String(i===j));renderVisual();if(scroll){
   const key=chapters[i][0];
   // A direct jump lets the visible-section observer skip intervening chapters.
   $('chapter-'+key).scrollIntoView({behavior:reduced||key==='generation'||key==='flow'?'instant':'smooth',block:'start'});
 }}
 function rangeInput(kind,max,label,chapter){const wrap=el('div',undefined,'story-input');const id='input-'+kind+'-'+chapter;const l=el('label',label);l.htmlFor=id;const output=el('output',kind==='minutes'?(minutes===null?t('choose'):fmt(minutes)):(stress===null?t('choose'):fmt(stress)));const input=el('input');input.type='range';input.id=id;input.min='0';input.max=String(max);input.value=String(kind==='minutes'?(minutes??60):(stress??5));input.setAttribute('aria-label',label);const change=()=>{if(kind==='minutes')minutes=Number(input.value);else stress=Number(input.value);output.textContent=fmt(Number(input.value));document.querySelectorAll(`input[data-kind="${kind}"]`).forEach(n=>{n.value=input.value;n.nextElementSibling.textContent=output.textContent;});updateInsights();renderVisual();};input.addEventListener('input',change);input.addEventListener('change',change);input.dataset.kind=kind;wrap.append(l,input,output);return wrap;}
-function updateInsights(){updateGenerationPlan();for(const c of chapters){const n=$('insight-'+c[0]);if(n)n.textContent=insight(c[0]);}const mine=$('my-band');if(mine){const b=rows('minutes').find(r=>minutes!==null&&minutes>=r.from&&minutes<=r.to);mine.textContent=minutes===null?t('choose'):b?t('yourBand')+': '+b.label+' · '+share(b.percent):t('noData');}}
+function updateInsights(){for(const c of chapters){const n=$('insight-'+c[0]);if(n)n.textContent=insight(c[0]);}const mine=$('my-band');if(mine){const b=rows('minutes').find(r=>minutes!==null&&minutes>=r.from&&minutes<=r.to);mine.textContent=minutes===null?t('choose'):b?t('yourBand')+': '+b.label+' · '+share(b.percent):t('noData');}}
 
 function renderContent(){document.querySelectorAll('[data-story]').forEach(n=>n.textContent=t(n.dataset.story));$('story-source').textContent=tx('note')+' '+tx('percentNote')+' '+t('rounding');$('story-status').textContent=failed?tx(latest?'stale':'unavailable'):latest?tx(latest.ready?'note':'insufficient'):tx('loading');$('story-sample').textContent=latest?.ready?tx('sample')+' · '+fmt(latest.sample):'—';$('story-refresh').disabled=pending;updateInsights();renderVisual();}
-function build(){observer?.disconnect();$('story-nav').replaceChildren();$('story-steps').replaceChildren();chapters.forEach((c,i)=>{const b=el('button',String(i+1).padStart(2,'0')+' · '+c[1],'story-btn');b.type='button';b.addEventListener('click',()=>choose(i,true));$('story-nav').append(b);const sec=el('section',undefined,'story-step');sec.id='chapter-'+c[0];sec.dataset.index=i;const card=el('div',undefined,'story-card');card.append(el('p',String(i+1).padStart(2,'0')+' / '+c[1],'story-kicker'),el('h2',tr(c[2])),el('p',tr(c[3])));if(c[0]==='minutes'||c[0]==='fingerprint'){card.append(rangeInput('minutes',1440,t('yourTime'),c[0]));if(c[0]==='fingerprint')card.append(rangeInput('stress',10,t('yourStress'),c[0]));else {const mine=el('p',t('choose'),'story-note');mine.id='my-band';card.append(mine);}card.append(el('p',t('local'),'story-note'));}const ins=el('div',undefined,'story-insight');const result=el('span',insight(c[0]));result.id='insight-'+c[0];ins.append(el('strong',t('insight')),result);card.append(ins,el('p',t('method')+' · '+(c[0]==='generation'?aw('wave'):c[0]==='flow'?aw('flow'):c[0]==='culture'?aw('chord'):c[0]==='stress'?tr(c[4])+' '+aw('particles'):tr(c[4])),'story-note'));if(c[0]==='generation')card.append(generationPlan());sec.append(card);$('story-steps').append(sec);});choose(active);renderContent();if('IntersectionObserver'in window){observer=new IntersectionObserver(entries=>{const candidates=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);if(candidates.length)choose(Number(candidates[0].target.dataset.index));},{rootMargin:'-40% 0px -35% 0px',threshold:0});document.querySelectorAll('.story-step').forEach(n=>observer.observe(n));}}
-async function refresh(){if(pending||document.hidden)return;pending=true;lastAttempt=Date.now();$('story-refresh').disabled=true;const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);try{const result=await fetchPublicSummary(c.signal,undefined,{minuteBandLimit:generationDesignBands.length});if(result.genres.some((v,i)=>result.genres.findIndex(x=>x.key===v.key)!==i))throw Error('duplicate genre');latest=result;failed=false;}catch{failed=true;}finally{clearTimeout(timer);pending=false;renderContent();}}
+function build(){observer?.disconnect();$('story-nav').replaceChildren();$('story-steps').replaceChildren();chapters.forEach((c,i)=>{const b=el('button',String(i+1).padStart(2,'0')+' · '+c[1],'story-btn');b.type='button';b.addEventListener('click',()=>choose(i,true));$('story-nav').append(b);const sec=el('section',undefined,'story-step');sec.id='chapter-'+c[0];sec.dataset.index=i;const card=el('div',undefined,'story-card');card.append(el('p',String(i+1).padStart(2,'0')+' / '+c[1],'story-kicker'),el('h2',tr(c[2])),el('p',tr(c[3])));if(c[0]==='minutes'||c[0]==='fingerprint'){card.append(rangeInput('minutes',1440,t('yourTime'),c[0]));if(c[0]==='fingerprint')card.append(rangeInput('stress',10,t('yourStress'),c[0]));else {const mine=el('p',t('choose'),'story-note');mine.id='my-band';card.append(mine);}card.append(el('p',t('local'),'story-note'));}const ins=el('div',undefined,'story-insight');const result=el('span',insight(c[0]));result.id='insight-'+c[0];ins.append(el('strong',t('insight')),result);card.append(ins,el('p',t('method')+' · '+(c[0]==='generation'?aw('wave'):c[0]==='flow'?aw('flow'):c[0]==='culture'?aw('chord'):c[0]==='stress'?tr(c[4])+' '+aw('particles'):tr(c[4])),'story-note'));sec.append(card);$('story-steps').append(sec);});choose(active);renderContent();if('IntersectionObserver'in window){observer=new IntersectionObserver(entries=>{const candidates=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);if(candidates.length)choose(Number(candidates[0].target.dataset.index));},{rootMargin:'-40% 0px -35% 0px',threshold:0});document.querySelectorAll('.story-step').forEach(n=>observer.observe(n));}}
+async function refresh(){if(pending||document.hidden)return;pending=true;lastAttempt=Date.now();$('story-refresh').disabled=true;const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);try{const result=await fetchPublicSummary(c.signal,undefined,{minuteBandLimit:listeningRanges.length});if(result.genres.some((v,i)=>result.genres.findIndex(x=>x.key===v.key)!==i))throw Error('duplicate genre');latest=result;failed=false;}catch{failed=true;}finally{clearTimeout(timer);pending=false;renderContent();}}
 motionPreference.addEventListener?.('change',e=>{reduced=e.matches;renderVisual()});
 $('story-art').addEventListener('click',()=>{precision=false;renderVisual(true)});$('story-precision').addEventListener('click',()=>{precision=true;renderVisual(true)});$('story-motion').addEventListener('click',()=>{reduced=!reduced;renderVisual()});$('story-refresh').addEventListener('click',refresh);$('language').addEventListener('change',build);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAttempt>=300000)refresh()});
 build();
