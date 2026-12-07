@@ -20,8 +20,8 @@
 }
 .atlas-card .generation-landscape{--generation-label-size:22px}
 .atlas-live:has(.generation-landscape){overflow:visible}
-.generation-gridline{stroke:#334C60;stroke-opacity:.54;stroke-width:1}
-.generation-crest{stroke-width:1.45;stroke-opacity:.85;pointer-events:none}
+.generation-gridline{stroke:#334C60;stroke-opacity:.41;stroke-width:1}
+.generation-crest{stroke-width:1.15;stroke-linecap:round;pointer-events:none}
 .generation-fill{pointer-events:fill}
 .generation-target{cursor:pointer}
 .generation-scale,.generation-tick,.generation-share{
@@ -32,7 +32,7 @@
 .generation-tick{fill:#E3EDF5}
 .generation-share{font-weight:650}
 .generation-landscape.has-selection .generation-layer:not(.is-selected){opacity:.35}
-.generation-layer.is-selected .generation-crest{stroke-width:2.35;stroke-opacity:1}
+.generation-layer.is-selected .generation-crest{stroke-width:1.9}
 .generation-target:focus-visible{outline:none}
 .generation-target:focus-visible .generation-tick,.generation-target.is-selected .generation-tick{
   fill:#E4CEA6;text-decoration:underline

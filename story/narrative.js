@@ -73,42 +73,51 @@ function artDefs(svg){const d=add(svg,'defs',{});const g=add(d,'radialGradient',
 function grad(d,id,c1,c2,vertical=false){const g=add(d,'linearGradient',{id,x1:'0%',y1:vertical?'100%':'0%',x2:vertical?'0%':'100%',y2:'0%'});add(g,'stop',{offset:'0%','stop-color':c1});add(g,'stop',{offset:'100%','stop-color':c2});return 'url(#'+id+')';}
 function seedRand(n){const v=Math.sin(n*127.1+311.7)*43758.5453123;return v-Math.floor(v);}
 function particleOrbit(svg,a){artDefs(svg);a.forEach((d,i)=>{const c=spectrum[i],r=60+i*(120/Math.max(1,a.length-1)),ang=-Math.PI/2+i*.23;add(svg,'circle',{cx:260,cy:222,r,stroke:c,'stroke-opacity':.24,'stroke-width':.8,fill:'none'});if(d.percent>0){const span=2*Math.PI*d.percent/100;const n=Math.ceil(d.percent*5);const end=ang+span;if(d.percent===100)add(svg,'circle',{cx:260,cy:222,r,fill:'none',stroke:c,'stroke-opacity':.65,'stroke-width':2});else add(svg,'path',{d:arc(r,ang,end),fill:'none',stroke:c,'stroke-opacity':.8,'stroke-width':2});for(let j=0;j<n;j++){const q=ang+(j+.5)/n*span,rr=r+(seedRand(i*2001+j)-.5)*15,[x,y]=polar(rr,q);add(svg,'circle',{cx:x,cy:y,r:.65+seedRand(j+222*i)*1.7,fill:c,opacity:.25+seedRand(j*5+11)*.65,class:j%8===0?'twinkle':'','aria-hidden':'true'});}}const [x,y]=polar(r,Math.PI/2);text(svg,x+7,y+5,`${i+1} · ${share(d.percent)}`,{'text-anchor':'start','font-size':11,fill:c});});text(svg,260,215,'STRESS',{'font-size':13,fill:'#aabbd6'});text(svg,260,241,'0–10',{'font-size':27,fill:'#dec79f'});}
-// These profiles vary the shoulders and tails. All control points on each side
-// are monotonic in height, so each published band has a single quantitative peak.
+// Shoulder points are decorative fractions of the distance and height on each
+// side of the measured crest. They can flatten a slope without adding a peak.
 const ridgeProfiles=[
- [0.22,0.58,0.31,0.63,0.87],
- [0.34,0.67,0.25,0.53,0.81],
- [0.28,0.56,0.35,0.60,0.89],
- [0.26,0.64,0.26,0.58,0.79],
- [0.33,0.51,0.32,0.54,0.85],
+ [[[.21,.04],[.46,.26],[.66,.35],[.80,.65],[.92,.93]],[[.13,.85],[.30,.51],[.48,.42],[.68,.15],[.89,.032]]],
+ [[[.18,.025],[.40,.22],[.58,.38],[.72,.44],[.90,.90]],[[.13,.86],[.32,.50],[.49,.40],[.68,.17],[.89,.035]]],
+ [[[.16,.022],[.38,.13],[.56,.41],[.72,.50],[.90,.91]],[[.13,.81],[.32,.40],[.49,.33],[.66,.26],[.87,.039]]],
+ [[[.18,.028],[.39,.17],[.62,.31],[.77,.58],[.92,.93]],[[.15,.86],[.36,.48],[.54,.39],[.72,.14],[.89,.026]]],
 ];
 const ridgeColors=[
- ['#57C9E8','#126B8C','#102B3C'],
- ['#86D9FF','#38BDF8','#126B8C'],
- ['#A4CADF','#547E9C','#173B55'],
- ['#60BCD9','#287F9B','#102B3C'],
+ ['#6BBED5','#1686A6','#0D2839'],
+ ['#92D9F5','#31ACDB','#102D46'],
+ ['#AAC9DD','#597E9D','#102A3F'],
+ ['#7BB8D3','#377FA3','#122B44'],
 ];
-const warmRidge=['#F7A15B','#F07838','#A64B26'];
+const warmRidge=['#FAB17C','#E26F39','#572920'];
 
 function ridgeContour(left,right,x,y,height,index){
-  const [shoulder,pace,drop,tail,fade]=ridgeProfiles[index%ridgeProfiles.length];
-  const l=x-left,r=right-x;
-  const top=y-height, leftShoulder=y-height*shoulder, rightShoulder=y-height*drop;
-  const endShoulder=rightShoulder+height*.08;
-  return [
-    `M${left} ${y}`,
-    `C${left+l*.31} ${y} ${left+l*.42} ${y-height*.03} ${left+l*pace} ${leftShoulder}`,
-    `S${x-l*.14} ${top} ${x} ${top}`,
-    `C${x+r*.13} ${top} ${x+r*(tail-.12)} ${rightShoulder} ${x+r*tail} ${endShoulder}`,
-    `S${x+r*fade} ${y} ${right} ${y}`,
-  ].join(' ');
+  const [rise,fall]=ridgeProfiles[index%ridgeProfiles.length];
+  const points=[
+    [left,y],
+    ...rise.map(([distance,lift])=>[left+(x-left)*distance,y-height*lift]),
+    [x,y-height],
+    ...fall.map(([distance,lift])=>[x+(right-x)*distance,y-height*lift]),
+    [right,y],
+  ];
+  const secants=points.slice(1).map(([px,py],i)=>(py-points[i][1])/(px-points[i][0]));
+  // A shared harmonic tangent at each knot smooths the joins and prevents
+  // overshoot. The crest and the two ends have horizontal tangents.
+  const tangents=points.map((_,i)=>{
+    const before=secants[i-1],after=secants[i];
+    return before*after>0?2*before*after/(before+after):0;
+  });
+  let path=`M${left} ${y}`;
+  for(let i=1;i<points.length;i++){
+    const [ax,ay]=points[i-1],[bx,by]=points[i],third=(bx-ax)/3;
+    path+=` C${ax+third} ${ay+tangents[i-1]*third} ${bx-third} ${by-tangents[i]*third} ${bx} ${by}`;
+  }
+  return path;
 }
 
 function ridgeGradient(defs,id,colors){
   const [highlight,body,base]=colors;
-  const gradient=add(defs,'linearGradient',{id,x1:'26%',x2:'72%',y1:'0%',y2:'100%'});
+  const gradient=add(defs,'linearGradient',{id,x1:'0%',x2:'0%',y1:'0%',y2:'100%'});
   for(const [offset,color,opacity] of [
-    [0,highlight,.92],[.22,body,.84],[.5,body,.58],[.77,base,.55],[1,base,.14],
+    [0,highlight,.69],[.19,body,.65],[.44,body,.43],[.76,base,.56],[1,base,.12],
   ])add(gradient,'stop',{offset,'stop-color':color,'stop-opacity':opacity});
   return 'url(#'+id+')';
 }
@@ -211,20 +220,27 @@ function listeningWave(bands,variant){
    const gradient=ridgeGradient(defs,`ridge-${variant}-${index}`,colors);
    const layer=add(layers,'g',{class:'generation-layer'});
    shapes.push(layer);
-   add(layer,'line',{x1:plot.left,x2:plot.right,y1:y,y2:y,stroke:colors[0],'stroke-opacity':.22});
+   add(layer,'line',{x1:plot.left,x2:plot.right,y1:y,y2:y,stroke:colors[0],'stroke-opacity':.12});
    if(height){
      const contour=ridgeContour(plot.left,plot.right,x,y,height,index);
      const area=contour+` L${plot.left} ${y} Z`;
      const shape=add(layer,'path',{d:area,fill:gradient,class:'generation-fill'});
      const lightId=`ridge-light-${variant}-${index}`;
      const light=add(defs,'radialGradient',{
-       id:lightId,gradientUnits:'userSpaceOnUse',cx:x,cy:top+height*.12,r:height*.92,
+       id:lightId,gradientUnits:'userSpaceOnUse',cx:0,cy:0,r:1,
+       gradientTransform:`translate(${x+26} ${top+height*.31}) scale(${78+height*.27} ${height*.74})`,
      });
-     add(light,'stop',{offset:0,'stop-color':colors[0],'stop-opacity':.33});
-     add(light,'stop',{offset:.43,'stop-color':colors[1],'stop-opacity':.2});
+     add(light,'stop',{offset:0,'stop-color':colors[0],'stop-opacity':.29});
+     add(light,'stop',{offset:.44,'stop-color':colors[1],'stop-opacity':.18});
      add(light,'stop',{offset:1,'stop-color':colors[1],'stop-opacity':0});
      add(layer,'path',{d:area,fill:`url(#${lightId})`,'pointer-events':'none'});
-     add(layer,'path',{d:contour,fill:'none',stroke:colors[0],class:'generation-crest'});
+     const rimId=`ridge-rim-${variant}-${index}`;
+     const rim=add(defs,'linearGradient',{id:rimId,gradientUnits:'userSpaceOnUse',x1:plot.left,x2:plot.right});
+     const crest=(x-plot.left)/(plot.right-plot.left);
+     for(const [offset,opacity] of [[0,.12],[crest*.67,.53],[crest,.91],[crest+(1-crest)*.42,.55],[1,.11]]){
+       add(rim,'stop',{offset,'stop-color':colors[0],'stop-opacity':opacity});
+     }
+     add(layer,'path',{d:contour,fill:'none',stroke:`url(#${rimId})`,class:'generation-crest'});
      if(!specimen)interactive(shape,index);
    }
    add(axis,'line',{x1:x,x2:x,y1:plot.axis,y2:plot.axis+6,stroke:'#9CB3C8'});
@@ -338,7 +354,7 @@ motionPreference.addEventListener?.('change',e=>{reduced=e.matches;renderVisual(
 $('story-art').addEventListener('click',()=>{precision=false;renderVisual()});$('story-precision').addEventListener('click',()=>{precision=true;renderVisual()});$('story-motion').addEventListener('click',()=>{reduced=!reduced;renderVisual()});$('story-refresh').addEventListener('click',refresh);$('language').addEventListener('change',build);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAttempt>=300000)refresh()});document.querySelectorAll('[data-atlas-chapter]').forEach(a=>a.addEventListener('click',e=>{const index=chapters.findIndex(c=>c[0]===a.dataset.atlasChapter);if(index>=0){e.preventDefault();choose(index,true);}}));
 const generationSpecimen=$('generation-specimen');
 if(generationSpecimen){
-  generationSpecimen.replaceChildren(listeningWave([28,35,31,37,32].map(percent=>({percent})),'design'));
+  generationSpecimen.replaceChildren(listeningWave([28,35,37,32].map(percent=>({percent})),'design'));
 }
 build();
 if(location.hash==='#chapter-generation')choose(chapters.findIndex(chapter=>chapter[0]==='generation'),true);
