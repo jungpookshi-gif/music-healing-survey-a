@@ -11,3 +11,75 @@
 
 /* Visible, independent design specimens and released-data atlas. */
 .art-gallery{margin:1.25rem 0 2rem;padding:clamp(.75rem,2vw,1.5rem);border:1px solid #34435d;border-radius:1rem;background:#0b1322}.art-gallery h2{color:#dec79f;margin-bottom:.4rem}.atlas-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.atlas-card{min-width:0;background:#101a2c;border:1px solid #354762;border-radius:.8rem;padding:.85rem;overflow:hidden}.atlas-card h3{font:1.15rem Georgia,serif;color:#e2d5bd;margin:.2rem 0 .65rem}.atlas-specimen,.atlas-live{background:#080d19;border-radius:.5rem;overflow:hidden}.atlas-card svg{display:block;width:100%;height:auto}.atlas-badge{color:#f3d28c;font-size:.78rem;margin:.65rem 0}.atlas-card a{display:inline-flex;align-items:center;text-decoration:none;font-size:.83rem}.atlas-values{padding-inline-start:1.1rem;font-size:.8rem;color:#d4e0f4;margin:.5rem 0}.atlas-live .twinkle{animation:none}.story-runtime{font-size:.75rem} @media(max-width:650px){.atlas-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Generation Waves only */
+.generation-landscape{position:relative;min-width:0;border-radius:.6rem}
+.story-visual .generation-svg,.atlas-card .generation-svg{
+  display:block;width:100%;height:auto;min-height:0;max-height:none;overflow:hidden;
+  border-radius:.6rem;background:#080F1A
+}
+.atlas-card .generation-landscape{--generation-label-size:22px}
+.atlas-live:has(.generation-landscape){overflow:visible}
+.generation-gridline{stroke:#334C60;stroke-opacity:.54;stroke-width:1}
+.generation-crest{stroke-width:1.45;stroke-opacity:.85;pointer-events:none}
+.generation-fill{pointer-events:fill}
+.generation-target{cursor:pointer}
+.generation-scale,.generation-tick,.generation-share{
+  font-family:system-ui,sans-serif;font-size:var(--generation-label-size,18px);font-variant-numeric:tabular-nums;
+  pointer-events:none;paint-order:stroke;stroke:#080F1A;stroke-width:3px;stroke-linejoin:round
+}
+.generation-scale{fill:#9CB3C8;font-size:15px}
+.generation-tick{fill:#E3EDF5}
+.generation-share{font-weight:650}
+.generation-landscape.has-selection .generation-layer:not(.is-selected){opacity:.35}
+.generation-layer.is-selected .generation-crest{stroke-width:2.35;stroke-opacity:1}
+.generation-target:focus-visible{outline:none}
+.generation-target:focus-visible .generation-tick,.generation-target.is-selected .generation-tick{
+  fill:#E4CEA6;text-decoration:underline
+}
+.generation-tooltip{
+  position:absolute;z-index:2;inset-inline-start:.55rem;top:calc(100% - .2rem);
+  max-width:calc(100% - 1.1rem);padding:.5rem .7rem;border:1px solid #547E9C;
+  border-radius:.45rem;background:#0B1725;color:#E3EDF5;font-size:.79rem;
+  line-height:1.45;pointer-events:none
+}
+.generation-tooltip strong,.generation-tooltip span{display:block}
+.generation-tooltip span{color:#9CB3C8}
+.generation-precision{
+  display:grid;gap:.7rem;min-width:0;border-radius:.6rem;padding:1rem;
+  background:#0B1725;color:#E3EDF5
+}
+.generation-bar-row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  column-gap:.5rem;row-gap:.2rem;font-size:.85rem
+}
+.generation-bar-row strong{color:#E4CEA6}
+.generation-bar{
+  display:block;grid-column:1/-1;width:100%;height:.58rem;border:0;
+  appearance:none;background:transparent;accent-color:#38BDF8
+}
+.generation-bar::-webkit-progress-bar{background:#203347;border-radius:.15rem}
+.generation-bar::-webkit-progress-value{background:#38BDF8;border-radius:.15rem}
+.generation-bar::-moz-progress-bar{background:#38BDF8;border-radius:.15rem}
+.generation-bar-unquantified{visibility:hidden}
+.generation-bar-scale{display:flex;justify-content:space-between;border-top:1px solid #547E9C;color:#9CB3C8;font-size:.75rem}
+.story-visual .generation-empty{display:grid;place-items:center;min-height:7rem;background:#0B1725;border-radius:.6rem}
+#story-motion:disabled{cursor:default}
+@media(max-width:800px){
+  .generation-landscape{--generation-label-size:23px}
+  .generation-scale{font-size:20px}
+  .generation-precision{gap:.48rem;padding:.7rem .8rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  .story-visual[data-motion=on] .generation-reveal .generation-layers{
+    animation:generation-arrive .45s ease-out backwards
+  }
+  .story-visual[data-motion=on] .generation-reveal .generation-layer{
+    animation:generation-arrive .48s ease-out backwards
+  }
+  .story-visual[data-motion=on] .generation-reveal .generation-layer:nth-child(2){animation-delay:.10s}
+  .story-visual[data-motion=on] .generation-reveal .generation-layer:nth-child(3){animation-delay:.20s}
+  .story-visual[data-motion=on] .generation-reveal .generation-layer:nth-child(4){animation-delay:.30s}
+  .story-visual[data-motion=on] .generation-reveal .generation-marks{animation:generation-arrive .28s .40s ease-out backwards}
+}
+@keyframes generation-arrive{from{opacity:0}}
