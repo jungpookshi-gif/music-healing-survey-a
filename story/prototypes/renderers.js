@@ -62,11 +62,18 @@ export function heroArt(){
 }
 
 export function renderOrbit(rows,title,select){
-  const {svg}=scene(title);
+  const {svg,defs}=scene(title);
   dust(svg);guideRings(svg,rows.length?rows.map(r=>r.radius):[172,238,311]);
   for(const [i,row] of rows.entries()){
     const rng=random(811+i*37),group=append(svg,'g',{class:'layer orbit-layer','data-key':row.key});
-    const [primary,secondary]=row.colors;
+    const glows=row.colors.map((color,j)=>{
+      const id='orbit-glow-'+i+'-'+j;
+      const gradient=append(defs,'radialGradient',{id});
+      append(gradient,'stop',{offset:0,'stop-color':color,'stop-opacity':'.94'});
+      append(gradient,'stop',{offset:'.38','stop-color':color,'stop-opacity':'.48'});
+      append(gradient,'stop',{offset:1,'stop-color':color,'stop-opacity':0});
+      return 'url(#'+id+')';
+    });
     const particles=append(group,'g',{class:'orbit-particles','aria-hidden':'true','data-particle-layer':row.key});
     particles.style.setProperty('--period',(94+i*29)+'s');
     // A fixed angle span, particle count and color pair per band. Angle is decorative.
@@ -74,10 +81,10 @@ export function renderOrbit(rows,title,select){
       const theta=i*2.16-2.4+rng()*5.05;
       const spread=(rng()+rng()-1)*(12+7*Math.cos(theta*1.6+i)**2);
       const [cx,cy]=point(row.radius+spread,theta);
-      const color=rng()>.43?primary:secondary;
-      const r=(.54+rng()*1.2).toFixed(2);
-      if(j%9===0)append(particles,'circle',{cx,cy,r:2.9,fill:color,class:'halo'});
-      append(particles,'circle',{cx,cy,r,fill:color,opacity:.31+rng()*.64,'data-particle':''});
+      const tone=rng()>.43?0:1;
+      const r=(.82+rng()*1.38).toFixed(2);
+      if(j%5===0)append(particles,'circle',{cx,cy,r:5.2,fill:glows[tone],class:'halo'});
+      append(particles,'circle',{cx,cy,r,fill:row.colors[tone],opacity:.48+rng()*.51,'data-particle':''});
     }
     const hit=append(group,'circle',{cx:500,cy:360,r:row.radius,fill:'none',stroke:'transparent','stroke-width':23,'pointer-events':'stroke'});
     bind(hit,row.key,row.label+' · '+row.percent+'%',select);
@@ -129,6 +136,13 @@ const shortest=(a,b)=>((b-a+3*Math.PI)%turn)-Math.PI;
 export function renderResonance(data,title,select){
   const {svg,defs}=scene(title);
   dust(svg,38,245);guideRings(svg,[79,236,278,305]);
+  const flecks=append(svg,'g',{class:'art-dust','aria-hidden':'true'});
+  const rng=random(720);
+  for(let i=0;i<210;i++){
+    const angle=rng()*turn,radius=268+rng()*51;
+    const [cx,cy]=point(radius,angle);
+    append(flecks,'circle',{cx,cy,r:.4+rng()*1.6,fill:PALETTE[Math.floor(rng()*PALETTE.length)],opacity:.14+rng()*.47});
+  }
   if(!data){
     for(let i=0;i<6;i++){
       const a=-Math.PI/2+i*turn/6,b=a+turn/6-.075;
