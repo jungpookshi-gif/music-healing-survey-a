@@ -30,11 +30,21 @@ const percent = value => sample(value,0,100);
 const entries = (rows, labels, identify, valid) => Array.isArray(rows) && rows.length === labels.length
   && new Set(rows.map(row => row && identify(row))).size === labels.length
   && rows.every(row => row && labels.includes(identify(row)) && valid(row));
+const isRoundedDistribution = rows => {
+  const sum = rows.reduce((total,row) => total + row.percent,0);
+  return Math.abs(sum - 100) <= 2.5 * rows.length;
+};
 const values = (rows, labels) => entries(rows,labels,row => row.label,
-  row => shape(row,['label','percent']) && percent(row.percent));
+  row => shape(row,['label','percent']) && percent(row.percent)) && isRoundedDistribution(rows);
+const decimals = (value, factor) => Number.isFinite(value) && Math.round(value * factor) / factor === value;
+const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)
+  && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString() === value;
 
 export function validateV2(payload) {
-  if (!shape(payload,['ok','schema','ready','sample','panels']) || payload.ok !== true
+  const required = ['ok','schema','ready','sample','panels'];
+  const withTimestamp = payload && Object.hasOwn(payload,'generatedAt');
+  if (!shape(payload,withTimestamp?[...required,'generatedAt']:required)
+    || (withTimestamp && !validDate(payload.generatedAt)) || payload.ok !== true
     || payload.schema !== v2Schema || typeof payload.ready !== 'boolean'
     || !(payload.ready ? sample(payload.sample,30) : payload.sample === 0) || !shape(payload.panels,panelKeys)) return false;
   const {panels, sample:total} = payload;
@@ -52,22 +62,30 @@ export function validateV2(payload) {
   const {emotionalFlow,emotion,correlation} = panels;
   if (emotionalFlow !== null && !(shape(emotionalFlow,['sample','rows']) && sample(emotionalFlow.sample,30,total)
     && entries(emotionalFlow.rows,triples,row => [row.stress,row.genre,row.purpose].join('|'),
-      row => shape(row,['stress','genre','purpose','percent']) && percent(row.percent)))) return false;
+      row => shape(row,['stress','genre','purpose','percent']) && percent(row.percent))
+    && isRoundedDistribution(emotionalFlow.rows))) return false;
   if (emotion !== null && !(shape(emotion,['sample','rows']) && sample(emotion.sample,30,total)
     && entries(emotion.rows,dimensions,row => row.label,row => shape(row,['label','mean'])
-      && Number.isFinite(row.mean) && row.mean >= 0 && row.mean <= 10 && Math.round(row.mean * 10) === row.mean * 10))) return false;
+      && decimals(row.mean,10) && row.mean >= 0 && row.mean <= 10))) return false;
   return correlation === null || (shape(correlation,['sample','rho']) && sample(correlation.sample,30,total)
-    && Number.isFinite(correlation.rho) && Math.abs(correlation.rho) <= 1);
+    && decimals(correlation.rho,100) && Math.abs(correlation.rho) <= 1);
 }
 
 export class InvalidStorySummary extends Error {}
+
+export class StoryHttpError extends Error {
+  constructor(status) {
+    super('HTTP ' + status);
+    this.transient = status === 408 || status === 429 || status >= 500;
+  }
+}
 
 export async function fetchStoryV2(endpoint, signal) {
   const request = new Request(new URL(endpoint,location.href),{
     method:'GET', mode:'cors', credentials:'omit', redirect:'follow', cache:'no-store', signal
   });
   const response = await fetch(request);
-  if (!response.ok) throw Error('HTTP ' + response.status);
+  if (!response.ok) throw new StoryHttpError(response.status);
   if (!(response.headers.get('content-type') || '').includes('application/json')) throw new InvalidStorySummary();
   const payload = await response.json().catch(() => { throw new InvalidStorySummary(); });
   if (!validateV2(payload)) throw new InvalidStorySummary();

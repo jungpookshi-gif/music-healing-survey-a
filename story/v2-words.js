@@ -4,6 +4,8 @@ export const v2Words = {
   live: ['V2 실시간 공개 집계','Dữ liệu tổng hợp V2 trực tiếp','Live released V2 aggregates','V2 实时公开汇总','V2 нийтэлсэн шууд нэгтгэл'],
   correlationLimits: ['순위 상관은 인과관계를 뜻하지 않습니다.','Tương quan hạng không cho thấy quan hệ nhân quả.','Rank correlation does not establish causation.','秩相关不能证明因果关系。','Эрэмбийн корреляц нь шалтгаан, үр дагаврыг тогтоохгүй.'],
   schemaError: ['공개 집계 형식을 검증할 수 없습니다.','Không xác thực được định dạng dữ liệu tổng hợp.','The aggregate response failed schema validation.','汇总响应未通过格式验证。','Нэгтгэлийн бүтэц баталгаажсангүй.'],
+  generatedAt: ['집계 시각','Thời điểm tổng hợp','Aggregation time','汇总时间','Нэгтгэсэн цаг'],
+  unknownGeneratedAt: ['응답에 미기재','Không có trong phản hồi API','Unreported by the API','API 未提供','API мэдээлээгүй'],
   checked: ['마지막 조회','Lần truy vấn gần nhất','Last successful fetch','最近成功查询','Сүүлийн амжилттай таталт'],
   withheld: ['해당 집계는 표본 또는 공개 기준을 충족하지 않아 표시하지 않습니다.','Mục này chưa đủ mẫu hoặc điều kiện công bố.','This panel is withheld under sample or disclosure rules.','样本量或发布条件不足，该图暂不显示。','Түүвэр эсвэл нийтлэх шалгуур хангагдаагүй тул харуулахгүй.'],
   v2Note: ['분석별 표본은 내림한 5명 단위입니다. 비율은 5%p, 감정 평균은 0.1점, 순위 상관은 0.01 단위로 반올림합니다.','Mẫu theo biểu đồ làm tròn xuống bội số 5. Tỷ lệ làm tròn đến 5 điểm phần trăm, điểm cảm xúc 0,1 và tương quan hạng 0,01.','Panel samples are rounded down to batches of five. Percentages are rounded to 5 points, emotion means to 0.1, and rank correlation to 0.01.','各图样本数向下取为 5 的倍数；比例取至 5 个百分点，情绪均值取至 0.1，秩相关取至 0.01。','График бүрийн түүврийг 5-аар доош тоймлоно. Хувийг 5 нэгжээр, сэтгэл хөдлөлийн дундажийг 0.1, эрэмбийн корреляцыг 0.01-ээр тоймлоно.'],

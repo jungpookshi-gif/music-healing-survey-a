@@ -1,5 +1,6 @@
 import {fetchPublicSummary} from '../assets/scripts/api/public-summary.js';
 import {fetchStoryV2, InvalidStorySummary} from './public-summary-v2.js';
+import {createStoryDataStore, refreshInterval} from './live-store.js';
 import {storyV2Source} from './public-summary-v2.config.js';
 import {v2Words, v2Labels} from './v2-words.js';
 import {paintV2} from './v2-art.js';
@@ -57,7 +58,8 @@ const chapters = storyV2Source ? [
 ] : originalChapters;
 const $=id=>document.getElementById(id);const L=()=>Math.max(0,languages.indexOf(document.documentElement.lang));const tr=a=>a[L()];const t=k=>tr(W[k]);const tx=k=>tr(translations[k]);const fmt=(x,d=0)=>new Intl.NumberFormat(languages[L()],{maximumFractionDigits:d}).format(x);const share=p=>p===0?'< 5%':'≈ '+fmt(p)+'%';
 const color=['#8da6f5','#63d1c0','#e5c36e','#b69af4','#ee9dbf','#e99b79','#8ed5f3','#a4b9df'];const genreColor={classical_piano:'#48afff',ballad:'#ff58b0',hiphop_rnb:'#ffb93f',pooled:'#37dfc6',lofi_ambient:'#ad75ff'};
-let latest=null,motionOverride=null,scrollFrame=0,v2=null,failed=false,lastSuccess=null,pending=false,lastAttempt=0,active=0,precision=false,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,minutes=null,stress=null,observer;
+let dataState={data:null,error:null,checkedAt:null,pending:false};
+let motionOverride=null,scrollFrame=0,active=0,precision=false,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,minutes=null,stress=null,observer;
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const ns='http://www.w3.org/2000/svg';const S=(tag,attrs={},text)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;return n};const add=(p,tag,a,text)=>{const n=S(tag,a,text);p.append(n);return n};const text=(p,x,y,s,attrs={})=>add(p,'text',{x,y,fill:'#dce6f8','font-size':12,'text-anchor':'middle',...attrs},s);
 const polar=(r,a)=>[260+r*Math.cos(a),222+r*Math.sin(a)];const arc=(r,a,b)=>{const p=polar(r,a),q=polar(r,b);return `M${p[0]} ${p[1]} A${r} ${r} 0 ${b-a>Math.PI?1:0} 1 ${q[0]} ${q[1]}`};
@@ -65,10 +67,10 @@ const v2PanelKeys={genres:'genre',flow:'emotionalFlow'};
 const customCharts=new Set(['purpose','flow','resonance','culture','generation','emotion','gender','status','frequency','frequencyStress']);
 const chapterTitle=chapter=>W[chapter[0]+'Title']?t(chapter[0]+'Title'):tr(chapter[1]);
 const groupName=key=>tr(v2Labels[key] || genres[key] || [String(key),String(key),String(key),String(key),String(key)]);
-const panelFor=key=>v2?.panels[v2PanelKeys[key]||key] ?? null;
-const records=()=>storyV2Source?v2:latest;
+const panelFor=key=>dataState.data?.panels?.[v2PanelKeys[key]||key] ?? null;
+const records=()=>dataState.data;
 const sourceLabel=()=>t(storyV2Source.fixture?'fixture':storyV2Source.snapshot?'snapshot':'live');
-const coefficient=()=>storyV2Source?panelFor('correlation')?.rho??null:latest?.correlation??null;
+const coefficient=()=>storyV2Source?panelFor('correlation')?.rho??null:records()?.correlation??null;
 function rows(key){
  if(storyV2Source){
   const panel=panelFor(key) || (key==='stress'?panelFor('stressBands'):null);
@@ -80,8 +82,8 @@ function rows(key){
      color:shade||color[i%color.length],key:row.label,from:first,to:last};
   });
  }
- if(!latest?.ready)return [];
- return (latest[key]||[]).map((v,i)=>({
+ if(!records()?.ready)return [];
+ return (records()[key]||[]).map((v,i)=>({
   label:key==='genres'?tr(genres[v.key]):(v.from===v.to?fmt(v.from):key==='minutes'&&v.to===1440?'≥ '+fmt(v.from):fmt(v.from)+'–'+fmt(v.to))+' '+tx(key==='minutes'?'min':'point'),
   percent:v.percent,color:key==='stress'?spectrum[i]:key==='genres'?(genreColor[v.key]||color[i%color.length]):color[i%color.length],
   key:v.key,from:v.from,to:v.to
@@ -89,8 +91,8 @@ function rows(key){
 }
 function insight(key){
  if(key==='fingerprint')return t('local');
- if(!records()?.ready)return tx(failed?'unavailable':'insufficient');
- if(key==='overview')return t('groupSample')+' · '+fmt(v2.sample);
+ if(!records()?.ready)return tx(dataState.error?'unavailable':'insufficient');
+ if(key==='overview')return t('groupSample')+' · '+fmt(records().sample);
  if(key==='correlation'){
   const r=coefficient();
   return r===null?(storyV2Source?t('withheld'):tx('insufficient')):
@@ -150,9 +152,9 @@ function compositionFlow(svg,a){const defs=artDefs(svg),scale=a.length>8?1.5:2.2
 function culturalRing(svg,a){const defs=artDefs(svg);const left=-Math.PI/2,right=left+Math.PI;add(svg,'path',{d:arc(171,right,left+Math.PI*2),stroke:'#647995','stroke-dasharray':'4 7','stroke-opacity':.55,fill:'none','stroke-width':1.5});text(svg,140,222,t('culture'),{'font-size':13,fill:'#aabbd6'});text(svg,140,241,'—',{'font-size':20,fill:'#aabbd6'});const sector=Math.PI/a.length; a.forEach((d,i)=>{const angle=left+(i+.5)*sector,c=d.color,p=polar(171,angle),q=polar(198,angle),start=angle-sector*.42,end=angle+sector*.42;add(svg,'path',{d:arc(171,start,end),stroke:c,'stroke-opacity':.17,'stroke-width':10,fill:'none'});if(d.percent>0){const span=(end-start)*d.percent/100;add(svg,'path',{d:arc(171,angle-span/2,angle+span/2),stroke:c,'stroke-width':10,fill:'none'});const g=grad(defs,'chord-'+i,c,spectrum[(i+4)%spectrum.length]);const b1=polar(157,angle-span/2),b2=polar(157,angle+span/2);const w=d.percent*.22;add(svg,'path',{d:`M263 ${222-w/2} Q310 ${222-w/2} ${b1[0]} ${b1[1]} L${b2[0]} ${b2[1]} Q310 ${222+w/2} 263 ${222+w/2} Z`,fill:g,'fill-opacity':.65});}text(svg,q[0],q[1]+3,`${i+1}`,{'font-size':10,fill:c});});add(svg,'circle',{cx:260,cy:222,r:23,fill:'#0b1526',stroke:'#dec79f','stroke-opacity':.6});text(svg,260,226,'DNA',{'font-size':10,fill:'#dec79f'});text(svg,260,430,aw('noLinks'),{'font-size':11,fill:'#dec79f'});}
 
 function draw(key){const source=key;const a=['minutes','stress','genres'].includes(source)?rows(source):[];const svg=baseSvg(chapterTitle(chapters[active]));const has=records()?.ready&&a.length;
- if(key==='overview'&&v2?.ready){
+ if(key==='overview'&&records()?.ready){
    rings(svg);
-   text(svg,260,230,fmt(v2.sample),{'font-size':68,fill:'#dec79f'});
+   text(svg,260,230,fmt(records().sample),{'font-size':68,fill:'#dec79f'});
    text(svg,260,272,t('groupSample'),{'font-size':16});
    return svg;
  }
@@ -168,7 +170,7 @@ function draw(key){const source=key;const a=['minutes','stress','genres'].includ
  {rings(svg);text(svg,260,222,t('noData'),{'font-size':15,fill:'#dec79f'});}return svg;
 }
 function values(key) {
- if(key==='overview')return v2?.ready?[[t('groupSample'),fmt(v2.sample)]]:[];
+ if(key==='overview')return records()?.ready?[[t('groupSample'),fmt(records().sample)]]:[];
  const panel=panelFor(key);
  if(panel&&customCharts.has(key)){
   if(key==='flow')return panel.rows.map(row=>[[row.stress,row.genre,row.purpose].map(groupName).join(' · '),share(row.percent)]);
@@ -255,7 +257,7 @@ function renderAtlas(){
  const root=$('live-atlas'),grid=$('live-atlas-grid'); if(!root||!grid)return;
  const entries=[['stress','stress',particleOrbit,'particles']];
  const ready=entries.filter(([,source])=>rows(source).length);root.hidden=!ready.length;grid.replaceChildren();
- $('live-atlas-note').textContent=(failed?tx('stale')+' ':'')+(storyV2Source?sourceLabel():tx('note'));
+ $('live-atlas-note').textContent=(dataState.error?tx('stale')+' ':'')+(storyV2Source?sourceLabel():tx('note'));
  for(const [key,source,paint,method] of ready){
   const title=chapterTitle(chapters.find(c=>c[0]===key)),card=el('article',undefined,'atlas-card');card.append(el('h3',title));
   const graphic=baseSvg(title);paint(graphic,rows(source));
@@ -271,16 +273,25 @@ function renderContent() {
  if(storyV2Source)$('story-limits').textContent=t('v2Limits');
  const result=records();
  $('story-source').textContent=(storyV2Source?t('v2Note'):tx('note')+' '+tx('percentNote'))+' '+t('rounding');
- const status=failed?(result?tx('stale'):failed==='schema'?t('schemaError'):tx('unavailable')):
+ const {error,checkedAt,pending}=dataState;
+ const errorText=error==='schema'?t('schemaError'):tx('unavailable');
+ const status=error?(result?tx('stale')+' '+errorText:errorText):
   result?(result.ready?(storyV2Source?sourceLabel():tx('note')):tx('insufficient')):tx('loading');
- $('story-status').textContent=status+(storyV2Source&&lastSuccess?' · '+t('checked')+' '+new Intl.DateTimeFormat(languages[L()],{timeStyle:'short'}).format(lastSuccess):'');
+ $('story-status').textContent=status;
  $('story-sample').textContent=result?.ready?tx('sample')+' · '+fmt(result.sample):'—';
  $('story-refresh').disabled=pending;
+ const timestamps=$('story-timestamps');
+ timestamps.hidden=!storyV2Source||!checkedAt;
+ if(!timestamps.hidden){
+  const formatter=new Intl.DateTimeFormat(languages[L()],{dateStyle:'medium',timeStyle:'short'});
+  const compiled=result?.generatedAt?formatter.format(new Date(result.generatedAt)):t('unknownGeneratedAt');
+  timestamps.textContent=t('checked')+' · '+formatter.format(checkedAt)+' / '+t('generatedAt')+' · '+compiled;
+ }
  $('story-progress').setAttribute('aria-label',t('progress'));
  updateInsights();
  renderVisual();
  renderAtlas();
- $('story-runtime').textContent='R20261208.1 · '+t('runtimeReady');
+ $('story-runtime').textContent='R20261208.2 · '+t('runtimeReady');
 }
 function build() {
  observer?.disconnect();
@@ -337,29 +348,43 @@ function scheduleChapterUpdate() {
 }
 window.addEventListener('scroll',scheduleChapterUpdate,{passive:true});
 
-async function refresh() {
- if(pending||document.hidden)return;
- pending=true;
- lastAttempt=Date.now();
- $('story-refresh').disabled=true;
- const timer=new AbortController();
- const timeout=setTimeout(()=>timer.abort(),12000);
- try{
-  if(storyV2Source)v2=await fetchStoryV2(storyV2Source.endpoint,timer.signal);
-  else {
-   const result=await fetchPublicSummary(timer.signal);
-   if(new Set(result.genres.map(row=>row.key)).size!==result.genres.length)throw new InvalidStorySummary();
-   latest=result;
-  }
-  lastSuccess=new Date();
-  failed=false;
+async function loadStoryData(signal) {
+ if(storyV2Source)return fetchStoryV2(storyV2Source.endpoint,signal);
+ try {
+  const result=await fetchPublicSummary(signal);
+  if(new Set(result.genres.map(row=>row.key)).size!==result.genres.length)throw new InvalidStorySummary();
+  return result;
  }catch(error){
-  failed=error instanceof InvalidStorySummary?'schema':'network';
- }finally{
-  clearTimeout(timeout);
-  pending=false;
-  renderContent();
+  if(error.message==='Invalid public summary')throw new InvalidStorySummary();
+  throw error;
  }
 }
+const liveStore=createStoryDataStore({
+ load:loadStoryData,
+ isVisible:()=>!document.hidden,
+ onChange:state=>{
+  const onlyPendingChanged=dataState.data===state.data&&dataState.error===state.error&&dataState.checkedAt===state.checkedAt;
+  dataState=state;
+  if(onlyPendingChanged)$('story-refresh').disabled=state.pending;
+  else renderContent();
+ },
+ retryNetwork:!!storyV2Source,
+ timeoutMs:storyV2Source?6_000:12_000
+});
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',e=>{if(motionOverride===null){reduced=e.matches;renderVisual()}});
-$('story-art').addEventListener('click',()=>{precision=false;renderVisual()});$('story-precision').addEventListener('click',()=>{precision=true;renderVisual()});$('story-motion').addEventListener('click',()=>{motionOverride=!reduced;reduced=motionOverride;renderVisual()});$('story-refresh').addEventListener('click',refresh);$('language').addEventListener('change',build);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAttempt>=300000)refresh()});document.querySelectorAll('[data-atlas-chapter]').forEach(a=>a.addEventListener('click',e=>{const index=chapters.findIndex(c=>c[0]===a.dataset.atlasChapter);if(index>=0){e.preventDefault();choose(index,true);}}));build();refresh();setInterval(refresh,300000);
+$('story-art').addEventListener('click',()=>{precision=false;renderVisual()});
+$('story-precision').addEventListener('click',()=>{precision=true;renderVisual()});
+$('story-motion').addEventListener('click',()=>{motionOverride=!reduced;reduced=motionOverride;renderVisual()});
+$('story-refresh').addEventListener('click',liveStore.refresh);
+$('language').addEventListener('change',build);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)liveStore.pause();
+ else liveStore.refreshIfDue();
+});
+document.querySelectorAll('[data-atlas-chapter]').forEach(link=>link.addEventListener('click',event=>{
+ const index=chapters.findIndex(chapter=>chapter[0]===link.dataset.atlasChapter);
+ if(index>=0){event.preventDefault();choose(index,true);}
+}));
+build();
+liveStore.refresh();
+setInterval(liveStore.refreshIfDue,refreshInterval);
