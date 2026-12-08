@@ -1,4 +1,7 @@
 export const v2Words = {
+  publicV1Live: ['실제 설문 공개 집계 · API V1','Dữ liệu khảo sát thực được công bố · API V1','Released survey aggregates · API V1','真实调查公开汇总 · API V1','Бодит судалгааны нийтэлсэн дүн · API V1'],
+  publicV1Withheld: ['이 차트에 필요한 집계는 공개 API에서 제공하지 않습니다.','API công khai chưa cung cấp bảng tổng hợp cần cho biểu đồ này.','The public API does not provide the aggregate needed for this chart.','公开 API 尚未提供此图所需的汇总数据。','Нийтийн API энэ графикт хэрэгтэй нэгтгэлийг одоогоор өгөөгүй.'],
+  designSamples: ['디자인 예시 보기','Xem mẫu thiết kế','View design examples','查看设计示例','Загварын жишээг үзэх'],
   fixture: ['QA · 차트 검증용 생성 데이터','QA · Dữ liệu tạo riêng để kiểm thử biểu đồ','QA · Generated chart test fixture','QA · 图表测试生成数据','QA · График шалгах үүсгэсэн өгөгдөл'],
   snapshot: ['QA · STAGING 합성 집계 사본','QA · Bản chụp dữ liệu tổng hợp giả lập STAGING','QA · Captured synthetic STAGING aggregates','QA · STAGING 合成汇总快照','QA · STAGING туршилтын нэгтгэлийн хуулбар'],
   live: ['V2 실시간 공개 집계','Dữ liệu tổng hợp V2 trực tiếp','Live released V2 aggregates','V2 实时公开汇总','V2 нийтэлсэн шууд нэгтгэл'],
