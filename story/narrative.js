@@ -70,6 +70,7 @@ const v2PanelKeys={genres:'genre',flow:'emotionalFlow'};
 const customCharts=new Set(['purpose','flow','resonance','culture','generation','emotion','gender','status','frequency','frequencyStress']);
 const chapterTitle=chapter=>W[chapter[0]+'Title']?t(chapter[0]+'Title'):tr(chapter[1]);
 const groupName=key=>tr(v2Labels[key] || genres[key] || [String(key),String(key),String(key),String(key),String(key)]);
+const purposeName=key=>groupName(key==='pooled'?'pooledPurposes':key);
 const purposePanel=()=>purposeState.data?.sample>0?purposeState.data:null;
 const panelFor=key=>dataState.data?.panels?.[v2PanelKeys[key]||key]
  ?? (key==='purpose'?purposePanel():null);
@@ -126,7 +127,7 @@ function insight(key){
   }
  }
  const ranked=panel?.rows
-  ?.map(row=>({label:row.label===undefined?[row.stress,row.genre,row.purpose].map(groupName).join(' · '):groupName(row.label),percent:row.percent}));
+  ?.map(row=>({label:row.label===undefined?[row.stress,row.genre,row.purpose].map(groupName).join(' · '):(key==='purpose'?purposeName:groupName)(row.label),percent:row.percent}));
  const data=(key==='flow'||key==='purpose'||key==='frequency')?ranked||[]:rows(key);
  if(!data.length)return storyV2Source?t('withheld'):tx('insufficient');
  const highest=Math.max(...data.map(row=>row.percent));
@@ -172,7 +173,7 @@ function draw(key, usePrecision=precision){
    return svg;
  }
  const panel=panelFor(key);
- if(panel&&customCharts.has(key))return paintV2(svg,key,panel,usePrecision,{add,text,label,share,fmt,groupName,term:t});
+ if(panel&&customCharts.has(key))return paintV2(svg,key,panel,usePrecision,{add,text,label,share,fmt,groupName:key==='purpose'?purposeName:groupName,term:t});
  if(usePrecision&&has){const h=Math.min(48,370/a.length);a.forEach((d,i)=>{const y=42+i*h; text(svg,15,y,d.label,{'text-anchor':'start','font-size':11});add(svg,'rect',{x:15,y:y+7,width:390,height:Math.max(8,h-22),rx:3,fill:'#25344d'});if(d.percent>0)add(svg,'rect',{x:15,y:y+7,width:390*d.percent/100,height:Math.max(8,h-22),rx:3,fill:d.color});text(svg,505,y+14,share(d.percent),{'text-anchor':'end','font-size':12,fill:d.color});});label(svg,210,437,'0% — 100%');return svg;}
  if(key==='genres'&&has){rings(svg);add(svg,'circle',{cx:260,cy:222,r:36,fill:'#14233a',stroke:'#dec79f'});text(svg,260,219,'MUSIC',{'font-size':12,fill:'#dec79f'});text(svg,260,235,'DNA',{'font-size':12,fill:'#dec79f'});a.forEach((d,i)=>{const ang=-Math.PI/2+i*2*Math.PI/a.length;const [x,y]=polar(a.length>8&&i%2?145:175,ang);add(svg,'line',{x1:260,y1:222,x2:x,y2:y,stroke:d.color,'stroke-opacity':.22});if(d.percent>0){const r=32*Math.sqrt(d.percent/100);add(svg,'circle',{cx:x,cy:y,r:r*1.9,fill:d.color,opacity:.08});add(svg,'circle',{cx:x,cy:y,r,fill:d.color,'fill-opacity':.77,stroke:d.color,'stroke-width':1});}else add(svg,'circle',{cx:x,cy:y,r:4,fill:'none',stroke:d.color,'stroke-dasharray':'2 2'});text(svg,x,y+3,String(i+1),{'font-size':10,fill:'#fff'});add(svg,'title',{},d.label+' '+share(d.percent));label(svg,x,Math.min(440,y+36),share(d.percent));});return svg;}
  if(key==='stress'&&has){particleOrbit(svg,a);return svg;}
@@ -191,7 +192,8 @@ function values(key) {
   if(panel.rows[0]?.values)return panel.rows.flatMap(row=>row.values.map(value=>[
    groupName(row.label)+' ('+t('groupSample')+' '+fmt(row.sample)+') · '+groupName(value.label),share(value.percent)
   ]));
-  return panel.rows.map(row=>[groupName(row.label),share(row.percent)]);
+  const name=key==='purpose'?purposeName:groupName;
+  return panel.rows.map(row=>[name(row.label),share(row.percent)]);
  }
  if(['genres','minutes','stress'].includes(key))return rows(key).map(row=>[row.label,share(row.percent)]);
  if(key==='correlation'&&coefficient()!==null)return [['Spearman ρ','≈ '+fmt(coefficient(),storyV2Source?2:1)]];

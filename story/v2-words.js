@@ -58,6 +58,7 @@ export const v2Words = {
 export const v2Labels = {
   destress:['스트레스 해소','Giảm stress','Destressing','缓解压力','Стресс тайлах'],
   study_work:['학습·업무','Học tập, làm việc','Study or work','学习或工作','Сурах, ажиллах'],
+  pooledPurposes:['소수 응답 묶음','Nhóm mục đích ít lượt chọn','Pooled listening purposes','合并的少数收听目的','Нэгтгэсэн цөөн сонголттой зорилго'],
   sleep:['수면','Ngủ','Sleep','睡眠','Унтах'],
   commute:['이동','Di chuyển','Commute','通勤','Зорчих'],
   entertain:['즐거움','Giải trí','Entertainment','娱乐','Зугаа'],
