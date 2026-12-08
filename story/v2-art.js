@@ -39,6 +39,39 @@ export function paintV2(svg, key, panel, precision, chart) {
       text(layer,node.x,node.y+32,groupName(node.label),{'font-size':11});
     }
   }
+  function resonanceChord(groups) {
+    const center = [260,222], radius=148;
+    const point = (degrees,length=radius)=>{
+      const angle=degrees*Math.PI/180;
+      return [center[0]+Math.cos(angle)*length,center[1]+Math.sin(angle)*length];
+    };
+    const groupAngles = [210,150], purposeAngles = [330,30];
+    add(layer,'circle',{cx:center[0],cy:center[1],r:radius,fill:'none',stroke:'#466282','stroke-dasharray':'4 7'});
+    groups.forEach((group,i)=>{
+      const a=point(groupAngles[i]);
+      group.values.forEach((entry,j)=>{
+        if(entry.percent===0)return;
+        const b=point(purposeAngles[j]);
+        item('path',{
+          d:`M${a.join(' ')} Q${center.join(' ')} ${b.join(' ')}`, fill:'none',
+          stroke:palette[i], 'stroke-opacity':.68, 'stroke-width':entry.percent*.24
+        },groupName(group.label)+' · '+groupName(entry.label)+' · '+share(entry.percent)
+          +' · '+term('groupSample')+' '+fmt(group.sample));
+      });
+    });
+    const nodes = [
+      ...groups.map((row,i)=>({label:row.label,angle:groupAngles[i],color:palette[i]})),
+      ...groups[0].values.map((row,i)=>({label:row.label,angle:purposeAngles[i],color:palette[i+3]}))
+    ];
+    nodes.forEach(node=>{
+      const [x,y]=point(node.angle);
+      const [,labelY]=point(node.angle,radius+35);
+      add(layer,'circle',{cx:x,cy:y,r:7,fill:node.color});
+      text(layer,x,labelY,groupName(node.label),{'font-size':11,fill:node.color});
+    });
+    text(layer,131,43,term('stageGenre'),{'font-size':13});
+    text(layer,389,43,term('stagePurpose'),{'font-size':13});
+  }
   function ridges(groups) {
     const x0=159, width=102;
     groups[0].values.forEach((value,i)=>label(layer,x0+i*width+width/2,400,groupName(value.label)));
@@ -158,7 +191,8 @@ export function paintV2(svg, key, panel, precision, chart) {
     else emotionRadar();
   } else if(panel.rows[0]?.values) {
     if(key==='generation'&&!precision)ridges(panel.rows);
-    else if((key==='culture'||key==='resonance')&&!precision)matrixNetwork(panel.rows);
+    else if(key==='culture'&&!precision)matrixNetwork(panel.rows);
+    else if(key==='resonance'&&!precision)resonanceChord(panel.rows);
     else heatmap(panel.rows);
   } else {
     ranked(panel.rows);

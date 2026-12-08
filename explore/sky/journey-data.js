@@ -1,67 +1,7 @@
-import {fetchPublicSummary} from '../../assets/scripts/api/public-summary.js';
-import {createStoryDataStore} from '../../story/live-store.js';
-import {storyV2Source} from '../../story/public-summary-v2.config.js';
-import {fetchStoryV2, InvalidStorySummary} from '../../story/public-summary-v2.js';
-
 const v1Panels = new Set(['prologue', 'stress', 'genres', 'minutes', 'correlation']);
 const matrixPanels = new Set(['resonance', 'culture', 'generation', 'gender', 'status']);
 const v2PanelNames = {genres: 'genre', flow: 'emotionalFlow'};
 const shareRows = rows => rows.map(({label, percent}) => ({label: String(label), value: percent}));
-
-function approvedV2Endpoint() {
-  if (!storyV2Source?.endpoint || storyV2Source.fixture || storyV2Source.snapshot) return null;
-  let url;
-  try {
-    url = new URL(storyV2Source.endpoint);
-  } catch {
-    return null;
-  }
-  if (url.origin !== 'https://script.google.com' ||
-    !/^\/macros\/s\/[\w-]+\/exec$/.test(url.pathname) || url.username || url.password) return null;
-  return url.href;
-}
-
-async function fetchPreferredV2(endpoint, signal) {
-  const deadline = new AbortController();
-  const abort = () => deadline.abort();
-  if (signal.aborted) abort();
-  signal.addEventListener('abort', abort, {once:true});
-  // Leave time for the V1 request if V2 does not return.
-  const timeout = setTimeout(abort, 5_000);
-  try {
-    return await fetchStoryV2(endpoint, deadline.signal);
-  } finally {
-    signal.removeEventListener('abort', abort);
-    clearTimeout(timeout);
-  }
-}
-
-async function loadJourneyData(signal) {
-  const endpoint = approvedV2Endpoint();
-  if (endpoint) {
-    try {
-      return {version:2, release:await fetchPreferredV2(endpoint, signal)};
-    } catch {
-      if (signal.aborted) throw signal.reason;
-    }
-  }
-
-  try {
-    const release = await fetchPublicSummary(signal);
-    const duplicateGenres = new Set(release.genres.map(row => row.key)).size !== release.genres.length;
-    const leakedSuppression = !release.ready &&
-      (release.genres.length || release.stress.length || release.minutes.length || release.correlation !== null);
-    if (duplicateGenres || leakedSuppression) throw new InvalidStorySummary();
-    return {version:1, release, fallback:Boolean(endpoint)};
-  } catch (error) {
-    if (error instanceof SyntaxError || error.message === 'Invalid public summary') throw new InvalidStorySummary();
-    throw error;
-  }
-}
-
-export function createJourneyData({isVisible, onChange}) {
-  return createStoryDataStore({load:loadJourneyData, isVisible, onChange, timeoutMs:20_000});
-}
 
 function v1Panel(release, key) {
   if (key === 'correlation') {

@@ -5,6 +5,7 @@ import {bindSkyInteraction} from './interaction-controls.js';
 import {createMusicPlayer} from './music-player.js';
 import {performanceProbe} from './performance-probe.js';
 import {createResearchData} from './research-data.js';
+import {v2Words} from '../../story/v2-words.js';
 import {genres as G,genreKeys as GENRE_KEYS,groups} from './genre-systems.js';
 import {words} from './localization.js';
 import {genres as releaseGenres, translations as releaseText} from '../../assets/scripts/i18n/results.js';
@@ -379,7 +380,7 @@ function renderRelease(){
  const {release:publicRelease,status:releaseState,received:releaseTime,pending}=research.state;
  $('refreshData').disabled=pending;
  $('researchStatus').setAttribute('aria-busy',String(pending));
- $('researchStatus').textContent=rt(releaseState);
+ $('researchStatus').textContent=releaseState==='note'&&publicRelease?.version===2?v2Words.live[lang]:rt(releaseState);
  $('researchStatus').dataset.state=releaseState;
  const currentKey=GENRE_KEYS[selected];
  const share=publicRelease?.genres.find(row=>row.key===currentKey)?.percent;
@@ -524,4 +525,3 @@ if(embedded){
 localize();syncLibrary();syncLevel();renderRelease();updateFrameLoop();
 if(!embedded&&params.get('mode')==='story')openStory({focus:false});
 else if(!embedded)refreshRelease();
-setInterval(()=>{if(mode==='data'&&active&&!document.hidden)refreshRelease()},300000);

@@ -19,7 +19,13 @@ const matrices = {
   gender: [['female','male'],bands], status: [['student','work','both'],bands],
   frequencyStress: [['low','mid','high'],bands]
 };
+const optionalDistributions = {
+  ageOverview:ageBands, genderOverview:['female','male','other'],
+  cultureOverview:['kr','vn','other'], statusOverview:['student','work','both','other']
+};
+const optionalMatrices = {durationStress:[distributions.minutes,bands]};
 const panelKeys = [...Object.keys(distributions), ...Object.keys(matrices), 'emotionalFlow','emotion','correlation'];
+const optionalPanelKeys = [...Object.keys(optionalDistributions), ...Object.keys(optionalMatrices)];
 const triples = bands.flatMap(stress => genreGroups.flatMap(genre => purposeGroups.map(purpose =>
   [stress,genre,purpose].join('|'))));
 const shape = (value, keys) => value && typeof value === 'object' && !Array.isArray(value)
@@ -43,19 +49,25 @@ const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2
 export function validateV2(payload) {
   const required = ['ok','schema','ready','sample','panels'];
   const withTimestamp = payload && Object.hasOwn(payload,'generatedAt');
-  if (!shape(payload,withTimestamp?[...required,'generatedAt']:required)
+  const withPeriod = payload && Object.hasOwn(payload,'period');
+  const fields=[...required,...(withTimestamp?['generatedAt']:[]),...(withPeriod?['period']:[])];
+  const month = value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+  if (!shape(payload,fields)
+    || (withPeriod && (!payload.ready || !shape(payload.period,['startMonth','endMonth'])
+      || !month(payload.period.startMonth) || !month(payload.period.endMonth)
+      || payload.period.startMonth > payload.period.endMonth))
     || (withTimestamp && !validDate(payload.generatedAt)) || payload.ok !== true
     || payload.schema !== v2Schema || typeof payload.ready !== 'boolean'
-    || !(payload.ready ? sample(payload.sample,30) : payload.sample === 0) || !shape(payload.panels,panelKeys)) return false;
+    || !(payload.ready ? sample(payload.sample,30) : payload.sample === 0) || !shape(payload.panels,[...panelKeys,...optionalPanelKeys.filter(key=>Object.hasOwn(payload.panels??{},key))])) return false;
   const {panels, sample:total} = payload;
   if (!payload.ready) return Object.values(panels).every(panel => panel === null);
-  for (const [key, labels] of Object.entries(distributions)) {
+  for (const [key, labels] of Object.entries({...distributions,...optionalDistributions})) {
     const panel = panels[key];
-    if (panel !== null && !(shape(panel,['sample','rows']) && sample(panel.sample,30,total) && values(panel.rows,labels))) return false;
+    if (panel !== null && panel !== undefined && !(shape(panel,['sample','rows']) && sample(panel.sample,30,total) && values(panel.rows,labels))) return false;
   }
-  for (const [key, [groups, labels]] of Object.entries(matrices)) {
+  for (const [key, [groups, labels]] of Object.entries({...matrices,...optionalMatrices})) {
     const panel = panels[key];
-    if (panel !== null && !(shape(panel,['rows']) && entries(panel.rows,groups,row => row.label,row =>
+    if (panel !== null && panel !== undefined && !(shape(panel,['rows']) && entries(panel.rows,groups,row => row.label,row =>
       shape(row,['label','sample','values']) && sample(row.sample,10,total) && values(row.values,labels))
       && panel.rows.reduce((sum,row) => sum + row.sample,0) <= total)) return false;
   }

@@ -1,7 +1,7 @@
 import {genres, translations} from '../../assets/scripts/i18n/results.js';
-import {refreshInterval} from '../../story/live-store.js';
+import {releaseStore as data} from '../../assets/scripts/api/public-release.js';
 import {v2Labels, v2Words} from '../../story/v2-words.js';
-import {createJourneyData, missingPanelReason, panelFor} from './journey-data.js';
+import {missingPanelReason, panelFor} from './journey-data.js';
 import {journeyChart, journeyValues} from './journey-charts.js';
 import {chapters, scenes, text, research, requiredData} from './journey-copy.js';
 import {createJourneyPortrait} from './journey-portrait.js';
@@ -53,15 +53,12 @@ export function createJourney({get, languages, camera, free, setReduced}) {
     const localized = genres[key] || v2Labels[key] || scene?.title;
     return localized ? tr(localized) : String(key);
   };
-  const data = createJourneyData({
-    isVisible: () => active && !document.hidden,
-    onChange(next) {
-      const changed = next.data !== state.data || next.error !== state.error;
-      state = next;
-      if (changed) updateResults();
-      updateStatus();
-    },
-  });
+  function receive(next) {
+    const changed = next.data !== state.data || next.error !== state.error;
+    state = next;
+    if (changed) updateResults();
+    updateStatus();
+  }
   get('sj-portrait').append(createJourneyPortrait());
 
   const makeButton = (id, key, handler) => {
@@ -202,6 +199,10 @@ export function createJourney({get, languages, camera, free, setReduced}) {
     if (state.error) parts.push(t(state.data ? 'stale' : state.error === 'schema' ? 'schemaError' : 'unavailable'));
     else if (!state.data) parts.push(t('loading'));
     else if (!state.data.release.ready) parts.push(t('insufficient'));
+    if (state.data?.release.generatedAt) {
+      const formatter = new Intl.DateTimeFormat(languages[language],{dateStyle:'short',timeStyle:'short'});
+      parts.push(t('generatedAt')+' '+formatter.format(new Date(state.data.release.generatedAt)));
+    }
     if (state.checkedAt) {
       const formatted = new Intl.DateTimeFormat(languages[language],{dateStyle:'short',timeStyle:'short'}).format(state.checkedAt);
       parts.push(t('checked') + ' ' + formatted);
@@ -382,18 +383,15 @@ export function createJourney({get, languages, camera, free, setReduced}) {
   window.addEventListener('scroll',scheduleScroll,{passive:true});
   window.addEventListener('resize',scheduleScroll,{passive:true});
   document.addEventListener('visibilitychange',()=>{
-    if (!active) return;
-    if (document.hidden) data.pause();
-    else {
-      data.refreshIfDue();
-      scheduleScroll();
-    }
+    if (active && !document.hidden) scheduleScroll();
   });
-  setInterval(()=>data.refreshIfDue(),refreshInterval);
+
+  data.subscribe(receive);
 
   return {
     enter({focus = true} = {}) {
       active = true;
+      receive(data.state);
       sceneIndex = shownIndex = 0;
       started = paused = false;
       renderScene();
@@ -406,7 +404,6 @@ export function createJourney({get, languages, camera, free, setReduced}) {
     },
     leave() {
       active = false;
-      data.pause();
       if (scrollFrame) cancelAnimationFrame(scrollFrame);
       scrollFrame = 0;
     },
