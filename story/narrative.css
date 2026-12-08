@@ -120,16 +120,31 @@
 
 .story-insight p{margin:.4rem 0}
 #story-visual-scope{color:#e7d2a8;font-weight:600}
-.emotional-pending{
-  display:grid;place-items:center;isolation:isolate;
-  border-radius:.75rem;border:1px solid #293750;
-  background:radial-gradient(ellipse,#17263f,#090f1c 68%);
+.emotion-radar{
+  padding:clamp(.7rem,2vw,1.15rem);border-radius:.75rem;border:1px solid #33425a;
+  background:radial-gradient(ellipse at 50% 30%,#1a2440,#101929 75%);
 }
-.emotional-pending>*{grid-area:1/1}
-.story-visual .emotional-orbit{width:100%;min-height:0;max-height:25rem}
-.emotional-status{z-index:1;width:min(80%,27rem);text-align:center}
-.emotional-status p{color:#dce6f8}
-.emotional-status strong{font-size:clamp(1rem,2vw,1.3rem);color:var(--story-gold)}
+.emotion-radar h3{margin:0;color:#e9edfb;font-size:1rem}
+.emotion-radar .emotion-radar-sample{color:#e3cda7;margin:.2rem 0}
+.story-visual .emotion-radar-plot{width:100%;min-height:0;max-height:34vh}
+.emotion-radar-values{list-style:none;margin:.4rem 0;padding:0;display:grid;gap:.4rem}
+.emotion-radar-value{
+  display:grid;grid-template-columns:minmax(7.8rem,1.3fr) minmax(0,1.6fr) 3.2rem;
+  align-items:center;gap:.45rem;font-size:.8rem;color:#e9edfb;
+}
+.emotion-radar-value span{overflow-wrap:anywhere}
+.emotion-radar-value progress{
+  appearance:none;height:.46rem;width:100%;overflow:hidden;border:0;border-radius:1rem;
+  background:#3b4358;accent-color:#b59df8;
+}
+.emotion-radar-value progress::-webkit-progress-bar{background:#3b4358;border-radius:1rem}
+.emotion-radar-value progress::-webkit-progress-value{background:#b59df8;border-radius:1rem}
+.emotion-radar-value progress::-moz-progress-bar{background:#b59df8;border-radius:1rem}
+.emotion-radar-value strong{grid-column:3;text-align:right;color:#e7d7b8;font-variant-numeric:tabular-nums}
+@media(max-width:480px){
+  .emotion-radar-value{grid-template-columns:minmax(7rem,1.4fr) minmax(0,1fr) 2.9rem;font-size:.73rem}
+  .story-visual .emotion-radar-plot{max-height:24vh}
+}
 .story-explore{
   padding:clamp(1rem,3vw,2rem);margin-block:2rem;
   border:1px solid #354763;border-radius:.85rem;background:#101a2c;

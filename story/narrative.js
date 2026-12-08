@@ -3,10 +3,21 @@ import {genres,translations} from '../assets/scripts/i18n/results.js';
 // The public page never requests raw responses, private APIs or new cross-tabs.
 const languages=['ko','vi','en','zh','mn'];
 const W={
+ radarTitle:["Music Emotion DNA · 음악 청취 목적","Music Emotion DNA · Mục đích nghe nhạc","Music Emotion DNA · Listening purposes","Music Emotion DNA · 聆听目的","Music Emotion DNA · Хөгжим сонсох зорилго"],
+ radarScale:["문항별 중앙값 · 0–10점","Trung vị từng mục · thang 0–10","Median by item · 0–10 scale","各题中位数 · 0–10 分","Асуулт бүрийн медиан · 0–10 оноо"],
+ radarSample:["6개 문항을 모두 완료한 응답 · n = {n}","Phản hồi hoàn thành cả 6 mục · n = {n}","Responses completing all six items · n = {n}","完成全部六项的回答 · n = {n}","Зургаан асуултад бүрэн хариулсан · n = {n}"],
+ radarSnapshot:["비공개 집계 스냅샷 · {date}","Ảnh chụp số liệu tổng hợp riêng tư · {date}","Private aggregate snapshot · {date}","私有汇总快照 · {date}","Хувийн нэгтгэлийн агшин · {date}"],
+ radarUnavailable:["공개된 6개 문항 집계 없음","Chưa có số liệu tổng hợp được công bố cho sáu mục","No released six-item aggregate","六题汇总尚未发布","Зургаан асуултын нэгтгэл хараахан нийтлэгдээгүй"],
+ radarEligible:["6개 문항을 모두 완료하고 동의한 {n}건에서 문항별 중앙값을 계산했습니다.","Trung vị từng mục được tính từ {n} phản hồi đã đồng ý sử dụng và hoàn thành đủ sáu câu.","Item medians use {n} consenting responses that completed all six items.","各题中位数来自 {n} 份同意使用且完成全部六项的回答。","Бүх зургаан асуултад хариулж, зөвшөөрсөн {n} хариултаас медианыг тооцов."],
+ radarRange:["중앙값은 {high}에서 가장 높고, {low}에서 가장 낮았습니다.","Trong nhóm này, {high} có trung vị cao nhất và {low} có trung vị thấp nhất.","Within this group, the highest median is {high} and the lowest is {low}.","该组中位数最高为 {high}，最低为 {low}。","Энэ бүлгийн хамгийн өндөр медиан {high}, хамгийн бага нь {low}."],
+ radarSame:["6개 문항의 중앙값이 모두 {score}점으로 같았습니다.","Cả sáu mục có cùng trung vị {score}/10.","All six items share a median of {score}/10.","六项中位数均为 {score}/10。","Зургаан асуултын медиан {score}/10 буюу ижил байна."],
+ radarScope:["이 점수는 응답자가 보고한 음악 청취 목적을 설명합니다.","Các điểm mô tả mục đích nghe nhạc do người tham gia tự báo cáo.","Scores describe self-reported reasons for listening to music.","分数描述受访者自报的听音乐目的。","Оноо нь оролцогчдын өөрсдийн мэдээлсэн сонсох зорилгыг дүрсэлнэ."],
+ radarNeed:["레이더의 각 꼭짓점에는 공개할 수 있는 문항별 중앙값이 필요합니다.","Mỗi đỉnh của radar cần trung vị của mục tương ứng đã được duyệt hiển thị.","Each radar vertex requires a released median for its item.","雷达图的每个顶点需要相应题项获准发布的中位数。","Радарын орой бүрт тухайн асуултын нийтлэх зөвшөөрөлтэй медиан шаардлагатай."],
+ radarMethod:["각 축은 하나의 목적이며, 중심에서 멀수록 공개된 중앙값이 더 높습니다.","Mỗi trục là một mục đích nghe. Điểm càng xa tâm, trung vị của mục đó càng cao.","Each axis is a listening purpose. Greater distance from the center indicates a higher item median.","每条轴代表一个聆听目的，离中心越远表示该项中位数越高。","Тэнхлэг бүр нэг сонсох зорилго. Төвөөс хол байх тусам медиан өндөр."],
+
  exploreHeading:["공개 데이터 탐색","Tự khám phá dữ liệu","Explore the released data","自主探索公开数据","Нийтэлсэн өгөгдлийг судлах"],
  soundGuide:["분포를 선택해 비율을 눈으로 비교하거나 음으로 들어 보세요. 비율이 높을수록 음높이가 올라갑니다. 수치가 표시되지 않은 항목은 재생하지 않습니다.","Chọn một phân bố để so sánh bằng mắt hoặc nghe từng tỷ lệ. Tỷ lệ càng cao, nốt càng cao. Chỉ các mục có tỷ lệ dạng số mới phát âm.","Choose a distribution to compare the shares visually or listen to them. Higher shares produce higher pitches. Only numeric shares are played.","选择一个分布，观察或聆听占比。占比越高，音调越高。仅播放有数值的占比。","Тархалтыг сонгон хувиудыг харьцуулах эсвэл сонсоно уу. Хувь өндөр байх тусам аялгуу өндөрсөнө. Зөвхөн тоон хувийг тоглуулна."],
  soundChoice:["공개 분포 선택","Chọn phân bố công khai","Choose a released distribution","选择公开分布","Нийтэлсэн тархалтыг сонгох"],
- seriesPurpose:["청취 목적","Mục đích nghe","Listening purpose","聆听目的","Сонсох зорилго"],
  seriesGenres:["음악 장르","Thể loại nhạc","Music genre","音乐类型","Хөгжмийн төрөл"],
  seriesStress:["스트레스 점수","Điểm stress","Stress score","压力评分","Стрессийн оноо"],
  seriesMinutes:["청취 시간","Thời lượng nghe","Listening time","听音乐时长","Сонсох хугацаа"],
@@ -25,11 +36,6 @@ const W={
  generationGrouping:["연령대별 차이를 보려면 공개 기준을 충족한 각 그룹의 분포와 분모가 필요합니다.","Để so sánh các nhóm tuổi, cần phân bố và mẫu số riêng cho từng nhóm đủ điều kiện công bố.","Comparisons need a distribution and denominator for each age group that meets the release rules.","年龄组比较需要各组符合发布规则的分布与分母。","Насны бүлгийг харьцуулахад нийтлэх шаардлага хангасан бүлэг бүрийн тархалт ба хуваарь хэрэгтэй."],
  generationResult:["전체 표본 참고 · {result}","Trong mẫu gộp, {result}","For the overall sample, {result}","在合并样本中，{result}","Нийт түүвэрт {result}"],
  generationContextLabel:["전체 표본 청취 시간 · 연령대별 집계 미공개","Toàn mẫu · Chưa công bố theo nhóm tuổi","Overall sample · Age breakdown unpublished","全样本 · 年龄组明细未公开","Нийт түүвэр · Насны задаргаа нийтлэгдээгүй"],
- flowPending:["스트레스 점수, 청취 목적, 장르를 함께 묶은 표는 현재 공개되지 않았습니다.","Bảng chéo đồng thời theo điểm stress, mục đích nghe và thể loại hiện chưa được công bố.","No public table currently combines stress score, listening purpose, and genre.","当前没有同时汇总压力评分、聆听目的与类型的公开表格。","Стрессийн оноо, сонсох зорилго, төрлийг хамтад нь нэгтгэсэн хүснэгт одоогоор нийтлэгдээгүй."],
- flowMarginals:["공개된 스트레스와 장르 비율은 각각의 분포를 보여 줍니다.","Tỷ lệ stress và thể loại đã công bố mô tả hai phân bố riêng.","The released stress and genre shares describe separate distributions.","已公开的压力与音乐类型比例分别描述各自分布。","Нийтэлсэн стрессийн болон хөгжмийн төрлийн хувиуд тусдаа тархалтыг дүрсэлнэ."],
- flowDisclosure:["연결선은 소규모 그룹 보호 기준을 통과한 승인된 교차 집계가 있을 때 표시할 수 있습니다.","Mỗi đường nối cần một kết quả tổng hợp đã được duyệt và đạt ngưỡng bảo vệ nhóm nhỏ.","Each link requires an approved aggregate that meets the small-group disclosure threshold.","每条连线都需要获准发布且达到小组隐私门槛的汇总值。","Холбоос бүрт жижиг бүлгийн нууцлалын босгыг хангасан зөвшөөрөгдсөн нэгтгэл хэрэгтэй."],
- flowDimensions:["스트레스 점수 · 청취 목적 · 음악 장르","Điểm stress · Mục đích nghe · Thể loại","Stress score · Listening purpose · Genre","压力评分 · 聆听目的 · 音乐类型","Стрессийн оноо · Сонсох зорилго · Хөгжмийн төрөл"],
- crossTabPending:["교차 집계 미공개","Chưa công bố bảng chéo","Cross-tabulation unpublished","交叉汇总未公开","Хөндлөн нэгтгэл нийтлэгдээгүй"],
  cultureMarginal:["현재 공개된 장르 비율은 전체 표본 기준입니다.","Tỷ lệ thể loại hiện có được tính chung trên các phản hồi hợp lệ.","Released genre shares refer to the overall applicable sample.","已公开的音乐类型比例基于整体适用样本。","Нийтэлсэн хөгжмийн төрлийн хувь нь нийт холбогдох түүвэрт хамаарна."],
  cultureDisclosure:["문화권별 비교에는 문항별 분모와 공개 기준을 충족한 장르별 집계가 필요합니다.","So sánh giữa các nhóm cần mẫu số của từng nhóm và bảng chéo đáp ứng ngưỡng công bố.","Group comparisons require group denominators and a cross-tabulation that meets the release threshold.","组间比较需要各组分母及符合发布门槛的交叉汇总。","Бүлгүүдийг харьцуулахад бүлэг бүрийн хуваарь ба нийтлэх босгыг хангасан нэгтгэл хэрэгтэй."],
  fingerprintLocal:["내가 입력한 두 값은 이 페이지에서만 사용합니다.","Hai giá trị bạn nhập chỉ được sử dụng trên trang này.","The two values you enter are used only on this page.","输入的两个值仅在此页面使用。","Таны оруулсан хоёр утгыг зөвхөн энэ хуудсанд ашиглана."],
@@ -63,13 +69,31 @@ const chapters=[
  ['stress','Stress Orbit',["지난 7일의 스트레스 점수는 어느 구간에 모였을까요?","Điểm căng thẳng trong 7 ngày qua tập trung ở khoảng nào?","Which band contains the largest share of stress ratings for the past seven days?","过去七天的压力评分集中在哪个区间？","Сүүлийн долоо хоногийн стрессийн оноо аль бүлэгт хамгийн их төвлөрсөн бэ?"],['지난 7일의 자기 보고 스트레스 분포를 살펴봅니다.','Quan sát phân bố stress tự báo cáo trong bảy ngày qua.','Explore self-reported stress over the past seven days.','观察过去七天的自报压力分布。','Сүүлийн долоо хоногийн өөрийн үнэлсэн стрессийн тархалтыг харна.'],['고리마다 하나의 점수 구간입니다. 색과 반지름은 구간을 구분하고, 채워진 호의 비율은 공개 비율입니다.','Mỗi quỹ đạo là một khoảng điểm. Màu và bán kính phân biệt nhóm; phần cung được tô biểu thị tỷ lệ.','Each orbit is a score band. Color and radius identify bands; the filled fraction of each ring encodes the share.','每条轨道代表一个评分区间；颜色和半径区分组别，填充弧比例表示占比。','Тойрог бүр нэг онооны бүлэг; өнгө ба радиус бүлгийг ялгаж, дүүрсэн нум хувь хэмжээг илтгэнэ.']],
  ['generation','Generation Waves',["세대별로 음악을 듣는 습관이 다를까요?","Các thế hệ có thói quen nghe nhạc khác nhau không?","Do listening habits differ across generations?","不同世代的听音乐习惯有差异吗？","Үе үеийн хөгжим сонсох дадал ялгаатай юу?"],["이 질문을 살펴보려면 연령대별로 지난 7일간 하루 평균 청취 시간의 분포가 필요합니다.","Để xem xét câu hỏi này, cần phân bố thời lượng nghe trung bình mỗi ngày trong bảy ngày qua theo từng nhóm tuổi.","To explore this question, we need the distribution of average daily listening over the past seven days by age group.","要探讨这个问题，需要按年龄组查看过去七天平均每日听音乐时长的分布。","Энэ асуултыг судлахад сүүлийн долоо хоногийн өдрийн дундаж сонсох хугацааны тархалтыг насны бүлгээр харах хэрэгтэй."]],
  ['fingerprint','Music Fingerprint',["나만의 음악 지문은 무엇으로 만들어질까요?","Điều gì tạo nên bản sắc âm nhạc của mỗi người?","What makes a personal listening fingerprint?","什么构成个人的音乐指纹？","Хувь хүний хөгжмийн хээг юу бүрдүүлдэг вэ?"],["여기서는 하루 평균 청취 시간과 지난 일주일의 스트레스 점수로 나의 응답을 살펴봅니다.","Ở đây, dấu vân tay âm nhạc bắt đầu từ hai câu trả lời của bạn về thời lượng nghe trung bình và điểm stress trong tuần qua.","Here, your listening fingerprint starts with two answers about the past week: daily listening time and self-rated stress.","在这里，个人音乐指纹从过去一周的两个回答开始：日均听音乐时长和自评压力。","Энд хувийн хөгжмийн хээг сүүлийн долоо хоногийн өдрийн дундаж сонсох хугацаа ба стрессийн оноогоор харуулна."],W.personalNote],
- ['flow','Emotional Flow',["스트레스 점수, 청취 목적, 장르 선택은 어떤 관계가 있을까요?","Stress, mục đích nghe và lựa chọn âm nhạc liên hệ như thế nào?","How do stress, reasons for listening, and genre choice relate?","压力、听音乐的目的与音乐类型选择有何关联？","Стресс, хөгжим сонсох зорилго, төрлийн сонголт хэрхэн холбоотой вэ?"],["세 변수를 함께 보면 스트레스 점수에 따라 듣는 이유와 장르 선택이 어떻게 달라지는지 살펴볼 수 있습니다.","Khi xem đồng thời ba biến, ta có thể tìm hiểu mục đích nghe và lựa chọn thể loại thay đổi ra sao theo nhóm điểm stress.","A joint view could show how reasons for listening and genre choices vary across stress-score bands.","将三项一起分析，可以探讨听音乐目的和类型选择如何随压力区间变化。","Гурван үзүүлэлтийг хамтад нь авч үзвэл сонсох зорилго ба төрлийн сонголт стрессийн бүлгээр хэр ялгаатайг судалж болно."]],
+ ['flow','Emotional Flow',["사람들은 어떤 목적으로 음악을 들을까요?", "Những mục đích nghe nhạc nào được chấm cao nhất?", "Which reasons for listening to music are rated highest?", "哪些听音乐目的评分最高？", "Хөгжим сонсох ямар зорилгод хамгийн өндөр үнэлгээ өгсөн бэ?"],["음악 청취 목적 6개 문항을 하나의 레이더에서 비교합니다.", "Sáu mục E01–E06 cho thấy người tham gia chấm các mục đích nghe nhạc như thế nào.", "Compare the six Music Emotion DNA items on a common scale.", "在共同刻度上比较音乐情感 DNA 的六项评分。", "Хөгжмийн сэтгэл хөдлөлийн зургаан асуултыг нэг хэмжээсээр харьцуулна."]],
  ['culture','Cultural Resonance',
   ['응답자의 문화적 배경·출신 국가에 따라 선택한 장르가 다를까요?','Lựa chọn thể loại nhạc có khác nhau theo nền tảng văn hóa hoặc quốc gia xuất thân?','Do genre choices differ by reported cultural background or country of origin?','按自报的文化背景或来源国家分组，音乐类型选择有差异吗？','Өөрийн мэдээлсэн соёлын орчин эсвэл гарал үүслийн улсаар хөгжмийн төрлийн сонголт ялгаатай юу?'],
   ['설문은 “어느 문화권에 속해 있거나 어느 나라 출신입니까?”라고 한 문항으로 묻습니다.','Khảo sát hỏi chung trong một câu: “Bạn thuộc nền văn hóa nào hoặc bạn đến từ quốc gia nào?”','The survey asks one question: “What is your cultural background or country of origin?”','问卷用同一道题询问：“您的文化背景是什么，或您来自哪个国家？”','Судалгаанд нэг асуулт тавьдаг: “Та ямар соёлын бүлэгт харьяалагддаг вэ, эсвэл аль улсаас гаралтай вэ?”'],
  ],
 ];
 const $=id=>document.getElementById(id);const L=()=>Math.max(0,languages.indexOf(document.documentElement.lang));const tr=a=>a[L()];const t=k=>tr(W[k]);const tx=k=>tr(translations[k]);const fmt=(x,d=0)=>new Intl.NumberFormat(languages[L()],{maximumFractionDigits:d}).format(x);const share=p=>p===0?'< 5%':'≈ '+fmt(p)+'%';
+const emotionLabels=[["휴식·안정","Thư giãn","Relaxation","放松","Тайвшрах"],["집중·몰입","Tập trung","Focus","专注","Төвлөрөх"],["활력","Năng lượng","Energy","活力","Эрч хүч"],["감정 해소","Giải tỏa cảm xúc","Emotional release","情绪释放","Сэтгэл хөдлөлөө гаргах"],["기분 전환","Cải thiện tâm trạng","Mood improvement","改善心情","Сэтгэл санаагаа сайжруулах"],["위로","An ủi","Comfort","获得安慰","Тайтгарах"]];
+const emotionAggregate=readEmotionAggregate($('emotion-aggregate')?.textContent);
+
+function readEmotionAggregate(source){
+ if(!source)return null;
+ try{
+   const value=JSON.parse(source);
+   if(value.schema==='music-healing-dna.emotion-aggregate.v1'&&
+      Number.isSafeInteger(value.n)&&value.n>=5&&
+      typeof value.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value.date)&&
+      Array.isArray(value.medians)&&value.medians.length===emotionLabels.length&&
+      value.medians.every(score=>Number.isInteger(score*2)&&typeof score==='number'&&score>=0&&score<=10)){
+     return value;
+   }
+ }catch{/* Unavailable or invalid aggregates render an unfilled chart. */}
+ return null;
+}
+
 const color=['#8da6f5','#63d1c0','#e5c36e','#b69af4','#ee9dbf','#e99b79','#8ed5f3','#a4b9df'];const genreColor={classical_piano:'#48afff',ballad:'#ff58b0',hiphop_rnb:'#ffb93f',pooled:'#37dfc6',lofi_ambient:'#ad75ff'};
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 let latest=null,failed=false,pending=false,lastAttempt=0,active=0,precision=false,reduced=motionPreference.matches,minutes=null,stress=null,observer;
@@ -116,7 +140,15 @@ function analyses(key){
    const context=rows('minutes').length?t('generationResult').replace('{result}',finding('minutes')):t('generationContext');
    return [t('generationPending'),context,t('generationGrouping')];
  }
- if(key==='flow')return [t('flowPending'),t('flowMarginals'),t('flowDisclosure')];
+ if(key==='flow'){
+   if(!emotionAggregate)return [t('radarUnavailable')+'.',t('radarNeed'),t('radarScope')];
+   const {n,medians}=emotionAggregate;
+   const high=Math.max(...medians),low=Math.min(...medians);
+   const describe=score=>emotionLabels.filter((_,i)=>medians[i]===score).map(tr).join(' / ')+' · '+fmt(score,1)+'/10';
+   const range=high===low?t('radarSame').replace('{score}',fmt(high,1))
+      :t('radarRange').replace('{high}',describe(high)).replace('{low}',describe(low));
+   return [t('radarEligible').replace('{n}',fmt(n)),range,t('radarScope')];
+ }
  if(key==='culture')return [t('cultureMarginal'),aw('cultureMethod'),t('cultureDisclosure')];
  const refs=[rows('minutes').find(includesMinute),rows('stress').find(band=>stress!==null&&band.from<=stress&&stress<=band.to)];
  const comparison=refs.filter(Boolean).map(band=>band.label+' · '+share(band.percent));
@@ -411,26 +443,50 @@ function generationPrecision({bands,other}){
  if(other.length)chart.append(listeningOtherRanges(other));
  return chart;
 }
-function emotionalPending(){
- const panel=el('div',undefined,'emotional-pending');
- const svg=S('svg',{viewBox:'0 0 520 380',class:'emotional-orbit','aria-hidden':'true'});
- const center=[260,175];
- for(const radius of [47,88,127,153]){
-   add(svg,'circle',{cx:center[0],cy:center[1],r:radius,fill:'none',
-     stroke:'#536882','stroke-width':radius===153?1.3:.75,'stroke-opacity':.45});
+function emotionRadar(){
+ const panel=el('div',undefined,'emotion-radar');
+ panel.append(el('h3',t('radarTitle')),el('p',t('radarScale'),'story-note'));
+ const svg=S('svg',{viewBox:'0 0 460 300',class:'emotion-radar-plot','aria-hidden':'true'});
+ const x=230,y=148,rx=149,ry=104;
+ const axisIds=emotionLabels.map((_,index)=>'E0'+(index+1));
+ const angles=axisIds.map((_,i)=>-Math.PI/2+i*Math.PI/3);
+ const point=(i,score)=>[x+Math.cos(angles[i])*rx*score/10,y+Math.sin(angles[i])*ry*score/10];
+ for(const score of [2,4,6,8,10]){
+   add(svg,'ellipse',{cx:x,cy:y,rx:rx*score/10,ry:ry*score/10,fill:'none',stroke:'#7890ab','stroke-opacity':.42});
  }
- for(const i of [0,1,2]){
-   const angle=-Math.PI/2+i*Math.PI*2/3;
-   const [x,y]=[center[0]+127*Math.cos(angle),center[1]+127*Math.sin(angle)];
-   const c=['#8fc9f3','#c4a6ef','#efd090'][i];
-   add(svg,'circle',{cx:x,cy:y,r:12,fill:c,opacity:.11});
-   add(svg,'circle',{cx:x,cy:y,r:5,fill:c});
-   const names=[t('seriesStress'),t('seriesPurpose'),t('seriesGenres')];
-   text(svg,x,i===0?y-16:y+21,names[i],{fill:c,'font-size':15});
+ for(const [index,code] of axisIds.entries()){
+   const [tx,ty]=point(index,10);
+   add(svg,'line',{x1:x,x2:tx,y1:y,y2:ty,stroke:'#8094ad','stroke-opacity':.38});
+   const [lx,ly]=point(index,11.65);
+   text(svg,lx,ly+5,code,{fill:'#e3cda7','font-size':16});
  }
- const content=el('div',undefined,'emotional-status');
- content.append(el('p',t('flowDimensions')),el('strong',t('crossTabPending')));
- panel.append(svg,content);
+ if(emotionAggregate){
+   const vertices=emotionAggregate.medians.map((score,index)=>point(index,score));
+   add(svg,'polygon',{points:vertices.map(p=>p.join(',')).join(' '),
+      fill:'#9578e3','fill-opacity':.25,stroke:'#b59df8','stroke-width':2.7,class:'emotion-radar-shape'});
+   for(const [cx,cy] of vertices)add(svg,'circle',{cx,cy,r:4.3,fill:'#f4d294'});
+   panel.append(el('p',t('radarSample').replace('{n}',fmt(emotionAggregate.n)),'emotion-radar-sample'));
+ }else panel.append(el('p',t('radarUnavailable'),'emotion-radar-sample'));
+ panel.append(svg);
+ const list=el('ul',undefined,'emotion-radar-values');
+ for(const [index,labels] of emotionLabels.entries()){
+   const row=el('li',undefined,'emotion-radar-value');
+   const score=emotionAggregate?.medians[index];
+   row.append(el('span',axisIds[index]+' · '+tr(labels)));
+   if(score!==undefined){
+     const bar=el('progress');
+     bar.max=10;
+     bar.value=score;
+     bar.setAttribute('aria-hidden','true');
+     row.append(bar,el('strong',fmt(score,1)+'/10'));
+   }else row.append(el('strong','—'));
+   list.append(row);
+ }
+ panel.append(list);
+ if(emotionAggregate){
+   const date=new Intl.DateTimeFormat(languages[L()],{dateStyle:'medium',timeZone:'UTC'}).format(new Date(emotionAggregate.date+'T00:00:00Z'));
+   panel.append(el('p',t('radarSnapshot').replace('{date}',date),'story-note'));
+ }
  return panel;
 }
 
@@ -450,7 +506,7 @@ function culturalPending(){
 
 function draw(key){
  if(key==='culture')return culturalPending();
- if(key==='flow')return emotionalPending();
+ if(key==='flow')return emotionRadar();
  if(key==='generation'){
   generationEntrance?.disconnect();
   const distribution=listeningDistribution();
@@ -490,7 +546,7 @@ function chartMethod(chapter){
  if(key==='generation')return precision
    ?aw('wavePrecision')+' '+aw('wavePendingNote')
    :[aw('wave'),aw('waveRanges'),aw('wavePendingNote')].join(' ');
- if(key==='flow')return t('flowDisclosure');
+ if(key==='flow')return t('radarMethod');
  if(precision&&['stress','genres'].includes(key))return aw('bars')+' '+aw('unknown');
  if(key==='stress')return [tr(chapter[4]),aw('orbitParticles'),aw('unknown')].join(' ');
  return tr(chapter[4]);
@@ -498,13 +554,13 @@ function chartMethod(chapter){
 
 function renderVisual(){
  const chapter=chapters[active], key=chapter[0];
- const pendingCrossTab=key==='culture'||key==='flow';
+ const inlineChart=key==='culture'||key==='flow';
  const motionLocked=key==='generation'&&motionPreference.matches;
  const canCompare=['stress','genres','generation'].includes(key);
  $('story-visual-title').textContent=chapter[1];
  $('story-visual').dataset.motion=reduced||motionLocked?'off':'on';
- $('story-toolbar').hidden=pendingCrossTab;
- $('story-data-table').hidden=pendingCrossTab;
+ $('story-toolbar').hidden=inlineChart;
+ $('story-data-table').hidden=inlineChart;
  $('story-art').textContent=t('art');
  $('story-precision').textContent=t('precision');
  $('story-art').setAttribute('aria-pressed',String(!precision||!canCompare));
@@ -517,8 +573,8 @@ function renderVisual(){
  $('story-visual-scope').hidden=key!=='generation';
  $('story-visual-scope').textContent=t('generationContextLabel');
  const method=chartMethod(chapter);
- $('story-caption').textContent=pendingCrossTab?'':method;
- $('story-caption').hidden=pendingCrossTab;
+ $('story-caption').textContent=inlineChart?'':method;
+ $('story-caption').hidden=inlineChart;
  const narrativeMethod=$('method-'+key);
  if(narrativeMethod)narrativeMethod.textContent=t('method')+' · '+method;
  const entries=values(key);
@@ -530,7 +586,7 @@ function renderVisual(){
  $('story-table-title').textContent=t('table');
  const table=$('story-values');
  table.replaceChildren();
- if(pendingCrossTab)return;
+ if(inlineChart)return;
  const header=el('tr');
  for(const title of [t('label'),t('value')]){
    const column=el('th',title);
