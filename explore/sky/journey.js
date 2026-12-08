@@ -1,9 +1,9 @@
 import {genres, translations} from '../../assets/scripts/i18n/results.js';
 import {refreshInterval} from '../../story/live-store.js';
 import {v2Labels, v2Words} from '../../story/v2-words.js';
-import {createJourneyData, panelFor} from './journey-data.js';
+import {createJourneyData, missingPanelReason, panelFor} from './journey-data.js';
 import {journeyChart, journeyValues} from './journey-charts.js';
-import {chapters, scenes, text, research} from './journey-copy.js';
+import {chapters, scenes, text, research, requiredData} from './journey-copy.js';
 import {createJourneyPortrait} from './journey-portrait.js';
 
 // Scenery waypoints are independent of the scale and coordinates of the charts.
@@ -41,6 +41,7 @@ export function createJourney({get, languages, camera, free, setReduced}) {
   let artistic = true, started = false, sceneIndex = 0, shownIndex = 0, scrollFrame = 0;
   let state = {data:null, pending:false, error:null, checkedAt:null};
   let lastStatus = '';
+  let panels = [];
   let format = new Intl.NumberFormat(languages[0], {maximumFractionDigits:2});
 
   const tr = value => value[language];
@@ -70,6 +71,13 @@ export function createJourney({get, languages, camera, free, setReduced}) {
     button.addEventListener('click',handler);
     return button;
   };
+  const chartIndex = html('details',undefined,'sj-chart-index');
+  chartIndex.id = 'sj-data-index';
+  chartIndex.hidden = true;
+  const chartIndexSummary = html('summary');
+  const chartIndexList = html('ul');
+  chartIndex.append(chartIndexSummary,chartIndexList);
+
   const articles = scenes.map((scene,index) => {
     const article = html('article',undefined,'sj-step');
     article.id = 'sj-step-' + scene.key;
@@ -91,7 +99,7 @@ export function createJourney({get, languages, camera, free, setReduced}) {
     if (index === 0) {
       const actions = html('div',undefined,'sj-actions');
       actions.append(makeButton('sj-start','start',()=>goTo(1)),makeButton('sj-refresh','refresh',()=>data.refresh()));
-      article.append(actions);
+      article.append(actions,chartIndex);
     }
     article.append(insight,limits,methods,detail);
     if (index === scenes.length - 1) {
@@ -113,11 +121,6 @@ export function createJourney({get, languages, camera, free, setReduced}) {
   });
 
   function resultText(panel) {
-    if (!panel) {
-      if (!state.data) return t(state.error === 'schema' ? 'schemaError' : state.error ? 'unavailable' : 'loading');
-      if (!state.data.release.ready) return t('insufficient');
-      return t(state.data.version === 2 ? 'heldInsight' : 'figUnavailable');
-    }
     if (panel.kind === 'sample') return fill(t('readySampleInsight'),{value:number(panel.value)});
     if (panel.kind === 'rho') {
       const result = fill(t('rhoInsight'),{value:'ρ ≈ '+number(panel.value)});
@@ -145,19 +148,51 @@ export function createJourney({get, languages, camera, free, setReduced}) {
     return {artistic,label,number,share,t,key};
   }
 
+  function showChartIndex() {
+    paused = false;
+    chartIndex.open = true;
+    goTo(0,true);
+    chartIndexSummary.focus({preventScroll:true});
+    chartIndexSummary.scrollIntoView({block:'nearest',behavior:'instant'});
+  }
+
+  function updateChartIndex() {
+    const entries = scenes.flatMap((scene,index)=>{
+      if (!panels[index]) return [];
+      const item = html('li');
+      const button = html('button',scene.key === 'prologue' ? t('publishedSample') : tr(scene.title));
+      button.type = 'button';
+      button.addEventListener('click',()=>{
+        paused = false;
+        goTo(index);
+      });
+      item.append(button);
+      return [item];
+    });
+    chartIndex.hidden = entries.length === 0;
+    chartIndexSummary.textContent = fill(t('chartIndex'),{count:number(entries.length),total:number(scenes.length)});
+    chartIndexList.replaceChildren(...entries);
+  }
+
   function updateResults() {
+    panels = scenes.map(scene=>panelFor(state.data,scene.key));
     articles.forEach(({insight,detail,values},index)=>{
-      const scene = scenes[index], panel = panelFor(state.data,scene.key);
-      writeLabeled(insight,'insight',resultText(panel));
+      const scene = scenes[index], panel = panels[index];
+      const copy = panel ? resultText(panel) : t(missingPanelReason(state,scene.key));
+      writeLabeled(insight,panel ? 'insight' : 'dataStatus',copy);
+      if (!panel && requiredData[scene.key]) {
+        insight.append(html('span',t('chartMissing')+' · '+tr(requiredData[scene.key]),'sj-required-data'));
+      }
       detail.hidden = !panel;
       if (panel) values.replaceChildren(journeyValues(panel,chartOptions(scene.key)));
       else values.replaceChildren();
     });
+    updateChartIndex();
     renderScene();
   }
 
   function writeLabeled(node,key,value) {
-    node.replaceChildren(html('strong',t(key)),document.createTextNode(value));
+    node.replaceChildren(html('strong',t(key)),document.createTextNode(' '+value));
   }
 
   function updateStatus() {
@@ -177,11 +212,13 @@ export function createJourney({get, languages, camera, free, setReduced}) {
       status.textContent = nextStatus;
     }
     get('sj-refresh').disabled = state.pending;
+    const retry = get('sj-stage-retry');
+    if (retry) retry.disabled = state.pending;
     status.setAttribute('aria-busy',String(state.pending));
   }
 
   function renderScene() {
-    const scene = scenes[shownIndex], panel = panelFor(state.data,scene.key);
+    const scene = scenes[shownIndex], panel = panels[shownIndex];
     stage.dataset.scene = scene.key;
     stage.dataset.view = artistic ? 'artistic' : 'precision';
     stage.dataset.motion = reduced || paused ? 'static' : 'running';
@@ -189,8 +226,26 @@ export function createJourney({get, languages, camera, free, setReduced}) {
     get('sj-stage-kicker').textContent = scene.key === 'prologue' ? 'Sky of Listening' : tr(chapterFor(scene).title);
     get('sj-stage-subtitle').textContent = scene.key === 'prologue' ? t('subtitle') : '';
     chart.replaceChildren();
+    const needsChart = scene.key !== 'prologue' && !panel;
+    stage.dataset.panelState = panel ? 'ready' : missingPanelReason(state,scene.key);
     if (panel) chart.append(journeyChart(panel,chartOptions(scene.key)));
-    else if (scene.key !== 'prologue') chart.append(html('p',resultText(null),'sj-chart-empty'));
+    else if (needsChart) {
+      const empty = html('div',undefined,'sj-chart-empty');
+      const reason = missingPanelReason(state,scene.key);
+      empty.append(html('p',t(reason)));
+      const requirement = requiredData[scene.key];
+      if (requirement) empty.append(html('p',t('chartMissing')+' · '+tr(requirement),'sj-required-data'));
+      if (panels.some(Boolean)) {
+        empty.append(makeButton('sj-open-chart-index','openChartIndex',showChartIndex));
+      } else if (state.error) {
+        const retry = makeButton('sj-stage-retry','retry',()=>data.refresh());
+        retry.disabled = state.pending;
+        empty.append(retry);
+      }
+      chart.append(empty);
+    }
+    get('sj-artistic').hidden = needsChart;
+    get('sj-precision').hidden = needsChart;
     const parts = [];
     if (scene.key === 'prologue') parts.push(t('illustration'));
     if (panel?.sample !== undefined) parts.push(t('publishedSample') + ' ' + number(panel.sample));

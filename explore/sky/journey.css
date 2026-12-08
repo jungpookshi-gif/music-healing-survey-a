@@ -444,15 +444,48 @@ html[lang="ko"] #sj {
   min-height: 0;
 }
 
-#sj-chart > p {
+#sj-chart > .sj-chart-empty {
   justify-self: center;
-  max-width: 34ch;
-  padding: .8rem 1rem;
+  width: min(100%, 28rem);
+  padding: clamp(.45rem, 1.5vw, 1rem);
   border: 1px solid #50607a;
   border-radius: .6rem;
   color: #e2e9fc;
-  text-align: center;
-  background: #111a2de8;
+  background: #111a2df5;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#sj-chart > .sj-chart-empty > p {
+  font-size: clamp(.75rem, 1.4vw, .94rem);
+  line-height: 1.4;
+}
+
+#sj .sj-required-data {
+  display: block;
+  margin-block-start: .35rem;
+  color: #c9d5ed;
+}
+
+#sj-chart > .sj-chart-empty > button {
+  margin-block-start: .45rem;
+}
+
+#sj .sj-chart-index {
+  border-block: 1px solid var(--sj-rule);
+}
+
+#sj .sj-chart-index summary {
+  min-height: var(--size-touch-target);
+}
+
+#sj .sj-chart-index ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: 0;
+  padding: 0 0 .65rem;
+  list-style: none;
 }
 
 #sj .sj-stage[data-scene="prologue"] #sj-chart {
@@ -467,12 +500,6 @@ html[lang="ko"] #sj {
 
 #sj .sj-stage[data-scene="prologue"] #sj-chart-context {
   margin-block-start: auto;
-}
-
-#sj .sj-stage[data-scene="prologue"] #sj-chart > p {
-  justify-self: start;
-  max-width: 23ch;
-  font-size: .82rem;
 }
 
 #sj :is(#sj-chart-context, #sj-stage-status, #sj-engine) {

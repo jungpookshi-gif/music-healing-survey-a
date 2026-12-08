@@ -44,6 +44,25 @@ export const text = {
     '此场景所需的调查汇总尚未公开。',
     'Энэ үзэгдэлд хэрэгтэй судалгааны нэгтгэлийг хараахан нийтлээгүй.'
   ],
+  v2Required: [
+    'V1은 이 항목을 제공하지 않습니다. 공개 승인된 V2 집계가 필요합니다.',
+    'API V1 không có mục này. Biểu đồ cần bản tổng hợp V2 đã được duyệt công bố.',
+    'This measure is outside V1. The chart needs an approved public V2 aggregate.',
+    'V1 不提供此项。图表需要获准公开的 V2 汇总数据。',
+    'V1 энэ үзүүлэлтийг өгөхгүй. Графикт нийтлэх зөвшөөрөлтэй V2 нэгтгэл шаардлагатай.'
+  ],
+  v2PanelAbsent: [
+    'V2에 연결되었지만 이번 공개본에 이 집계가 없습니다.',
+    'Đã kết nối V2. Đợt công bố này chưa có tập tổng hợp cho biểu đồ.',
+    'V2 is connected. This release has no aggregate for the chart.',
+    '已连接 V2。本次发布未包含此图所需的汇总数据。',
+    'V2-д холбогдлоо. Энэ удаагийн нийтлэлд графикийн нэгтгэл алга.'
+  ],
+  chartIndex: ['조회 가능한 장면 {count}/{total}', 'Cảnh có số liệu {count}/{total}', 'Scenes with data {count}/{total}', '有数据的场景 {count}/{total}', 'Өгөгдөлтэй үзэгдэл {count}/{total}'],
+  openChartIndex: ['공개 데이터 보기', 'Xem mục có số liệu', 'See scenes with data', '查看有数据的场景', 'Өгөгдөлтэй үзэгдлийг үзэх'],
+  chartMissing: ['누락된 데이터', 'Dữ liệu cần có', 'Data required', '所需数据', 'Шаардлагатай өгөгдөл'],
+  dataStatus: ['데이터 상태', 'Trạng thái dữ liệu', 'Data status', '数据状态', 'Өгөгдлийн төлөв'],
+  retry: ['다시 시도', 'Thử tải lại', 'Try again', '重试', 'Дахин оролдох'],
   readySampleInsight: [
     '이번 공개 집계의 분석 표본은 {value}건입니다.',
     'Bản công bố hiện tại có mẫu phân tích gồm {value} phản hồi.',
@@ -100,7 +119,6 @@ export const text = {
     '比例以五个百分点为单位取整，合计可能与 100% 不同。',
     'Хувийг таван нэгжээр тоймлосон тул нийлбэр 100%-аас зөрж болно.'
   ],
-  heldInsight: v2Words.withheld,
   figureContext: [
     '별빛과 카메라 움직임은 장면을 안내합니다. 수치는 차트의 표시와 표에서 읽을 수 있습니다.',
     'Ánh sao và chuyển động camera dẫn qua các cảnh. Đọc số liệu qua ký hiệu trên biểu đồ và bảng.',
@@ -505,6 +523,17 @@ export const scenes = [
     ]
   }
 ];
+
+export const requiredData = {
+  purpose: ['청취 목적의 분포', 'Phân bố mục đích nghe nhạc', 'Distribution of listening purposes', '聆听目的分布', 'Сонсох зорилгын тархалт'],
+  flow: ['같은 응답의 스트레스 구간 × 장르 × 청취 목적', 'Mức căng thẳng × thể loại × mục đích nghe trong cùng một phản hồi', 'Stress band × genre × listening purpose within the same response', '同一份回答的压力区间 × 类型 × 聆听目的', 'Нэг хариултын стрессийн муж × төрөл × сонсох зорилго'],
+  resonance: ['장르별 청취 목적 분포', 'Phân bố mục đích nghe trong từng nhóm thể loại', 'Listening purposes by genre group', '各音乐类型组的聆听目的分布', 'Төрлийн бүлэг тус бүрийн сонсох зорилго'],
+  culture: ['문화적 배경별 장르 분포', 'Phân bố thể loại theo nhóm nền văn hóa', 'Genre choices by cultural background', '各文化背景组的类型分布', 'Соёлын орчноор ангилсан төрлийн сонголт'],
+  generation: ['연령 구간별 스트레스 분포', 'Phân bố mức căng thẳng theo nhóm tuổi', 'Stress distribution by age band', '各年龄组的压力分布', 'Насны бүлгээр ангилсан стрессийн тархалт'],
+  gender: ['성별 집단별 스트레스 분포', 'Phân bố mức căng thẳng theo nhóm giới tính', 'Stress distribution by gender group', '各性别组的压力分布', 'Хүйсийн бүлгээр ангилсан стрессийн тархалт'],
+  status: ['학업·업무 상태별 스트레스 분포', 'Phân bố mức căng thẳng theo tình trạng học tập và công việc', 'Stress distribution by study or work status', '各学习或工作状态的压力分布', 'Сурч ажиллаж буй байдлаар ангилсан стрессийн тархалт'],
+  emotion: ['감정 문항 6개를 모두 완료한 응답의 항목별 평균', 'Điểm trung bình từng mục từ các phản hồi trả lời đủ sáu câu cảm xúc', 'Six emotion means from responses completing all six items', '答完六项情绪题的回答在各项上的均值', 'Зургаан асуултыг бүгдийг бөглөсөн хариултын үзүүлэлт тус бүрийн дундаж']
+};
 
 export const research = {
   title:['외부 연구와 비교하기', 'Đối chiếu với nghiên cứu bên ngoài', 'Compare with external research', '与外部研究对照', 'Гадаад судалгаатай харьцуулах'],

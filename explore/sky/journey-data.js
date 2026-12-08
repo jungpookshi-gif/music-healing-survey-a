@@ -3,6 +3,7 @@ import {createStoryDataStore} from '../../story/live-store.js';
 import {storyV2Source} from '../../story/public-summary-v2.config.js';
 import {fetchStoryV2, InvalidStorySummary} from '../../story/public-summary-v2.js';
 
+const v1Panels = new Set(['prologue', 'stress', 'genres', 'minutes', 'correlation']);
 const matrixPanels = new Set(['resonance', 'culture', 'generation', 'gender', 'status']);
 const v2PanelNames = {genres: 'genre', flow: 'emotionalFlow'};
 const shareRows = rows => rows.map(({label, percent}) => ({label: String(label), value: percent}));
@@ -104,6 +105,16 @@ function v2Panel(release, key) {
     return {kind:'share', sample:panel.sample, rows:key === 'genres' ? rows.map(row => ({...row, key:row.label})) : rows};
   }
   return null;
+}
+
+export function missingPanelReason({data, error}, key) {
+  if (!data) {
+    if (error === 'schema') return 'schemaError';
+    return error ? 'unavailable' : 'loading';
+  }
+  if (!data.release.ready) return 'insufficient';
+  if (data.version === 2) return 'v2PanelAbsent';
+  return v1Panels.has(key) ? 'figUnavailable' : 'v2Required';
 }
 
 export function panelFor(data, key) {
