@@ -3,6 +3,21 @@ import {genres,translations} from '../assets/scripts/i18n/results.js';
 // The public page never requests raw responses, private APIs or new cross-tabs.
 const languages=['ko','vi','en','zh','mn'];
 const W={
+ stageStart:["출발","출발 — Khởi đầu","출발 — Start","출발 — 起点","출발 — Эхлэл"],
+ stageChange:["변화","변화 — Chuyển biến","변화 — Development","변화 — 展开","변화 — Өрнөл"],
+ stageFinding:["발견","발견 — Phát hiện","발견 — Discovery","발견 — 发现","발견 — Нээлт"],
+ stageExplore:["탐색","탐색 — Khám phá","탐색 — Explore","탐색 — 探索","탐색 — Судлах"],
+ openingQuestion:["우리는 언제 음악을 찾을까요?","Con người tìm đến âm nhạc khi nào?","When do people turn to music?","人们何时会去听音乐？","Хүмүүс хэзээ хөгжим сонсохыг хүсдэг вэ?"],
+ openingLead:["지난 7일을 돌아본 설문에서 사람들이 스트레스를 느낄 때 어떤 음악을 들었는지부터 살펴봅니다.","Từ những gì người tham gia kể về bảy ngày qua, câu chuyện bắt đầu với thể loại họ nghe nhiều nhất khi căng thẳng.","We start with the genres respondents listened to most when stressed during the past seven days.","我们从过去七天中受访者在感到压力时最常听的音乐类型开始。","Сүүлийн долоо хоногт оролцогчид стресстэй үедээ хамгийн их сонссон хөгжмийн төрлөөс түүхээ эхэлнэ."],
+ changeHeading:["여섯 장으로 살펴보는 청취 습관","Sáu góc nhìn về thói quen nghe nhạc","Six perspectives on listening habits","从六个角度看听音乐习惯","Сонсох дадлыг зургаан өнцгөөс харах"],
+ changeLead:["장르 선택에서 시작해 스트레스 분포와 청취 시간으로 시야를 넓히고, 개인 경험과 청취 목적, 문화적 배경에 관한 질문으로 이어집니다. 각 장은 같은 설문 자료를 다른 관점에서 살펴봅니다.","Từ lựa chọn thể loại, câu chuyện mở rộng sang điểm stress và thời lượng nghe, rồi đến trải nghiệm cá nhân, mục đích nghe và nền tảng văn hóa. Mỗi chương nhìn cùng bộ khảo sát từ một góc khác nhau.","The story widens from genre choices to stress and listening time, then to personal experience, listening purpose and cultural background. Each chapter offers a different view of the same survey.","故事从音乐类型选择扩展到压力与听歌时长，再探讨个人体验、聆听目的与文化背景。每一章从不同角度观察同一份调查。","Түүх хөгжмийн төрлийн сонголтоос стресс, сонсох хугацаа руу тэлж, дараа нь хувь хүний туршлага, зорилго, соёлын орчныг авч үзнэ. Бүлэг бүр нэг судалгааг өөр өнцгөөс харна."],
+ findingTitle:["음악 청취 시간과 스트레스는 얼마나 연관될까요?","Nghe lâu hơn có đi cùng mức stress thấp hơn?","Is longer listening associated with lower stress?","听音乐时间更长与较低压力有关吗？","Удаан хөгжим сонсох нь стресс бага байхтай холбоотой юу?"],
+ findingNearZero:["공개된 순위 상관은 0에 가까워, 청취 시간과 스트레스 점수 사이의 뚜렷한 순위 관계가 나타나지 않았습니다.","Hệ số gần 0 cho thấy mối liên hệ thứ hạng giữa thời lượng nghe và điểm stress rất yếu trong mẫu khảo sát.","The published rank correlation is close to zero, indicating little ordering agreement between listening time and reported stress in the sample.","公开的秩相关系数接近零，表明样本中听音乐时长与自报压力的秩次关系较弱。","Нийтэлсэн эрэмбийн хамаарал тэгтэй ойролцоо тул түүвэр дэх сонсох хугацаа ба стрессийн онооны эрэмбийн холбоо сул байна."],
+ findingPublished:["이 값은 청취 시간과 스트레스 점수의 순위 관계를 전체 공개 표본에서 요약합니다.","Hệ số tóm tắt mối liên hệ thứ hạng giữa thời lượng nghe và điểm stress trong các phản hồi được phân tích.","The coefficient summarizes the rank association between listening time and stress scores in the analyzed responses.","该系数概括纳入分析的回答中听音乐时长与压力评分的秩次关系。","Коэффициент нь шинжилгээнд орсон хариултын сонсох хугацаа ба стрессийн онооны эрэмбийн холбоог нэгтгэн харуулна."],
+ findingLimit:["한 주에 대한 자기보고 설문입니다. 음악을 듣기 전후의 변화나 청취의 효과를 판단하려면 그에 맞는 반복 측정이 필요합니다.","Mỗi người tự báo cáo trải nghiệm của mình trong bảy ngày trước khi trả lời. Để đánh giá mức stress thay đổi sau khi nghe nhạc, cần phép đo trước và sau phù hợp.","These are self-reports for the same week. Estimating how stress changes after listening requires suitable before-and-after measures.","这些是同一周的自我报告，要评估听音乐后压力如何变化，需要适当的前后测量。","Энэ нь нэг долоо хоногийн өөрийн үнэлгээ. Хөгжим сонссоны дараах стрессийн өөрчлөлтийг үнэлэхэд өмнөх ба дараах тохирох хэмжилт хэрэгтэй."],
+ stressReadTogether:["세 구간은 같은 7일을 평가한 응답에서 나온 분포입니다.","Các nhóm điểm mô tả mức stress tự báo cáo trong bảy ngày trước khi trả lời.","The bands describe responses about the same seven-day period.","三个区间描述同一七天期间的回答分布。","Гурван бүлэг нь нэг долоо хоногийн талаарх хариултын тархалтыг харуулна."],
+ researchGateway:["Research Observatory · 관리자","Research Observatory · Chủ dự án","Research Observatory · Owner access","Research Observatory · 项目所有者","Research Observatory · Эзэмшигчийн хандалт"],
+
  exploreHeading:["공개 데이터 탐색","Tự khám phá dữ liệu","Explore the released data","自主探索公开数据","Нийтэлсэн өгөгдлийг судлах"],
  soundGuide:["분포를 선택해 비율을 눈으로 비교하거나 음으로 들어 보세요. 비율이 높을수록 음높이가 올라갑니다. 수치가 표시되지 않은 항목은 재생하지 않습니다.","Chọn một phân bố để so sánh bằng mắt hoặc nghe từng tỷ lệ. Tỷ lệ càng cao, nốt càng cao. Chỉ các mục có tỷ lệ dạng số mới phát âm.","Choose a distribution to compare the shares visually or listen to them. Higher shares produce higher pitches. Only numeric shares are played.","选择一个分布，观察或聆听占比。占比越高，音调越高。仅播放有数值的占比。","Тархалтыг сонгон хувиудыг харьцуулах эсвэл сонсоно уу. Хувь өндөр байх тусам аялгуу өндөрсөнө. Зөвхөн тоон хувийг тоглуулна."],
  soundChoice:["공개 분포 선택","Chọn phân bố công khai","Choose a released distribution","选择公开分布","Нийтэлсэн тархалтыг сонгох"],
@@ -18,7 +33,6 @@ const W={
 
  genreInterpretation:["이 순위는 스트레스를 느낄 때 들은 음악을 보여 주며, 장르의 스트레스 완화 효과는 측정하지 않았습니다.","Thứ hạng cho biết người tham gia nghe gì khi căng thẳng, còn tác dụng của từng thể loại chưa được đo.","The ranking describes what respondents listened to when stressed, while the effect of each genre was not measured.","这一排序描述受访者压力时所听的音乐，各类型的减压效果未经测量。","Эрэмбэ нь стресстэй үед юу сонссоныг харуулна. Төрөл бүрийн стресс бууруулах нөлөөг хэмжээгүй."],
  stressInterpretation:["점수는 지난 7일에 대한 자기 평가이며, 구간은 점수 분포를 읽기 위해 묶었습니다.","Điểm là tự đánh giá trong bảy ngày qua, được gộp thành các khoảng để mô tả phân bố.","Scores are self-ratings for the past seven days, grouped into bands to describe their distribution.","评分是过去七天的自我评估，按区间归组以描述分布。","Оноо нь сүүлийн долоо хоногийн өөрийн үнэлгээ бөгөөд тархалтыг үзүүлэхийн тулд бүлэглэсэн."],
- correlationResult:["청취 시간과 스트레스의 공개 순위 상관은 ρ ≈ {rho}이며, 이 값으로 인과를 판단할 수 없습니다.","Tương quan thứ hạng giữa thời lượng nghe và stress là ρ ≈ {rho}, một giá trị mô tả mối liên hệ trong mẫu.","The released rank correlation between listening time and stress is ρ ≈ {rho}, which describes association within the sample.","听音乐时长与压力的公开秩相关为 ρ ≈ {rho}，反映样本中的关联。","Сонсох хугацаа ба стрессийн нийтэлсэн эрэмбийн хамаарал ρ ≈ {rho} бөгөөд энэ нь түүврийн холбоог дүрсэлнэ."],
  correlationPending:["청취 시간과 스트레스의 공개 상관계수는 현재 표시할 수 없습니다.","Chưa có hệ số tương quan công khai để hiển thị cho thời lượng nghe và stress.","A public correlation between listening time and stress is currently unavailable.","听音乐时长与压力的公开相关系数当前不可用。","Сонсох хугацаа ба стрессийн нийтэлсэн хамаарлыг одоогоор харуулах боломжгүй."],
  generationPending:["연령대별 청취 시간 교차 집계는 아직 공개되지 않았습니다.","Bảng chéo giữa nhóm tuổi và thời lượng nghe hiện chưa được công bố.","The age-by-listening-time cross-tabulation has not been released.","年龄组与听音乐时长的交叉汇总尚未公开。","Насны бүлэг ба сонсох хугацааны хөндлөн нэгтгэл хараахан нийтлэгдээгүй."],
  generationContext:["현재 능선은 연령을 합친 전체 공개 표본의 하루 평균 청취 시간만 보여 줍니다.","Các dãy núi hiện mô tả thời lượng nghe trung bình của toàn mẫu gộp mọi nhóm tuổi.","The current ridges show daily listening time for the overall released sample across all ages.","当前山脊只显示合并各年龄组后的公开样本日均听音乐时长。","Одоогийн нуруу бүх насыг нэгтгэсэн нийтэлсэн түүврийн өдрийн дундаж сонсох хугацааг харуулна."],
@@ -105,13 +119,7 @@ function finding(key){
 
 function analyses(key){
  if(key==='genres')return [finding('genres'),t('genreScope'),t('genreInterpretation')];
- if(key==='stress'){
-   const value=latest?.ready&&latest.correlation;
-   const correlation=typeof value==='number'
-     ?t('correlationResult').replace('{rho}',fmt(value,1))
-     :t('correlationPending');
-   return [finding('stress'),t('stressInterpretation'),correlation];
- }
+ if(key==='stress')return [finding('stress'),t('stressInterpretation'),t('stressReadTogether')];
  if(key==='generation'){
    const context=rows('minutes').length?t('generationResult').replace('{result}',finding('minutes')):t('generationContext');
    return [t('generationPending'),context,t('generationGrouping')];
@@ -663,6 +671,14 @@ async function playSound(){
  }
 }
 
+function renderDiscovery(){
+ const rho=latest?.ready?latest.correlation:null;
+ $('story-rho').textContent=typeof rho==='number'?'Spearman ρ ≈ '+fmt(rho,1):'';
+ $('story-discovery-result').textContent=typeof rho==='number'
+   ?t(Math.abs(rho)<=.1?'findingNearZero':'findingPublished')
+   :!latest&&!failed?tx('loading'):t('correlationPending');
+}
+
 function renderContent(){
  document.querySelectorAll('[data-story]').forEach(node=>node.textContent=t(node.dataset.story));
  $('story-source').textContent=t('scope')+' '+t('rounding');
@@ -673,6 +689,7 @@ function renderContent(){
  updateAnalyses();
  renderVisual();
  renderExplorer();
+ renderDiscovery();
 }
 
 function build(){
@@ -690,7 +707,7 @@ function build(){
    section.id='chapter-'+key;
    section.dataset.index=index;
    const card=el('div',undefined,'story-card');
-   card.append(el('p',number+' / '+title,'story-kicker'),el('h2',tr(question)),el('p',tr(lead)));
+   card.append(el('p',number+' / '+title,'story-kicker'),el('h3',tr(question)),el('p',tr(lead)));
    const analysis=el('div',undefined,'story-insight');
    analysis.id='analysis-'+key;
    analysis.append(...analyses(key).map(sentence=>el('p',sentence)));
@@ -701,7 +718,7 @@ function build(){
    }
    const method=el('p',t('method')+' · '+chartMethod(chapter),'story-note');
    method.id='method-'+key;
-   card.append(method);
+   if(key!=='culture'&&key!=='flow')card.append(method);
    section.append(card);
    $('story-steps').append(section);
  });
@@ -727,9 +744,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&soundSessi
 motionPreference.addEventListener?.('change',e=>{reduced=e.matches;renderVisual()});
 $('story-art').addEventListener('click',()=>{precision=false;renderVisual()});$('story-precision').addEventListener('click',()=>{precision=true;renderVisual()});$('story-motion').addEventListener('click',()=>{reduced=!reduced;renderVisual()});$('story-refresh').addEventListener('click',refresh);$('language').addEventListener('change',build);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAttempt>=300000)refresh()});
 build();
-const legacyChapter={'#chapter-minutes':'#chapter-generation','#chapter-correlation':'#chapter-stress'};
+const legacyChapter={'#chapter-minutes':'#chapter-generation','#chapter-correlation':'#story-finding'};
 const initialHash=legacyChapter[location.hash]||location.hash;
 const initialChapter=chapters.findIndex(([key])=>'#chapter-'+key===initialHash);
 if(initialChapter>=0)choose(initialChapter,true);
-if(location.hash==='#story-explore')$('story-explore').scrollIntoView();
+if(initialHash==='#story-finding'||initialHash==='#story-explore'){
+  if(location.hash!==initialHash)history.replaceState(history.state,'',initialHash);
+  $(initialHash.slice(1)).scrollIntoView();
+}
 refresh();setInterval(refresh,300000);

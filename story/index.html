@@ -4,17 +4,28 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://script.google.com https://script.googleusercontent.com">
 <link rel="stylesheet" href="../assets/site.css?v=20261205"><script src="../assets/site.js?v=20261205" defer></script>
-<link rel="stylesheet" href="./narrative.css?v=six-models-20261208"><script type="module" src="./narrative.js?v=six-models-20261208"></script></head><body><a class="skip" href="#main" data-text="skip">본문으로 건너뛰기</a>
+<link rel="stylesheet" href="./narrative.css?v=four-stages-20261208"><script type="module" src="./narrative.js?v=four-stages-20261208"></script></head><body><a class="skip" href="#main" data-text="skip">본문으로 건너뛰기</a>
 <header class="site-shell"><div class="top">
 <a class="brand" href="../">Music Healing DNA 2.0</a><nav id="main-nav" class="nav" aria-label="주 메뉴"><a href="../" data-text="home">홈</a><a href="../survey/" data-text="survey">설문</a><a href="../explore/" data-text="explore">탐색</a><a href="../story/" aria-current="page" data-text="story">데이터 스토리</a><a class="admin-link" href="../admin/"><span aria-hidden="true">🔒</span> <span data-text="admin">관리자</span></a></nav>
 <div class="language"><select id="language" aria-label="언어 / Language"><option value="ko">한국어</option><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh">简体中文</option><option value="mn">Монгол</option></select></div></div></header>
 <main id="main" class="story-main">
-<section class="story-hero"><p class="story-kicker">MUSIC HEALING DNA · THE HUMAN SOUND JOURNEY</p><h1 data-story="title">우리의 음악, 우리의 이야기</h1><p data-story="lead"></p></section>
+<section class="story-hero"><p class="story-kicker">MUSIC HEALING DNA · THE HUMAN SOUND JOURNEY</p><h1 data-story="title">우리의 음악, 우리의 이야기</h1><div class="story-stage story-opening" id="story-opening"><p class="story-kicker" data-story="stageStart">출발</p><h2 data-story="openingQuestion">우리는 언제 음악을 찾을까요?</h2><p data-story="openingLead"></p></div></section>
 <div class="story-release"><strong class="story-count" id="story-sample">—</strong><p id="story-status" role="status" aria-live="polite">공개 통계를 불러오는 중입니다.</p><button type="button" id="story-refresh" class="story-btn" data-story="refresh">새로 고침</button></div>
 <p class="story-note" id="story-source"></p>
+<section class="story-stage story-transition" id="story-transition" aria-labelledby="story-transition-title">
+<p class="story-kicker" data-story="stageChange">변화</p><h2 id="story-transition-title" data-story="changeHeading">여섯 장으로 살펴보는 음악과 스트레스</h2><p data-story="changeLead"></p>
 <div class="story-nav" id="story-nav" role="group" aria-label="Chapters"></div>
 <div class="story-grid"><aside class="story-visual" id="story-visual" aria-labelledby="story-visual-title"><h2 id="story-visual-title">Genre Constellation</h2><p id="story-visual-scope" class="story-note" hidden></p><div class="story-toolbar" id="story-toolbar"><button id="story-art" class="story-btn" type="button" aria-pressed="true" data-story="art">예술 보기</button><button id="story-precision" class="story-btn" type="button" aria-pressed="false" data-story="precision">정확한 비교</button><button id="story-motion" class="story-btn" type="button" aria-pressed="false" data-story="motion">움직임 줄이기</button></div><div id="story-graphic"></div><p id="story-caption"></p><div class="legend" id="story-legend"></div><details id="story-data-table"><summary id="story-table-title" data-story="table">값과 읽는 방법</summary><table class="story-table" id="story-values"></table></details></aside><div class="story-steps" id="story-steps"></div></div>
-<section class="story-explore" id="story-explore" aria-labelledby="story-explore-title">
+</section>
+<section class="story-stage story-finding" id="story-finding" aria-labelledby="story-finding-title">
+ <p class="story-kicker" data-story="stageFinding">발견</p>
+ <h2 id="story-finding-title" data-story="findingTitle">음악 청취 시간과 스트레스는 얼마나 연관될까요?</h2>
+ <output id="story-rho" class="story-rho" aria-live="polite"></output>
+ <p id="story-discovery-result"></p>
+ <p class="story-note" data-story="findingLimit"></p>
+</section>
+<section class="story-stage story-explore" id="story-explore" aria-labelledby="story-explore-title">
+ <p class="story-kicker" data-story="stageExplore">탐색</p>
  <h2 id="story-explore-title" data-story="exploreHeading">공개 데이터 탐색</h2>
  <p class="story-note" data-story="soundGuide"></p>
  <div class="story-explore-controls">
@@ -29,6 +40,10 @@
  </div>
  <output id="sound-status" role="status" class="story-note"></output>
  <ul class="story-explore-values" id="sound-values"></ul>
+ <div class="story-explore-destinations">
+  <a class="button" href="https://jungpookshi-gif.github.io/music-healing-survey-a/explore/sky/">Sky of Listening</a>
+  <a class="button" href="https://jungpookshi-gif.github.io/music-healing-survey-a/admin/" data-story="researchGateway">Research Observatory · 관리자</a>
+ </div>
 </section>
-<footer class="story-footer"><h2 data-story="interpretation">공개 집계의 해석 범위</h2><p data-story="limits"></p><p data-story="ref"></p><p><a href="https://pudding.cool/process/scrollytelling-sticky/">The Pudding · Scrollytelling</a> · <a href="https://vis.stanford.edu/papers/narrative.html">Segel &amp; Heer · Narrative Visualization</a></p><a class="button primary" href="../explore/" data-story="explore">음악 우주 탐색</a></footer><noscript><p>JavaScript가 필요합니다. / JavaScript is required.</p></noscript>
+<footer class="story-footer"><h2 data-story="interpretation">공개 집계의 해석 범위</h2><p data-story="limits"></p><p data-story="ref"></p><p><a href="https://pudding.cool/process/scrollytelling-sticky/">The Pudding · Scrollytelling</a> · <a href="https://vis.stanford.edu/papers/narrative.html">Segel &amp; Heer · Narrative Visualization</a></p></footer><noscript><p>JavaScript가 필요합니다. / JavaScript is required.</p></noscript>
 </main></body></html>
