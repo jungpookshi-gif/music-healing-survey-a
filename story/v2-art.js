@@ -114,6 +114,26 @@ export function paintV2(svg, key, panel, precision, chart) {
       text(layer,495,y+15,metric,{'text-anchor':'end','font-size':12});
     });
   }
+  function purposeRings() {
+    const cx=260, cy=215;
+    const spacing=Math.min(29,145/Math.max(1,panel.rows.length-1));
+    panel.rows.forEach((row,i)=>{
+      const r=52+i*spacing, color=palette[i%palette.length];
+      add(layer,'circle',{cx,cy,r,fill:'none',stroke:color,'stroke-opacity':.19,'stroke-width':9});
+      const description=groupName(row.label)+' · '+share(row.percent);
+      if(row.percent===100) {
+        item('circle',{cx,cy,r,fill:'none',stroke:color,'stroke-width':9},description);
+      } else if(row.percent>0) {
+        const a=row.percent/100*2*Math.PI-Math.PI/2;
+        const end=[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+        const path=['M',cx,cy-r,'A',r,r,0,row.percent>50?1:0,1,...end].join(' ');
+        item('path',{d:path,fill:'none',stroke:color,'stroke-width':9,'stroke-linecap':'round'},description);
+      }
+      text(layer,cx+10,cy-r+3,String(i+1),{'text-anchor':'start','font-size':10,fill:'#e6efff'});
+      const y=427+i%2*14, x=88+Math.floor(i/2)*112;
+      text(layer,x,y,String(i+1)+' · '+share(row.percent),{'font-size':11,fill:color});
+    });
+  }
   function emotionRadar() {
     const center=[260,222],radius=142;
     const point=(i,r)=>[center[0]+r*Math.sin(i*Math.PI/3),center[1]-r*Math.cos(i*Math.PI/3)];
@@ -131,6 +151,8 @@ export function paintV2(svg, key, panel, precision, chart) {
   if(key==='flow') {
     if(!precision)flow();
     else ranked(panel.rows.map(row=>({...row,label:[row.stress,row.genre,row.purpose].map(groupName).join(' · ')})));
+  } else if(key==='purpose'&&!precision) {
+    purposeRings();
   } else if(key==='emotion') {
     if(precision)ranked(panel.rows,true);
     else emotionRadar();

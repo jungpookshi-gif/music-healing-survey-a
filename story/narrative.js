@@ -3,6 +3,8 @@ import {fetchStoryV2, InvalidStorySummary} from './public-summary-v2.js';
 import {createStoryDataStore, refreshInterval} from './live-store.js';
 import {storyV2Source} from './public-summary-v2.config.js';
 import {v2Words, v2Labels} from './v2-words.js';
+import {listeningPurposeEndpoint} from './listening-purpose.config.js';
+import {fetchListeningPurpose} from './listening-purpose.js';
 import {paintV2} from './v2-art.js';
 import {genres,translations} from '../assets/scripts/i18n/results.js';
 // The public page never requests raw responses, private APIs or new cross-tabs.
@@ -59,6 +61,7 @@ const chapters = [
 const $=id=>document.getElementById(id);const L=()=>Math.max(0,languages.indexOf(document.documentElement.lang));const tr=a=>a[L()];const t=k=>tr(W[k]);const tx=k=>tr(translations[k]);const fmt=(x,d=0)=>new Intl.NumberFormat(languages[L()],{maximumFractionDigits:d}).format(x);const share=p=>p===0?'< 5%':'≈ '+fmt(p)+'%';
 const color=['#8da6f5','#63d1c0','#e5c36e','#b69af4','#ee9dbf','#e99b79','#8ed5f3','#a4b9df'];const genreColor={classical_piano:'#48afff',ballad:'#ff58b0',hiphop_rnb:'#ffb93f',pooled:'#37dfc6',lofi_ambient:'#ad75ff'};
 let dataState={data:null,error:null,checkedAt:null,pending:false};
+let purposeState={data:null,error:null,pending:false};
 let motionOverride=null,scrollFrame=0,active=0,precision=false,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,minutes=null,stress=null,observer;
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const ns='http://www.w3.org/2000/svg';const S=(tag,attrs={},text)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;return n};const add=(p,tag,a,text)=>{const n=S(tag,a,text);p.append(n);return n};const text=(p,x,y,s,attrs={})=>add(p,'text',{x,y,fill:'#dce6f8','font-size':12,'text-anchor':'middle',...attrs},s);
@@ -67,7 +70,13 @@ const v2PanelKeys={genres:'genre',flow:'emotionalFlow'};
 const customCharts=new Set(['purpose','flow','resonance','culture','generation','emotion','gender','status','frequency','frequencyStress']);
 const chapterTitle=chapter=>W[chapter[0]+'Title']?t(chapter[0]+'Title'):tr(chapter[1]);
 const groupName=key=>tr(v2Labels[key] || genres[key] || [String(key),String(key),String(key),String(key),String(key)]);
-const panelFor=key=>dataState.data?.panels?.[v2PanelKeys[key]||key] ?? null;
+const purposePanel=()=>purposeState.data?.sample>0?purposeState.data:null;
+const panelFor=key=>dataState.data?.panels?.[v2PanelKeys[key]||key]
+ ?? (key==='purpose'?purposePanel():null);
+function purposeUnavailable(){
+ if(purposeState.error)return purposeState.error==='schema'?t('schemaError'):tx('unavailable');
+ return purposeState.data?tx('insufficient'):tx('loading');
+}
 const records=()=>dataState.data;
 const sourceLabel=()=>t(storyV2Source?(storyV2Source.fixture?'fixture':storyV2Source.snapshot?'snapshot':'live'):'publicV1Live');
 const coefficient=()=>storyV2Source?panelFor('correlation')?.rho??null:records()?.correlation??null;
@@ -91,7 +100,8 @@ function rows(key){
 }
 function insight(key){
  if(key==='fingerprint')return t('local');
- if(!records()?.ready)return tx(dataState.error?'unavailable':'insufficient');
+ if(key==='purpose'&&listeningPurposeEndpoint&&!panelFor(key))return purposeUnavailable();
+ if(!records()?.ready&&!panelFor(key))return tx(dataState.error?'unavailable':'insufficient');
  if(key==='overview')return t('groupSample')+' · '+fmt(records().sample);
  if(key==='correlation'){
   const r=coefficient();
@@ -189,6 +199,13 @@ function values(key) {
  return [];
 }
 function captionFor(key,c) {
+ if(key==='purpose'&&listeningPurposeEndpoint&&!dataState.data?.panels?.purpose){
+  const panel=purposePanel();
+  if(!panel)return purposeUnavailable();
+  const date=new Intl.DateTimeFormat(languages[L()],{dateStyle:'medium',timeStyle:'short'}).format(new Date(panel.sourceModifiedAt));
+  return t('purposeMethods')+' · '+t('groupSample')+' '+fmt(panel.sample)+' · '+t('purposeSourceTime')+' '+date
+   +(purposeState.error?' · '+tx('stale'):'');
+ }
  if(!storyV2Source)return customCharts.has(key)?t('publicV1Withheld'):key==='stress'?tr(c[4])+' '+aw('particles')+' '+aw('unknown'):tr(c[4]);
  const panel=panelFor(key)||(key==='stress'?panelFor('stressBands'):null);
  if(!panel&&key!=='overview'&&key!=='fingerprint')return t('withheld');
@@ -303,7 +320,7 @@ function renderContent() {
   result?(result.ready?sourceLabel():tx('insufficient')):tx('loading');
  $('story-status').textContent=status;
  $('story-sample').textContent=result?.ready?tx('sample')+' · '+fmt(result.sample):'—';
- $('story-refresh').disabled=pending;
+ $('story-refresh').disabled=pending||purposeState.pending;
  const timestamps=$('story-timestamps');
  timestamps.hidden=!checkedAt;
  if(!timestamps.hidden){
@@ -315,7 +332,7 @@ function renderContent() {
  updateInsights();
  renderVisual();
  renderAtlas();
- $('story-runtime').textContent='R20261208.3 · '+t('runtimeReady');
+ $('story-runtime').textContent='R20261209.1 · '+t('runtimeReady');
 }
 function build() {
  observer?.disconnect();
@@ -389,26 +406,40 @@ const liveStore=createStoryDataStore({
  onChange:state=>{
   const onlyPendingChanged=dataState.data===state.data&&dataState.error===state.error&&dataState.checkedAt===state.checkedAt;
   dataState=state;
-  if(onlyPendingChanged)$('story-refresh').disabled=state.pending;
+  if(onlyPendingChanged)$('story-refresh').disabled=state.pending||purposeState.pending;
   else renderContent();
  },
  retryNetwork:true,
  timeoutMs:6_000
 });
+const purposeStore=listeningPurposeEndpoint?createStoryDataStore({
+ load:signal=>fetchListeningPurpose(listeningPurposeEndpoint,signal),
+ isVisible:()=>!document.hidden,
+ onChange:state=>{
+  const onlyPendingChanged=purposeState.data===state.data&&purposeState.error===state.error;
+  purposeState=state;
+  if(onlyPendingChanged)$('story-refresh').disabled=state.pending||dataState.pending;
+  else renderContent();
+ }
+}):null;
+const storyStores=purposeStore?[liveStore,purposeStore]:[liveStore];
+
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',e=>{if(motionOverride===null){reduced=e.matches;renderVisual()}});
 $('story-art').addEventListener('click',()=>{precision=false;renderVisual()});
 $('story-precision').addEventListener('click',()=>{precision=true;renderVisual()});
 $('story-motion').addEventListener('click',()=>{motionOverride=!reduced;reduced=motionOverride;renderVisual()});
-$('story-refresh').addEventListener('click',liveStore.refresh);
+$('story-refresh').addEventListener('click',()=>storyStores.forEach(store=>store.refresh()));
 $('language').addEventListener('change',build);
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden)liveStore.pause();
- else liveStore.refreshIfDue();
+ for(const store of storyStores){
+  if(document.hidden)store.pause();
+  else store.refreshIfDue();
+ }
 });
 document.querySelectorAll('[data-atlas-chapter]').forEach(link=>link.addEventListener('click',event=>{
  const index=chapters.findIndex(chapter=>chapter[0]===link.dataset.atlasChapter);
  if(index>=0){event.preventDefault();choose(index,true);}
 }));
 build();
-liveStore.refresh();
-setInterval(liveStore.refreshIfDue,refreshInterval);
+storyStores.forEach(store=>store.refresh());
+setInterval(()=>storyStores.forEach(store=>store.refreshIfDue()),refreshInterval);
