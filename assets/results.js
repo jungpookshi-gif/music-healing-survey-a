@@ -1,7 +1,7 @@
 import {languages as langCodes} from './scripts/i18n/languages.js';
 import {genres,translations} from './scripts/i18n/results.js';
-import {coreSummary,releaseStore} from './scripts/api/public-release.js?v=baseline-v2-20261209';
-import {v2Words,v2Labels} from '../story/v2-words.js?v=baseline-v2-20261209';
+import {coreSummary,releaseStore} from './scripts/api/public-release.js?v=expanded-v2-20261209';
+import {v2Words,v2Labels} from '../story/v2-words.js?v=expanded-v2-20261209';
 
 const refreshWords=['새로 고침','Làm mới','Refresh','刷新','Шинэчлэх'];
 const targets = [...document.querySelectorAll('[data-results]')];
@@ -52,7 +52,7 @@ function render() {
     const message = failed ? t(latest ? 'stale' : 'unavailable') :
       latest ? (latest.ready && latest.version === 2 ? tr(v2Words.v2Note) : t(latest.ready ? 'note' : 'insufficient')) : t('loading');
     const formatDate = value => new Intl.DateTimeFormat(locale(),{dateStyle:'short',timeStyle:'short'}).format(new Date(value));
-    const source=latest?.review?v2Words.ownerReview:latest?.baselineV2?v2Words.baselineV2Live:null;
+    const source=latest?.review?v2Words.ownerReview:latest?.expandedV2?v2Words.expandedV2Live:latest?.baselineV2?v2Words.baselineV2Live:null;
     const parts = [source?tr(source):null,message].filter(Boolean);
     if (latest?.sourceModifiedAt) parts.push(tr(v2Words.purposeSourceTime)+' '+formatDate(latest.sourceModifiedAt));
     if (latest?.generatedAt) parts.push(tr(v2Words.generatedAt)+' '+formatDate(latest.generatedAt));

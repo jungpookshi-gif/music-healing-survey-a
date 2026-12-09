@@ -1,5 +1,5 @@
-import {releaseStore} from '../assets/scripts/api/public-release.js?v=baseline-v2-20261209';
-import {reviewMethodKeys, v2Words, v2Labels} from './v2-words.js?v=baseline-v2-20261209';
+import {releaseStore} from '../assets/scripts/api/public-release.js?v=expanded-v2-20261209';
+import {reviewMethodKeys, v2Words, v2Labels} from './v2-words.js?v=expanded-v2-20261209';
 import {paintV2} from './v2-art.js';
 import {genres,translations} from '../assets/scripts/i18n/results.js';
 // The public page never requests raw responses, private APIs or new cross-tabs.
@@ -76,16 +76,18 @@ function purposeRank(panel) {
 const records=()=>dataState.data?.release;
 const usesV2=()=>dataState.data?.version===2;
 const isReview=()=>dataState.data?.review===true;
+const isExpanded=()=>Boolean(records()?.expandedAt);
 const noReleaseMessage=()=>dataState.error==='schema'?t('schemaError'):tx(dataState.error?'unavailable':'loading');
 const panelFor=key=>records()?.panels?.[v2PanelKeys[key]||key];
-const sourceLabel=()=>t(isReview()?'ownerReview':dataState.data?.baselineV2?'baselineV2Live':usesV2()?'live':'publicV1Live');
+const sourceLabel=()=>t(isReview()?'ownerReview':isExpanded()?'expandedV2Live':dataState.data?.baselineV2?'baselineV2Live':usesV2()?'live':'publicV1Live');
 const sampleLabel=()=>t(isReview()?'reviewSampleShort':'groupSample');
 const flowShare=value=>isReview()&&value===0?'0%':share(value);
 const missingChart=key=>isReview() ? t(key==='emotion'?'emotionSampleRequired':'reviewWithheld') :
  t(usesV2()?'withheld':'publicV1Withheld');
-const coefficient=()=>usesV2()?panelFor('correlation')?.rho??null:records()?.correlation??null;
+const baselineSummary=()=>records()?.baseline??(!usesV2()?records():null);
+const coefficient=()=>baselineSummary()?baselineSummary().correlation:panelFor('correlation')?.rho??null;
 function rows(key){
- if(usesV2()){
+ if(!baselineSummary()&&usesV2()){
   const panel=key==='stress' ? panelFor('stressBands') ?? panelFor('stress') : panelFor(key);
   return (panel?.rows||[]).map((row,i)=>{
    const [first,last=first]=String(row.label).split('–').map(Number);
@@ -95,8 +97,9 @@ function rows(key){
      color:shade||color[i%color.length],key:row.label,from:first,to:last};
   });
  }
- if(!records()?.ready)return [];
- return (records()[key]||[]).map((v,i)=>({
+ const baseline=baselineSummary();
+ if(!baseline?.ready)return [];
+ return (baseline[key]||[]).map((v,i)=>({
   label:key==='genres'?tr(genres[v.key]):(v.from===v.to?fmt(v.from):key==='minutes'&&v.to===1440?'≥ '+fmt(v.from):fmt(v.from)+'–'+fmt(v.to))+' '+tx(key==='minutes'?'min':'point'),
   percent:v.percent,color:key==='stress'?spectrum[i]:key==='genres'?(genreColor[v.key]||color[i%color.length]):color[i%color.length],
   key:v.key,from:v.from,to:v.to
@@ -245,13 +248,16 @@ function values(key) {
 function captionFor(key,c) {
  if(!records()&&key!=='fingerprint')return noReleaseMessage();
  if(!usesV2())return customCharts.has(key)?t('publicV1Withheld'):key==='stress'?tr(c[4])+' '+aw('particles')+' '+aw('unknown'):tr(c[4]);
+ if(isExpanded()&&['stress','minutes','genres','correlation'].includes(key)) {
+  return key==='stress'?tr(c[4])+' '+aw('particles')+' '+aw('unknown'):tr(c[4]);
+ }
  const panel=key==='stress' ? panelFor('stressBands') ?? panelFor('stress') : panelFor(key);
  if(!panel&&key!=='overview'&&key!=='fingerprint')return missingChart(key);
  const method=key==='flow'?t('flowMethod'):key==='emotion'?t('emotionMethod'):key==='stress'?t('stressMethod'):
   key==='correlation'?t('correlationLimits'):panel?.rows?.[0]?.values?t('matrixMethod'):tr(c[4]);
- const reviewMethod=isReview()&&reviewMethodKeys[key]?t(reviewMethodKeys[key]):'';
+ const reviewMethod=(isReview()||isExpanded())&&reviewMethodKeys[key]?t(reviewMethodKeys[key]):'';
  const details=key==='stress'&&reviewMethod?reviewMethod:[method,reviewMethod].filter(Boolean).join(' ');
- return details+(panel?.sample?' · '+sampleLabel()+' '+fmt(panel.sample):'')+(key==='stress'?' '+aw('particles')+' '+aw('unknown'):'');
+ return details+(panel?.sample?' · '+(isExpanded()?t('minimumSample'):sampleLabel())+' '+fmt(panel.sample):'')+(key==='stress'?' '+aw('particles')+' '+aw('unknown'):'');
 }
 function renderVisual() {
  const c=chapters[active],key=c[0],visual=$('story-visual');
@@ -358,7 +364,7 @@ function renderContent() {
  document.querySelectorAll('[data-story]').forEach(node=>node.textContent=t(node.dataset.story));
  $('story-limits').textContent=t('v2Limits');
  const result=records();
- $('story-source').textContent=(usesV2()?t('v2Note'):tx('note')+' '+tx('percentNote'))+' '+t('rounding');
+ $('story-source').textContent=(isExpanded()?t('expandedV2Note'):usesV2()?t('v2Note'):tx('note')+' '+tx('percentNote'))+' '+t('rounding');
  const {error,checkedAt,pending}=dataState;
  const errorText=error==='schema'?t('schemaError'):tx('unavailable');
  const status=error?(result?tx('stale')+' '+errorText:errorText):
@@ -372,7 +378,9 @@ function renderContent() {
   const formatter=new Intl.DateTimeFormat(languages[L()],{dateStyle:'medium',timeStyle:'short'});
   const compiled=result?.generatedAt?formatter.format(new Date(result.generatedAt)):t('unknownGeneratedAt');
   const sourceTime=result?.sourceModifiedAt?formatter.format(new Date(result.sourceModifiedAt)):null;
-  timestamps.textContent=[sourceTime&&t('purposeSourceTime')+' · '+sourceTime,usesV2()&&t('generatedAt')+' · '+compiled,
+  const expandedDate=result?.expandedAt?new Intl.DateTimeFormat(languages[L()],{dateStyle:'medium',timeZone:'UTC'}).format(new Date(result.expandedAt)):null;
+  timestamps.textContent=[sourceTime&&t('purposeSourceTime')+' · '+sourceTime,
+   expandedDate?t('expansionDate')+' · '+expandedDate:usesV2()&&t('generatedAt')+' · '+compiled,
    t('checked')+' · '+formatter.format(checkedAt)].filter(Boolean).join(' / ');
  }
  $('story-progress').setAttribute('aria-label',t('progress'));

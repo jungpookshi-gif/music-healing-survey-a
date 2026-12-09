@@ -1,7 +1,7 @@
 import {fetchPublicSummary} from './public-summary.js';
 import {createStoryDataStore, refreshInterval} from '../../../story/live-store.js';
-import {storyV2Source} from '../../../story/public-summary-v2.config.js?v=baseline-v2-20261209';
-import {fetchStoryV2, InvalidStorySummary} from '../../../story/public-summary-v2.js?v=baseline-v2-20261209';
+import {storyV2Source} from '../../../story/public-summary-v2.config.js?v=expanded-v2-20261209';
+import {fetchStoryV2, InvalidStorySummary} from '../../../story/public-summary-v2.js?v=expanded-v2-20261209';
 import {reviewSnapshotPath} from '../../../story/review-profile.js';
 
 let current = {data:null, error:null, checkedAt:null, pending:false};
@@ -45,7 +45,10 @@ async function loadRelease(signal) {
   if (endpoint) {
     try {
       const release = await fetchPreferredV2(endpoint, signal);
-      if (storyV2Source.baselineOnly && !release.baseline) throw new InvalidStorySummary();
+      if ((storyV2Source.requireBaseline || storyV2Source.baselineOnly) && !release.baseline) {
+        throw new InvalidStorySummary();
+      }
+      if (release.expandedAt) return {version:2, release};
       // Retain the V1 chart semantics and identify the actual transport separately.
       return release.baseline ? {version:1, release:release.baseline, baselineV2:true} : {version:2, release};
     } catch (error) {
@@ -107,6 +110,7 @@ export function coreSummary(data) {
   if (!data) return null;
   const {version,release} = data;
   if (version === 1) return {...release,version,baselineV2:data.baselineV2===true};
+  if (release.baseline) return {...release.baseline,version,expandedV2:true};
   const {panels} = release;
   return {
     ready:release.ready,

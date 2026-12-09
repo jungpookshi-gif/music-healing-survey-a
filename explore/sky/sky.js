@@ -1,11 +1,11 @@
-import {createJourney} from './journey.js?v=baseline-v2-20261209';
+import {createJourney} from './journey.js?v=expanded-v2-20261209';
 import {cameraEase,clamp,panInView,projectPoint,viewportScale} from './camera.js';
 import {resolveQuality,visualDesign} from './design.js';
 import {bindSkyInteraction} from './interaction-controls.js';
 import {createMusicPlayer} from './music-player.js';
 import {performanceProbe} from './performance-probe.js';
-import {createResearchData} from './research-data.js?v=baseline-v2-20261209';
-import {v2Words} from '../../story/v2-words.js?v=baseline-v2-20261209';
+import {createResearchData} from './research-data.js?v=expanded-v2-20261209';
+import {v2Words} from '../../story/v2-words.js?v=expanded-v2-20261209';
 import {genres as G,genreKeys as GENRE_KEYS,groups} from './genre-systems.js';
 import {words} from './localization.js';
 import {genres as releaseGenres, translations as releaseText} from '../../assets/scripts/i18n/results.js';
@@ -380,7 +380,7 @@ function renderRelease(){
  const {release:publicRelease,status:releaseState,received:releaseTime,pending}=research.state;
  $('refreshData').disabled=pending;
  $('researchStatus').setAttribute('aria-busy',String(pending));
- const source=publicRelease?.review?'ownerReview':publicRelease?.baselineV2?'baselineV2Live':publicRelease?.version===2?'live':null;
+ const source=publicRelease?.review?'ownerReview':publicRelease?.expandedV2?'expandedV2Live':publicRelease?.baselineV2?'baselineV2Live':publicRelease?.version===2?'live':null;
  $('researchStatus').textContent=releaseState==='note'&&source?v2Words[source][lang]:rt(releaseState);
  $('researchStatus').dataset.state=releaseState;
  const currentKey=GENRE_KEYS[selected];

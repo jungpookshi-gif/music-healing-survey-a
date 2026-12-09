@@ -1,6 +1,6 @@
 import {genres, translations} from '../../assets/scripts/i18n/results.js';
-import {releaseStore as data} from '../../assets/scripts/api/public-release.js?v=baseline-v2-20261209';
-import {reviewMethodKeys, v2Labels, v2Words} from '../../story/v2-words.js?v=baseline-v2-20261209';
+import {releaseStore as data} from '../../assets/scripts/api/public-release.js?v=expanded-v2-20261209';
+import {reviewMethodKeys, v2Labels, v2Words} from '../../story/v2-words.js?v=expanded-v2-20261209';
 import {missingPanelReason, panelFor} from './journey-data.js';
 import {journeyChart, journeyValues} from './journey-charts.js';
 import {chapters, scenes, text, research, requiredData} from './journey-copy.js';
@@ -200,7 +200,7 @@ export function createJourney({get, languages, camera, free, setReduced}) {
   }
 
   function updateStatus() {
-    const source = state.data?.review ? t('ownerReview') : state.data?.baselineV2 ? t('baselineV2Live') :
+    const source = state.data?.review ? t('ownerReview') : state.data?.release.expandedAt ? t('expandedV2Live') : state.data?.baselineV2 ? t('baselineV2Live') :
       state.data?.version === 2 ? t('live') : state.data?.fallback ? t('v2Fallback') :
       state.data ? t('v1Fallback') : '';
     const parts = [source];
@@ -254,7 +254,7 @@ export function createJourney({get, languages, camera, free, setReduced}) {
     get('sj-precision').hidden = needsChart;
     const parts = [];
     if (scene.key === 'prologue') parts.push(t('illustration'));
-    if (panel?.sample !== undefined) parts.push(t('publishedSample') + ' ' + number(panel.sample));
+    if (panel?.sample !== undefined) parts.push(t(state.data?.release.expandedAt?'minimumSample':'publishedSample') + ' ' + number(panel.sample));
     if (panel && artistic && scene.key === 'genres') parts.push(t('areaLegend'));
     if (panel && artistic && scene.key === 'flow') parts.push(t('flowLegend'));
     context.textContent = parts.join(' · ');
