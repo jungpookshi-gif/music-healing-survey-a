@@ -78,7 +78,7 @@ const usesV2=()=>dataState.data?.version===2;
 const isReview=()=>dataState.data?.review===true;
 const noReleaseMessage=()=>dataState.error==='schema'?t('schemaError'):tx(dataState.error?'unavailable':'loading');
 const panelFor=key=>records()?.panels?.[v2PanelKeys[key]||key];
-const sourceLabel=()=>t(isReview()?'ownerReview':usesV2()?'live':'publicV1Live');
+const sourceLabel=()=>t(isReview()?'ownerReview':dataState.data?.baselineV2?'baselineV2Live':usesV2()?'live':'publicV1Live');
 const sampleLabel=()=>t(isReview()?'reviewSampleShort':'groupSample');
 const flowShare=value=>isReview()&&value===0?'0%':share(value);
 const missingChart=key=>isReview() ? t(key==='emotion'?'emotionSampleRequired':'reviewWithheld') :

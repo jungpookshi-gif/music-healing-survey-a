@@ -200,7 +200,8 @@ export function createJourney({get, languages, camera, free, setReduced}) {
   }
 
   function updateStatus() {
-    const source = state.data?.review ? t('ownerReview') : state.data?.version === 2 ? t('live') : state.data?.fallback ? t('v2Fallback') :
+    const source = state.data?.review ? t('ownerReview') : state.data?.baselineV2 ? t('baselineV2Live') :
+      state.data?.version === 2 ? t('live') : state.data?.fallback ? t('v2Fallback') :
       state.data ? t('v1Fallback') : '';
     const parts = [source];
     if (state.error) parts.push(t(state.data ? 'stale' : state.error === 'schema' ? 'schemaError' : 'unavailable'));

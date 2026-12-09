@@ -46,8 +46,8 @@ async function loadRelease(signal) {
     try {
       const release = await fetchPreferredV2(endpoint, signal);
       if (storyV2Source.baselineOnly && !release.baseline) throw new InvalidStorySummary();
-      // Keep the established V1 methodology and source labels for baseline-only responses.
-      return release.baseline ? {version:1, release:release.baseline} : {version:2, release};
+      // Retain the V1 chart semantics and identify the actual transport separately.
+      return release.baseline ? {version:1, release:release.baseline, baselineV2:true} : {version:2, release};
     } catch (error) {
       if (signal.aborted) throw signal.reason;
       // Once V2 has loaded, preserve that validated release during outages.
@@ -106,7 +106,7 @@ function numericBands(panel) {
 export function coreSummary(data) {
   if (!data) return null;
   const {version,release} = data;
-  if (version === 1) return {...release,version};
+  if (version === 1) return {...release,version,baselineV2:data.baselineV2===true};
   const {panels} = release;
   return {
     ready:release.ready,
