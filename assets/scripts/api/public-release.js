@@ -45,6 +45,7 @@ async function loadRelease(signal) {
   if (endpoint) {
     try {
       const release = await fetchPreferredV2(endpoint, signal);
+      if (storyV2Source.baselineOnly && !release.baseline) throw new InvalidStorySummary();
       // Keep the established V1 methodology and source labels for baseline-only responses.
       return release.baseline ? {version:1, release:release.baseline} : {version:2, release};
     } catch (error) {
