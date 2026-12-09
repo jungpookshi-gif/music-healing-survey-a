@@ -1,6 +1,7 @@
 import {
   reviewDistributions, reviewFlowAxes, reviewGenreChoices, reviewMatrices, reviewProfile, reviewPurposeChoices,
 } from './review-profile.js';
+import {validResult} from '../assets/scripts/api/public-summary.js';
 
 export const v2Schema = 'music-healing-dna.public-summary.v2';
 
@@ -57,6 +58,17 @@ const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2
 
 export function validateV2(payload, {review = false} = {}) {
   const required = ['ok','schema','ready','sample','panels'];
+  if (payload && Object.hasOwn(payload,'baseline')) {
+    const baseline=payload.baseline;
+    return !review && shape(payload,[...required,'baseline'])
+      && payload.ok === true && payload.schema === v2Schema
+      && validResult(baseline)
+      && baseline.ready === payload.ready && baseline.sample === payload.sample
+      && new Set(baseline.genres.map(row=>row.key)).size === baseline.genres.length
+      && (baseline.ready || !(baseline.stress.length || baseline.minutes.length || baseline.genres.length
+        || baseline.correlation !== null))
+      && shape(payload.panels,panelKeys) && Object.values(payload.panels).every(panel=>panel === null);
+  }
   const withTimestamp = payload && Object.hasOwn(payload,'generatedAt');
   const withPeriod = payload && Object.hasOwn(payload,'period');
   const fields=[...required,...(withTimestamp?['generatedAt']:[]),...(withPeriod?['period']:[]),

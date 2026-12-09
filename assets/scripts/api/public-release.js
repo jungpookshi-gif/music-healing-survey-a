@@ -44,7 +44,9 @@ async function loadRelease(signal) {
   const endpoint = approvedV2Endpoint();
   if (endpoint) {
     try {
-      return {version:2, release:await fetchPreferredV2(endpoint, signal)};
+      const release = await fetchPreferredV2(endpoint, signal);
+      // Keep the established V1 methodology and source labels for baseline-only responses.
+      return release.baseline ? {version:1, release:release.baseline} : {version:2, release};
     } catch (error) {
       if (signal.aborted) throw signal.reason;
       // Once V2 has loaded, preserve that validated release during outages.
