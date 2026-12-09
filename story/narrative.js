@@ -1,5 +1,5 @@
 import {releaseStore} from '../assets/scripts/api/public-release.js';
-import {v2Words, v2Labels} from './v2-words.js';
+import {reviewMethodKeys, v2Words, v2Labels} from './v2-words.js';
 import {paintV2} from './v2-art.js';
 import {genres,translations} from '../assets/scripts/i18n/results.js';
 // The public page never requests raw responses, private APIs or new cross-tabs.
@@ -69,15 +69,20 @@ const v2PanelKeys={genres:'genre',flow:'emotionalFlow'};
 const customCharts=new Set(['purpose','flow','resonance','culture','generation','emotion','gender','status','frequency','frequencyStress','durationStress','ageOverview','genderOverview','cultureOverview','statusOverview']);
 const chapterTitle=chapter=>W[chapter[0]+'Title']?t(chapter[0]+'Title'):tr(chapter[1]);
 const groupName=key=>tr(v2Labels[key] || genres[key] || [String(key),String(key),String(key),String(key),String(key)]);
-const purposeName=key=>groupName(key==='pooled'?'pooledPurposes':key);
+const purposeName=key=>groupName(key==='pooled'?'pooledPurposes':key==='none'?'noListening':key);
 function purposeRank(panel) {
  return {...panel,rows:[...panel.rows].sort((a,b)=>b.percent-a.percent)};
 }
 const records=()=>dataState.data?.release;
 const usesV2=()=>dataState.data?.version===2;
+const isReview=()=>dataState.data?.review===true;
 const noReleaseMessage=()=>dataState.error==='schema'?t('schemaError'):tx(dataState.error?'unavailable':'loading');
 const panelFor=key=>records()?.panels?.[v2PanelKeys[key]||key];
-const sourceLabel=()=>t(usesV2()?'live':'publicV1Live');
+const sourceLabel=()=>t(isReview()?'ownerReview':usesV2()?'live':'publicV1Live');
+const sampleLabel=()=>t(isReview()?'reviewSample':'groupSample');
+const flowShare=value=>isReview()&&value===0?'0%':share(value);
+const missingChart=key=>isReview() ? t(key==='emotion'?'emotionSampleRequired':'reviewWithheld') :
+ t(usesV2()?'withheld':'publicV1Withheld');
 const coefficient=()=>usesV2()?panelFor('correlation')?.rho??null:records()?.correlation??null;
 function rows(key){
  if(usesV2()){
@@ -101,7 +106,7 @@ function insight(key){
  if(key==='fingerprint')return t('local');
  if(!records())return noReleaseMessage();
  if(!records().ready)return tx('insufficient');
- if(key==='overview')return t('groupSample')+' · '+fmt(records().sample);
+ if(key==='overview')return sampleLabel()+' · '+fmt(records().sample);
  if(key==='correlation'){
   const r=coefficient();
   return r===null?(usesV2()?t('withheld'):tx('insufficient')):
@@ -109,7 +114,7 @@ function insight(key){
  }
  const panel=panelFor(key);
  if(customCharts.has(key)){
-  if(!panel)return t(usesV2()?'withheld':'publicV1Withheld');
+  if(!panel)return missingChart(key);
   if(key==='emotion'){
    const highest=Math.max(...panel.rows.map(row=>row.mean));
    const names=panel.rows.filter(row=>row.mean===highest).map(row=>groupName(row.label));
@@ -126,7 +131,7 @@ function insight(key){
  }
  const ranked=panel?.rows
   ?.map(row=>({label:row.label===undefined?[row.stress,row.genre,row.purpose].map(groupName).join(' · '):(key==='purpose'?purposeName:groupName)(row.label),percent:row.percent}));
- const data=(key==='flow'||key==='purpose'||key==='frequency')?ranked||[]:rows(key);
+ const data=customCharts.has(key)?ranked||[]:rows(key);
  if(!data.length)return usesV2()?t('withheld'):tx('insufficient');
  const highest=Math.max(...data.map(row=>row.percent));
  if(highest===0)return t('rounding');
@@ -193,11 +198,14 @@ function draw(key, usePrecision=precision){
  if(key==='overview'&&records()?.ready){
    rings(svg);
    text(svg,260,230,fmt(records().sample),{'font-size':68,fill:'#dec79f'});
-   text(svg,260,272,t('groupSample'),{'font-size':16});
+   text(svg,260,272,sampleLabel(),{'font-size':16});
    return svg;
  }
  const panel=panelFor(key);
- if(panel&&customCharts.has(key))return paintV2(svg,key,key==='purpose'?purposeRank(panel):panel,usePrecision,{add,text,label,share,fmt,groupName:key==='purpose'?purposeName:groupName,term:t});
+ if(panel&&customCharts.has(key))return paintV2(svg,key,key==='purpose'?purposeRank(panel):panel,usePrecision,{
+  add,text,label,share:key==='flow'?flowShare:share,fmt,groupName:key==='purpose'?purposeName:groupName,
+  term:word=>word==='groupSample'?sampleLabel():t(word),
+ });
  if(usePrecision&&has){const h=Math.min(48,370/a.length);a.forEach((d,i)=>{const y=42+i*h; text(svg,15,y,d.label,{'text-anchor':'start','font-size':11});add(svg,'rect',{x:15,y:y+7,width:390,height:Math.max(8,h-22),rx:3,fill:'#25344d'});if(d.percent>0)add(svg,'rect',{x:15,y:y+7,width:390*d.percent/100,height:Math.max(8,h-22),rx:3,fill:d.color});text(svg,505,y+14,share(d.percent),{'text-anchor':'end','font-size':12,fill:d.color});});label(svg,210,437,'0% — 100%');return svg;}
  if(key==='genres'&&has){rings(svg);add(svg,'circle',{cx:260,cy:222,r:36,fill:'#14233a',stroke:'#dec79f'});text(svg,260,219,'MUSIC',{'font-size':12,fill:'#dec79f'});text(svg,260,235,'DNA',{'font-size':12,fill:'#dec79f'});a.forEach((d,i)=>{const ang=-Math.PI/2+i*2*Math.PI/a.length;const [x,y]=polar(a.length>8&&i%2?145:175,ang);add(svg,'line',{x1:260,y1:222,x2:x,y2:y,stroke:d.color,'stroke-opacity':.22});if(d.percent>0){const r=32*Math.sqrt(d.percent/100);add(svg,'circle',{cx:x,cy:y,r:r*1.9,fill:d.color,opacity:.08});add(svg,'circle',{cx:x,cy:y,r,fill:d.color,'fill-opacity':.77,stroke:d.color,'stroke-width':1});}else add(svg,'circle',{cx:x,cy:y,r:4,fill:'none',stroke:d.color,'stroke-dasharray':'2 2'});text(svg,x,y+3,String(i+1),{'font-size':10,fill:'#fff'});add(svg,'title',{},d.label+' '+share(d.percent));label(svg,x,Math.min(440,y+36),share(d.percent));});return svg;}
  if(key==='stress'&&has){particleOrbit(svg,a);return svg;}
@@ -211,7 +219,7 @@ function values(key) {
  if(key==='overview'){
   const release=records();
   if(!release?.ready)return [];
-  const fields=[[t('groupSample'),fmt(release.sample)]];
+  const fields=[[sampleLabel(),fmt(release.sample)]];
   if(release.period){
    const format=new Intl.DateTimeFormat(languages[L()],{year:'numeric',month:'long',timeZone:'UTC'});
    const month=label=>format.format(new Date(label+'-01T00:00:00Z'));
@@ -221,10 +229,10 @@ function values(key) {
  }
  const panel=panelFor(key);
  if(panel&&customCharts.has(key)){
-  if(key==='flow')return panel.rows.map(row=>[[row.stress,row.genre,row.purpose].map(groupName).join(' · '),share(row.percent)]);
+  if(key==='flow')return panel.rows.map(row=>[[row.stress,row.genre,row.purpose].map(groupName).join(' · '),flowShare(row.percent)]);
   if(key==='emotion')return panel.rows.map(row=>[groupName(row.label),fmt(row.mean,1)+' / 10']);
   if(panel.rows[0]?.values)return panel.rows.flatMap(row=>row.values.map(value=>[
-   groupName(row.label)+' ('+t('groupSample')+' '+fmt(row.sample)+') · '+groupName(value.label),share(value.percent)
+   groupName(row.label)+' ('+sampleLabel()+' '+fmt(row.sample)+') · '+groupName(value.label),share(value.percent)
   ]));
   const name=key==='purpose'?purposeName:groupName;
   return (key==='purpose'?purposeRank(panel):panel).rows.map(row=>[name(row.label),share(row.percent)]);
@@ -238,10 +246,12 @@ function captionFor(key,c) {
  if(!records()&&key!=='fingerprint')return noReleaseMessage();
  if(!usesV2())return customCharts.has(key)?t('publicV1Withheld'):key==='stress'?tr(c[4])+' '+aw('particles')+' '+aw('unknown'):tr(c[4]);
  const panel=key==='stress' ? panelFor('stressBands') ?? panelFor('stress') : panelFor(key);
- if(!panel&&key!=='overview'&&key!=='fingerprint')return t('withheld');
+ if(!panel&&key!=='overview'&&key!=='fingerprint')return missingChart(key);
  const method=key==='flow'?t('flowMethod'):key==='emotion'?t('emotionMethod'):key==='stress'?t('stressMethod'):
   key==='correlation'?t('correlationLimits'):panel?.rows?.[0]?.values?t('matrixMethod'):tr(c[4]);
- return method+(panel?.sample?' · '+t('groupSample')+' '+fmt(panel.sample):'')+(key==='stress'?' '+aw('particles')+' '+aw('unknown'):'');
+ const reviewMethod=isReview()&&reviewMethodKeys[key]?t(reviewMethodKeys[key]):'';
+ const details=key==='stress'&&reviewMethod?reviewMethod:[method,reviewMethod].filter(Boolean).join(' ');
+ return details+(panel?.sample?' · '+sampleLabel()+' '+fmt(panel.sample):'')+(key==='stress'?' '+aw('particles')+' '+aw('unknown'):'');
 }
 function renderVisual() {
  const c=chapters[active],key=c[0],visual=$('story-visual');
@@ -309,6 +319,7 @@ function renderAtlas() {
  const root=$('live-atlas'),grid=$('live-atlas-grid');
  const entries=atlasCharts.map(key=>({key,data:values(key)})).filter(entry=>entry.data.length);
  root.hidden=!entries.length;
+ $('live-atlas-title').textContent=t(isReview()?'reviewAtlasTitle':'liveAtlasTitle');
  $('live-atlas-note').textContent=(dataState.error?tx('stale')+' ':'')+sourceLabel();
  grid.replaceChildren();
  for(const {key,data} of entries){
@@ -349,14 +360,16 @@ function renderContent() {
  const status=error?(result?tx('stale')+' '+errorText:errorText):
   result?(result.ready?sourceLabel():tx('insufficient')):tx('loading');
  $('story-status').textContent=status;
- $('story-sample').textContent=result?.ready?tx('sample')+' · '+fmt(result.sample):'—';
+ $('story-sample').textContent=result?.ready?(isReview()?sampleLabel():tx('sample'))+' · '+fmt(result.sample):'—';
  $('story-refresh').disabled=pending;
  const timestamps=$('story-timestamps');
  timestamps.hidden=!checkedAt;
  if(!timestamps.hidden){
   const formatter=new Intl.DateTimeFormat(languages[L()],{dateStyle:'medium',timeStyle:'short'});
   const compiled=result?.generatedAt?formatter.format(new Date(result.generatedAt)):t('unknownGeneratedAt');
-  timestamps.textContent=t('checked')+' · '+formatter.format(checkedAt)+(usesV2()?' / '+t('generatedAt')+' · '+compiled:'');
+  const sourceTime=result?.sourceModifiedAt?formatter.format(new Date(result.sourceModifiedAt)):null;
+  timestamps.textContent=[sourceTime&&t('purposeSourceTime')+' · '+sourceTime,usesV2()&&t('generatedAt')+' · '+compiled,
+   t('checked')+' · '+formatter.format(checkedAt)].filter(Boolean).join(' / ');
  }
  $('story-progress').setAttribute('aria-label',t('progress'));
  updateInsights();

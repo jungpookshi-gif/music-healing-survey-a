@@ -46,13 +46,14 @@ function chart(name, data) {
 }
 function render() {
   const heading = document.querySelector('[data-results-heading]');
-  if (heading) heading.textContent = t('heading');
+  if (heading) heading.textContent = latest?.review ? tr(v2Words.reviewAtlasTitle) : t('heading');
   if (status) {
     const state = releaseStore.state;
     const message = failed ? t(latest ? 'stale' : 'unavailable') :
       latest ? (latest.ready && latest.version === 2 ? tr(v2Words.v2Note) : t(latest.ready ? 'note' : 'insufficient')) : t('loading');
     const formatDate = value => new Intl.DateTimeFormat(locale(),{dateStyle:'short',timeStyle:'short'}).format(new Date(value));
-    const parts = [message];
+    const parts = [latest?.review?tr(v2Words.ownerReview):null,message].filter(Boolean);
+    if (latest?.sourceModifiedAt) parts.push(tr(v2Words.purposeSourceTime)+' '+formatDate(latest.sourceModifiedAt));
     if (latest?.generatedAt) parts.push(tr(v2Words.generatedAt)+' '+formatDate(latest.generatedAt));
     if (state.checkedAt) parts.push(tr(v2Words.checked)+' '+formatDate(state.checkedAt));
     status.textContent=parts.join(' · ');
@@ -70,7 +71,7 @@ function render() {
   }
   for (const target of targets) {
     const name = target.dataset.results;
-    const title = element('h2','result-title',t(name));
+    const title = element('h2','result-title',latest?.review && name==='sample'?tr(v2Words.reviewSampleShort):t(name));
     if (!latest?.ready) {
       target.replaceChildren(title,element('p','results-note',t(failed?'unavailable':latest?'insufficient':'loading')));
       continue;

@@ -2,6 +2,7 @@ import {fetchPublicSummary} from './public-summary.js';
 import {createStoryDataStore, refreshInterval} from '../../../story/live-store.js';
 import {storyV2Source} from '../../../story/public-summary-v2.config.js';
 import {fetchStoryV2, InvalidStorySummary} from '../../../story/public-summary-v2.js';
+import {reviewSnapshotPath} from '../../../story/review-profile.js';
 
 let current = {data:null, error:null, checkedAt:null, pending:false};
 const listeners = new Set();
@@ -36,6 +37,10 @@ async function fetchPreferredV2(endpoint, signal) {
 }
 
 async function loadRelease(signal) {
+  // This flag and the aggregate file are set only in the owner-only deployment.
+  if (storyV2Source?.ownerPreview === true) {
+    return {version:2, review:true, release:await fetchStoryV2(reviewSnapshotPath,signal,{review:true})};
+  }
   const endpoint = approvedV2Endpoint();
   if (endpoint) {
     try {
@@ -103,8 +108,10 @@ export function coreSummary(data) {
   return {
     ready:release.ready,
     version,
+    review:data.review === true,
     sample:release.sample,
     generatedAt:release.generatedAt,
+    sourceModifiedAt:release.sourceModifiedAt,
     stress:numericBands(panels.stressBands ?? panels.stress),
     minutes:numericBands(panels.minutes),
     genres:(panels.genre?.rows ?? []).map(({label,percent})=>({key:label,percent})),

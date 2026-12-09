@@ -380,7 +380,8 @@ function renderRelease(){
  const {release:publicRelease,status:releaseState,received:releaseTime,pending}=research.state;
  $('refreshData').disabled=pending;
  $('researchStatus').setAttribute('aria-busy',String(pending));
- $('researchStatus').textContent=releaseState==='note'&&publicRelease?.version===2?v2Words.live[lang]:rt(releaseState);
+ $('researchStatus').textContent=releaseState==='note'&&publicRelease?.version===2
+   ?v2Words[publicRelease.review?'ownerReview':'live'][lang]:rt(releaseState);
  $('researchStatus').dataset.state=releaseState;
  const currentKey=GENRE_KEYS[selected];
  const share=publicRelease?.genres.find(row=>row.key===currentKey)?.percent;

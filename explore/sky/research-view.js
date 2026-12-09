@@ -86,7 +86,8 @@ export function researchContent({release,received,layout,language,index,t,onAngl
   const text=key=>translations[key][index];
   const fmt=new Intl.NumberFormat(language,{maximumFractionDigits:release.version===2?2:1});
   const v2=key=>v2Words[key][index];
-  const denominator=key=>release.denominators?.[key] !== undefined ? html('p',v2('groupSample')+' · '+fmt.format(release.denominators[key])) : document.createDocumentFragment();
+  const sampleTitle=v2(release.review?'reviewSampleShort':'groupSample');
+  const denominator=key=>release.denominators?.[key] !== undefined ? html('p',sampleTitle+' · '+fmt.format(release.denominators[key])) : document.createDocumentFragment();
   const share=value=>value===0?'< 5%':'≈ '+fmt.format(value)+'%';
   const sample=html('p',text('sample')+' · '+fmt.format(release.sample));sample.className='sample';
   const note=html('p',release.version===2?v2('v2Note'):text('note'));note.className='legendline';
@@ -113,7 +114,7 @@ export function researchContent({release,received,layout,language,index,t,onAngl
   else other.append(html('p','ρ ≈ '+fmt.format(release.correlation)),html('p',release.version===2?v2('correlationLimits'):text('assocNote')),denominator('correlation'));
   content.append(other);
   const formatDate = new Intl.DateTimeFormat(language,{dateStyle:'short',timeStyle:'short'});
-  for (const [label,value] of [[v2('generatedAt'),release.generatedAt],[v2('checked'),received]]) {
+  for (const [label,value] of [[v2('purposeSourceTime'),release.sourceModifiedAt],[v2('generatedAt'),release.generatedAt],[v2('checked'),received]]) {
     if (!value) continue;
     const date=new Date(value);
     const time=html('time',label+' · '+formatDate.format(date));

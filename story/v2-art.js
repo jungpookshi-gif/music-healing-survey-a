@@ -8,14 +8,30 @@ export function paintV2(svg, key, panel, precision, chart) {
     add(node,'title',{},description);
     return node;
   }
+  const valuesInOrder=(group,columns)=>columns.map(label=>group.values.find(value=>value.label===label));
+
+  function groupLabel(x,y,value,max=21,attrs={}) {
+    const content=groupName(value);
+    const words=content.split(/\s+/);
+    let line='';
+    const lines=[];
+    for (const word of words) {
+      if (line && line.length+word.length+1>max) { lines.push(line);line=''; }
+      line+=(line?' ':'')+word;
+    }
+    lines.push(line);
+    const node=text(layer,x,y,'',{'font-size':11,...attrs});
+    lines.forEach((part,i)=>add(node,'tspan',{x,dy:i?13:0},part));
+  }
+
   function heatmap(groups) {
     const columns=groups[0].values.map(value => value.label);
-    const width=Math.min(92,325/columns.length);
-    columns.forEach((value,i)=>label(layer,174+i*width+width/2,66,groupName(value)));
+    const width=Math.min(143,325/columns.length);
+    columns.forEach((value,i)=>groupLabel(174+i*width+(width-5)/2,60,value));
     groups.forEach((group,g)=>{
       const y=104+g*Math.min(81,272/groups.length);
-      text(layer,160,y+29,groupName(group.label),{'text-anchor':'end','font-size':11});
-      group.values.forEach((value,i)=>{
+      groupLabel(160,y+24,group.label,21,{'text-anchor':'end'});
+      valuesInOrder(group,columns).forEach((value,i)=>{
         const x=174+i*width;
         const description=groupName(group.label)+' · '+groupName(value.label)+' · '+share(value.percent);
         item('rect',{x,y,width:width-5,height:53,rx:5,fill:'#6d8fe2','fill-opacity':0.12+value.percent*.0075},description);
@@ -27,7 +43,7 @@ export function paintV2(svg, key, panel, precision, chart) {
     const left=groups.map((group,i)=>({label:group.label,x:138,y:158+i*115}));
     const right=groups[0].values.map((value,i)=>({label:value.label,x:382,y:158+i*115}));
     add(layer,'ellipse',{cx:260,cy:222,rx:173,ry:137,fill:'none',stroke:'#496786','stroke-dasharray':'4 7'});
-    for(const [i,group] of groups.entries()) for(const [j,value] of group.values.entries()) {
+    for(const [i,group] of groups.entries()) for(const [j,value] of valuesInOrder(group,right.map(node=>node.label)).entries()) {
       if(value.percent===0)continue;
       const a=left[i],b=right[j];
       item('path',{d:`M${a.x} ${a.y} Q260 ${222+(i===j?0:(i-j)*48)} ${b.x} ${b.y}`,fill:'none',
@@ -36,7 +52,7 @@ export function paintV2(svg, key, panel, precision, chart) {
     }
     for(const [i,node] of [...left,...right].entries()) {
       add(layer,'circle',{cx:node.x,cy:node.y,r:7,fill:palette[i]});
-      text(layer,node.x,node.y+32,groupName(node.label),{'font-size':11});
+      groupLabel(node.x,node.y+26,node.label);
     }
   }
   function resonanceChord(groups) {
@@ -46,10 +62,11 @@ export function paintV2(svg, key, panel, precision, chart) {
       return [center[0]+Math.cos(angle)*length,center[1]+Math.sin(angle)*length];
     };
     const groupAngles = [210,150], purposeAngles = [330,30];
+    const purposeColumns=groups[0].values.map(value=>value.label);
     add(layer,'circle',{cx:center[0],cy:center[1],r:radius,fill:'none',stroke:'#466282','stroke-dasharray':'4 7'});
     groups.forEach((group,i)=>{
       const a=point(groupAngles[i]);
-      group.values.forEach((entry,j)=>{
+      valuesInOrder(group,purposeColumns).forEach((entry,j)=>{
         if(entry.percent===0)return;
         const b=point(purposeAngles[j]);
         item('path',{
@@ -67,21 +84,23 @@ export function paintV2(svg, key, panel, precision, chart) {
       const [x,y]=point(node.angle);
       const [,labelY]=point(node.angle,radius+35);
       add(layer,'circle',{cx:x,cy:y,r:7,fill:node.color});
-      text(layer,x,labelY,groupName(node.label),{'font-size':11,fill:node.color});
+      groupLabel(x,labelY,node.label,20,{fill:node.color});
     });
     text(layer,131,43,term('stageGenre'),{'font-size':13});
     text(layer,389,43,term('stagePurpose'),{'font-size':13});
   }
   function ridges(groups) {
-    const x0=159, width=102;
+    const x0=159, width=306/groups[0].values.length;
+    const columns=groups[0].values.map(value=>value.label);
     groups[0].values.forEach((value,i)=>label(layer,x0+i*width+width/2,400,groupName(value.label)));
     groups.forEach((group,i)=>{
       const baseline=145+i*106;
-      const outline=group.values.map((value,j)=>`L${x0+j*width},${baseline-value.percent*.80} h${width}`).join(' ');
+      const values=valuesInOrder(group,columns);
+      const outline=values.map((value,j)=>`L${x0+j*width},${baseline-value.percent*.80} h${width}`).join(' ');
       add(layer,'path',{d:`M${x0},${baseline} ${outline} V${baseline} Z`,fill:palette[i],'fill-opacity':.36,
         stroke:palette[i],'stroke-width':2});
       text(layer,135,baseline-10,groupName(group.label),{'text-anchor':'end','font-size':11});
-      group.values.forEach((value,j)=>{
+      values.forEach((value,j)=>{
         const x=x0+j*width+width/2,y=baseline-value.percent*.8;
         text(layer,x,y-10,share(value.percent),{'font-size':11});
         item('circle',{cx:x,cy:y,r:4,fill:palette[i]},groupName(group.label)+' · '+groupName(value.label)+' · '+share(value.percent));
@@ -89,7 +108,7 @@ export function paintV2(svg, key, panel, precision, chart) {
     });
   }
   function flow() {
-    const scale=2.7;
+    const scale=2.25;
     const total=panel.rows.reduce((sum,row)=>sum+row.percent,0);
     const columns=[
       {key:'stress',x:70,title:term('stageStress')},
@@ -129,7 +148,7 @@ export function paintV2(svg, key, panel, precision, chart) {
       text(layer,col.x,40,col.title,{'font-size':14});
       for(const [value,pos] of col.positions) {
         add(layer,'rect',{x:col.x-3,y:pos.top,width:6,height:pos.width,rx:2,fill:'#e3ecfa'});
-        text(layer,col.x,pos.top+pos.width+12,groupName(value),{'font-size':10});
+        groupLabel(col.x,pos.top+pos.width+11,value,19,{'font-size':10});
       }
     });
   }

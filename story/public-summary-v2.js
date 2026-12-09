@@ -1,3 +1,7 @@
+import {
+  reviewDistributions, reviewFlowAxes, reviewGenreChoices, reviewMatrices, reviewProfile, reviewPurposeChoices,
+} from './review-profile.js';
+
 export const v2Schema = 'music-healing-dna.public-summary.v2';
 
 const bands = ['1–3', '4–6', '7–10'];
@@ -26,8 +30,8 @@ const optionalDistributions = {
 const optionalMatrices = {durationStress:[distributions.minutes,bands]};
 const panelKeys = [...Object.keys(distributions), ...Object.keys(matrices), 'emotionalFlow','emotion','correlation'];
 const optionalPanelKeys = [...Object.keys(optionalDistributions), ...Object.keys(optionalMatrices)];
-const triples = bands.flatMap(stress => genreGroups.flatMap(genre => purposeGroups.map(purpose =>
-  [stress,genre,purpose].join('|'))));
+const triples = ([stressLabels, genreLabels, purposeLabels]) => stressLabels.flatMap(stress =>
+  genreLabels.flatMap(genre => purposeLabels.map(purpose => [stress,genre,purpose].join('|'))));
 const shape = (value, keys) => value && typeof value === 'object' && !Array.isArray(value)
   && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value,key));
 const sample = (value, min, max = Number.MAX_SAFE_INTEGER) =>
@@ -42,17 +46,24 @@ const isRoundedDistribution = rows => {
 };
 const values = (rows, labels) => entries(rows,labels,row => row.label,
   row => shape(row,['label','percent']) && percent(row.percent)) && isRoundedDistribution(rows);
+const pooledValues = (rows, choices) => {
+  if (!Array.isArray(rows) || rows.length < 2 || rows.length > choices.length + 1) return false;
+  const labels = rows.map(row => row?.label);
+  return labels.every(label => label === 'pooled' || choices.includes(label)) && values(rows,labels);
+};
 const decimals = (value, factor) => Number.isFinite(value) && Math.round(value * factor) / factor === value;
 const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)
   && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString() === value;
 
-export function validateV2(payload) {
+export function validateV2(payload, {review = false} = {}) {
   const required = ['ok','schema','ready','sample','panels'];
   const withTimestamp = payload && Object.hasOwn(payload,'generatedAt');
   const withPeriod = payload && Object.hasOwn(payload,'period');
-  const fields=[...required,...(withTimestamp?['generatedAt']:[]),...(withPeriod?['period']:[])];
+  const fields=[...required,...(withTimestamp?['generatedAt']:[]),...(withPeriod?['period']:[]),
+    ...(review?['profile','sourceModifiedAt']:[])];
   const month = value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
   if (!shape(payload,fields)
+    || (review && (payload.profile !== reviewProfile || !withTimestamp || !validDate(payload.sourceModifiedAt)))
     || (withPeriod && (!payload.ready || !shape(payload.period,['startMonth','endMonth'])
       || !month(payload.period.startMonth) || !month(payload.period.endMonth)
       || payload.period.startMonth > payload.period.endMonth))
@@ -61,19 +72,27 @@ export function validateV2(payload) {
     || !(payload.ready ? sample(payload.sample,30) : payload.sample === 0) || !shape(payload.panels,[...panelKeys,...optionalPanelKeys.filter(key=>Object.hasOwn(payload.panels??{},key))])) return false;
   const {panels, sample:total} = payload;
   if (!payload.ready) return Object.values(panels).every(panel => panel === null);
-  for (const [key, labels] of Object.entries({...distributions,...optionalDistributions})) {
+  if (review && (panels.stress !== null || panels.flow !== null)) return false;
+  const allowedDistributions={...distributions,...optionalDistributions,...(review?reviewDistributions:{})};
+  for (const [key, labels] of Object.entries(allowedDistributions)) {
     const panel = panels[key];
-    if (panel !== null && panel !== undefined && !(shape(panel,['sample','rows']) && sample(panel.sample,30,total) && values(panel.rows,labels))) return false;
+    if (panel === null || panel === undefined) continue;
+    if (!shape(panel,['sample','rows']) || !sample(panel.sample,30,total)) return false;
+    if (review && (key === 'genre' || key === 'purpose')) {
+      if (!pooledValues(panel.rows,key === 'genre' ? reviewGenreChoices : reviewPurposeChoices)) return false;
+    } else if (!values(panel.rows,labels)) return false;
   }
-  for (const [key, [groups, labels]] of Object.entries({...matrices,...optionalMatrices})) {
+  const allowedMatrices={...matrices,...optionalMatrices,...(review?reviewMatrices:{})};
+  for (const [key, [groups, labels]] of Object.entries(allowedMatrices)) {
     const panel = panels[key];
     if (panel !== null && panel !== undefined && !(shape(panel,['rows']) && entries(panel.rows,groups,row => row.label,row =>
       shape(row,['label','sample','values']) && sample(row.sample,10,total) && values(row.values,labels))
       && panel.rows.reduce((sum,row) => sum + row.sample,0) <= total)) return false;
   }
   const {emotionalFlow,emotion,correlation} = panels;
+  const flowLabels=triples(review ? reviewFlowAxes : [bands,genreGroups,purposeGroups]);
   if (emotionalFlow !== null && !(shape(emotionalFlow,['sample','rows']) && sample(emotionalFlow.sample,30,total)
-    && entries(emotionalFlow.rows,triples,row => [row.stress,row.genre,row.purpose].join('|'),
+    && entries(emotionalFlow.rows,flowLabels,row => [row.stress,row.genre,row.purpose].join('|'),
       row => shape(row,['stress','genre','purpose','percent']) && percent(row.percent))
     && isRoundedDistribution(emotionalFlow.rows))) return false;
   if (emotion !== null && !(shape(emotion,['sample','rows']) && sample(emotion.sample,30,total)
@@ -92,14 +111,15 @@ export class StoryHttpError extends Error {
   }
 }
 
-export async function fetchStoryV2(endpoint, signal) {
+export async function fetchStoryV2(endpoint, signal, {review = false} = {}) {
   const request = new Request(new URL(endpoint,location.href),{
-    method:'GET', mode:'cors', credentials:'omit', redirect:'follow', cache:'no-store', signal
+    method:'GET', mode:review?'same-origin':'cors', credentials:review?'same-origin':'omit',
+    redirect:review?'error':'follow', cache:'no-store', signal
   });
   const response = await fetch(request);
   if (!response.ok) throw new StoryHttpError(response.status);
   if (!(response.headers.get('content-type') || '').includes('application/json')) throw new InvalidStorySummary();
   const payload = await response.json().catch(() => { throw new InvalidStorySummary(); });
-  if (!validateV2(payload)) throw new InvalidStorySummary();
+  if (!validateV2(payload,{review})) throw new InvalidStorySummary();
   return payload;
 }

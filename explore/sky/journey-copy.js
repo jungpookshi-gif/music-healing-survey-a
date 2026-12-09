@@ -474,11 +474,11 @@ export const scenes = [
     title:v2Words.emotionTitle,
     question:v2Words.emotionQ,
     body:[
-      '이어폰을 빼기 전에, 듣는 동안 무엇을 느꼈는지 돌아봅니다. 이완, 집중, 활력, 감정 해소, 기분, 위로의 평균을 여섯 축에 펼쳐 참여자들의 응답을 살펴봅니다.',
-      'Trước khi tháo tai nghe, hãy nghĩ lại cảm giác trong lúc nghe. Sáu trục đặt cạnh nhau điểm trung bình về thư giãn, tập trung, năng lượng, giải tỏa, tâm trạng và sự an ủi.',
-      'Before taking off the headphones, consider what listening felt like. Six axes compare mean ratings for relaxation, focus, energy, emotional release, mood and comfort.',
-      '摘下耳机之前，回想聆听中的感受。六条轴并列展示放松、专注、活力、情绪释放、心情和慰藉的平均评分。',
-      'Чихэвчээ авахын өмнө хөгжим сонсохдоо юу мэдэрснээ эргэцүүлье. Зургаан тэнхлэгээр тайвшрал, төвлөрөл, эрч хүч, сэтгэлээ чөлөөлөх, сэтгэл санаа, тайтгарлын дундаж оноог харьцуулна.'
+      '음악을 켠 이유를 떠올려 보세요. 설문은 휴식, 집중, 활력, 감정 해소, 기분 전환, 위로를 위해 음악을 얼마나 자주 들었는지 물었습니다.',
+      'Hãy nhớ lại lý do bạn bật nhạc. Khảo sát hỏi tần suất nghe nhạc để thư giãn, tập trung, lấy năng lượng, giải tỏa cảm xúc, cải thiện tâm trạng hoặc tìm sự an ủi.',
+      'Think back to why you pressed play. The survey asked how often people listened for relaxation, focus, energy, emotional release, a change of mood or comfort.',
+      '回想一下按下播放键的原因。问卷询问参与者为放松、专注、提振活力、释放情绪、转换心情或获得慰藉而听音乐的频率。',
+      'Хөгжим яагаад асааснаа эргэн санаарай. Асуулга нь тайвшрах, төвлөрөх, эрч хүч авах, сэтгэлээ чөлөөлөх, сэтгэлээ сэргээх, тайтгарах зорилгоор хэр олон сонссоныг асуулаа.'
     ],
     method:v2Words.emotionMethod,
     limit:[

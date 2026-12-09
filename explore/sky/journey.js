@@ -1,6 +1,6 @@
 import {genres, translations} from '../../assets/scripts/i18n/results.js';
 import {releaseStore as data} from '../../assets/scripts/api/public-release.js';
-import {v2Labels, v2Words} from '../../story/v2-words.js';
+import {reviewMethodKeys, v2Labels, v2Words} from '../../story/v2-words.js';
 import {missingPanelReason, panelFor} from './journey-data.js';
 import {journeyChart, journeyValues} from './journey-charts.js';
 import {chapters, scenes, text, research, requiredData} from './journey-copy.js';
@@ -45,7 +45,10 @@ export function createJourney({get, languages, camera, free, setReduced}) {
   let format = new Intl.NumberFormat(languages[0], {maximumFractionDigits:2});
 
   const tr = value => value[language];
-  const t = key => tr(text[key] || v2Words[key] || translations[key] || [key,key,key,key,key]);
+  const t = key => {
+    if (state.data?.review && ['publishedSample','sampleLabel','groupSample'].includes(key)) return tr(v2Words.reviewSampleShort);
+    return tr(text[key] || v2Words[key] || translations[key] || [key,key,key,key,key]);
+  };
   const number = value => format.format(value);
   const share = value => value === 0 ? '< 5%' : '≈ ' + format.format(value) + '%';
   const label = key => {
@@ -142,7 +145,8 @@ export function createJourney({get, languages, camera, free, setReduced}) {
   }
 
   function chartOptions(key) {
-    return {artistic,label,number,share,t,key};
+    const formatShare = key === 'flow' && state.data?.review ? value=>value===0?'0%':share(value) : share;
+    return {artistic,label,number,share:formatShare,t,key};
   }
 
   function showChartIndex() {
@@ -173,10 +177,13 @@ export function createJourney({get, languages, camera, free, setReduced}) {
 
   function updateResults() {
     panels = scenes.map(scene=>panelFor(state.data,scene.key));
-    articles.forEach(({insight,detail,values},index)=>{
+    articles.forEach(({insight,detail,values,methods},index)=>{
       const scene = scenes[index], panel = panels[index];
       const copy = panel ? resultText(panel) : t(missingPanelReason(state,scene.key));
       writeLabeled(insight,panel ? 'insight' : 'dataStatus',copy);
+      const extra = state.data?.review && panel && reviewMethodKeys[scene.key];
+      const method = extra ? [scene.key==='stress'?'':tr(scene.method),t(extra)].filter(Boolean).join(' ') : tr(scene.method);
+      writeLabeled(methods,'methods',method);
       if (!panel && requiredData[scene.key]) {
         insight.append(html('span',t('chartMissing')+' · '+tr(requiredData[scene.key]),'sj-required-data'));
       }
@@ -193,19 +200,16 @@ export function createJourney({get, languages, camera, free, setReduced}) {
   }
 
   function updateStatus() {
-    const source = state.data?.version === 2 ? t('live') : state.data?.fallback ? t('v2Fallback') :
+    const source = state.data?.review ? t('ownerReview') : state.data?.version === 2 ? t('live') : state.data?.fallback ? t('v2Fallback') :
       state.data ? t('v1Fallback') : '';
     const parts = [source];
     if (state.error) parts.push(t(state.data ? 'stale' : state.error === 'schema' ? 'schemaError' : 'unavailable'));
     else if (!state.data) parts.push(t('loading'));
     else if (!state.data.release.ready) parts.push(t('insufficient'));
-    if (state.data?.release.generatedAt) {
-      const formatter = new Intl.DateTimeFormat(languages[language],{dateStyle:'short',timeStyle:'short'});
-      parts.push(t('generatedAt')+' '+formatter.format(new Date(state.data.release.generatedAt)));
-    }
-    if (state.checkedAt) {
-      const formatted = new Intl.DateTimeFormat(languages[language],{dateStyle:'short',timeStyle:'short'}).format(state.checkedAt);
-      parts.push(t('checked') + ' ' + formatted);
+    const formatter = new Intl.DateTimeFormat(languages[language],{dateStyle:'short',timeStyle:'short'});
+    for (const [key,date] of [['purposeSourceTime',state.data?.release.sourceModifiedAt],
+      ['generatedAt',state.data?.release.generatedAt],['checked',state.checkedAt]]) {
+      if (date) parts.push(t(key)+' '+formatter.format(new Date(date)));
     }
     const nextStatus = parts.filter(Boolean).join(' · ');
     if (lastStatus !== nextStatus) {

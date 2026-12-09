@@ -877,3 +877,8 @@ html[lang="ko"] #sj {
     transition: none;
   }
 }
+.sj-chart .story-mark:hover,
+.sj-chart .story-mark:focus-visible {
+  filter: brightness(1.45);
+  stroke-opacity: 1;
+}

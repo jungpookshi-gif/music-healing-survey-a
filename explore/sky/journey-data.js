@@ -42,6 +42,11 @@ function v2Panel(release, key) {
   };
   if (['stress', 'minutes', 'genres', 'purpose'].includes(key)) {
     const rows = shareRows(panel.rows);
+    if (key === 'purpose') {
+      return {kind:'share', sample:panel.sample, rows:rows.sort((a,b)=>b.value-a.value).map(row => ({...row,
+        label:row.label === 'pooled' ? 'pooledPurposes' : row.label === 'none' ? 'noListening' : row.label,
+      }))};
+    }
     return {kind:'share', sample:panel.sample, rows:key === 'genres' ? rows.map(row => ({...row, key:row.label})) : rows};
   }
   return null;
@@ -53,6 +58,7 @@ export function missingPanelReason({data, error}, key) {
     return error ? 'unavailable' : 'loading';
   }
   if (!data.release.ready) return 'insufficient';
+  if (data.review) return key === 'emotion' ? 'emotionSampleRequired' : 'reviewWithheld';
   if (data.version === 2) return 'v2PanelAbsent';
   return v1Panels.has(key) ? 'figUnavailable' : 'v2Required';
 }
