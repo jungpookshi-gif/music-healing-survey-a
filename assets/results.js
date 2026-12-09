@@ -52,7 +52,8 @@ function render() {
     const message = failed ? t(latest ? 'stale' : 'unavailable') :
       latest ? (latest.ready && latest.version === 2 ? tr(v2Words.v2Note) : t(latest.ready ? 'note' : 'insufficient')) : t('loading');
     const formatDate = value => new Intl.DateTimeFormat(locale(),{dateStyle:'short',timeStyle:'short'}).format(new Date(value));
-    const parts = [latest?.review?tr(v2Words.ownerReview):null,message].filter(Boolean);
+    const source=latest?.review?v2Words.ownerReview:latest?.baselineV2?v2Words.baselineV2Live:null;
+    const parts = [source?tr(source):null,message].filter(Boolean);
     if (latest?.sourceModifiedAt) parts.push(tr(v2Words.purposeSourceTime)+' '+formatDate(latest.sourceModifiedAt));
     if (latest?.generatedAt) parts.push(tr(v2Words.generatedAt)+' '+formatDate(latest.generatedAt));
     if (state.checkedAt) parts.push(tr(v2Words.checked)+' '+formatDate(state.checkedAt));

@@ -2,6 +2,7 @@ export const v2Words = {
   purposeMethods: ['유효 응답을 5명 단위로 반영하고 소수 범주는 묶습니다. 비율은 5%p 단위로 반올림했습니다.','Dữ liệu hợp lệ được cập nhật theo lô 5; nhóm ít phản hồi được gộp. Tỷ lệ làm tròn đến 5 điểm phần trăm.','Valid responses enter in batches of five. Small categories are pooled and shares are rounded to five percentage points.','有效回答按每五份纳入，小类别合并，比例四舍五入至五个百分点。','Хүчинтэй хариултыг тав таваар нэмнэ. Жижиг бүлгийг нэгтгэж хувийг таван нэгжээр тоймлов.'],
   purposeSourceTime: ['설문 원본 갱신','Cập nhật nguồn khảo sát','Survey source updated','问卷源更新时间','Судалгааны эх сурвалж шинэчлэгдсэн'],
   publicV1Live: ['실제 설문 공개 집계 · API V1','Dữ liệu khảo sát thực được công bố · API V1','Released survey aggregates · API V1','真实调查公开汇总 · API V1','Бодит судалгааны нийтэлсэн дүн · API V1'],
+  baselineV2Live: ['V1 공개 통계 · 기본 API V2로 제공','Số liệu công bố V1 · qua API V2 cơ sở','Released V1 figures · via baseline V2 API','V1 公开统计 · 经由基础版 API V2','Нийтэлсэн V1 дүн · Суурь API V2-оор'],
   publicV1Withheld: ['이 차트에 필요한 집계는 공개 API에서 제공하지 않습니다.','API công khai chưa cung cấp bảng tổng hợp cần cho biểu đồ này.','The public API does not provide the aggregate needed for this chart.','公开 API 尚未提供此图所需的汇总数据。','Нийтийн API энэ графикт хэрэгтэй нэгтгэлийг одоогоор өгөөгүй.'],
   designSamples: ['디자인 예시 보기','Xem mẫu thiết kế','View design examples','查看设计示例','Загварын жишээг үзэх'],
   fixture: ['QA · 차트 검증용 생성 데이터','QA · Dữ liệu tạo riêng để kiểm thử biểu đồ','QA · Generated chart test fixture','QA · 图表测试生成数据','QA · График шалгах үүсгэсэн өгөгдөл'],
