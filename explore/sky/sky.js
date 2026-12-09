@@ -1,4 +1,4 @@
-import {createJourney} from './journey.js?v=expanded-v2-20261209';
+import {createJourney} from './journey.js?v=expanded-v2-sky-20261209';
 import {cameraEase,clamp,panInView,projectPoint,viewportScale} from './camera.js';
 import {resolveQuality,visualDesign} from './design.js';
 import {bindSkyInteraction} from './interaction-controls.js';
