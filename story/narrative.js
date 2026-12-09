@@ -75,6 +75,7 @@ function purposeRank(panel) {
 }
 const records=()=>dataState.data?.release;
 const usesV2=()=>dataState.data?.version===2;
+const noReleaseMessage=()=>dataState.error==='schema'?t('schemaError'):tx(dataState.error?'unavailable':'loading');
 const panelFor=key=>records()?.panels?.[v2PanelKeys[key]||key];
 const sourceLabel=()=>t(usesV2()?'live':'publicV1Live');
 const coefficient=()=>usesV2()?panelFor('correlation')?.rho??null:records()?.correlation??null;
@@ -98,7 +99,8 @@ function rows(key){
 }
 function insight(key){
  if(key==='fingerprint')return t('local');
- if(!records()?.ready&&!panelFor(key))return tx(dataState.error?'unavailable':'insufficient');
+ if(!records())return noReleaseMessage();
+ if(!records().ready)return tx('insufficient');
  if(key==='overview')return t('groupSample')+' · '+fmt(records().sample);
  if(key==='correlation'){
   const r=coefficient();
@@ -203,7 +205,7 @@ function draw(key, usePrecision=precision){
  if(key==='correlation'&&coefficient()!==null){const r=coefficient();add(svg,'line',{x1:45,y1:230,x2:475,y2:230,stroke:'#677c9c','stroke-width':2});for(const v of [-1,-.5,0,.5,1]){const x=260+v*215;add(svg,'line',{x1:x,x2:x,y1:222,y2:239,stroke:'#677c9c'});label(svg,x,258,fmt(v,1));}const x=260+r*215;add(svg,'circle',{cx:x,cy:230,r:24,fill:'#8da6f5',opacity:.14});add(svg,'circle',{cx:x,cy:230,r:7,fill:'#dec79f'});text(svg,x,193,'ρ ≈ '+fmt(r,usesV2()?2:1),{'font-size':22,fill:'#dec79f'});return svg;}
  if(key==='fingerprint'){rings(svg);for(const [r,v,c,max] of [[115,minutes,'#8da6f5',1440],[160,stress,'#e5c36e',10]]){add(svg,'circle',{cx:260,cy:222,r,fill:'none',stroke:c,'stroke-opacity':.2,'stroke-width':14});if(v!==null)ringArc(svg,r,v/max*100,c,12);}text(svg,260,210,minutes===null?'—':fmt(minutes)+' '+tx('min'),{'font-size':20,fill:'#8da6f5'});text(svg,260,242,stress===null?'—':fmt(stress)+'/10',{'font-size':20,fill:'#e5c36e'});return svg;}
  // Approved marginals may be shown, never fabricated joint links.
- {rings(svg);text(svg,260,222,t('noData'),{'font-size':15,fill:'#dec79f'});}return svg;
+ {rings(svg);text(svg,260,222,records()?t('noData'):noReleaseMessage(),{'font-size':15,fill:'#dec79f'});}return svg;
 }
 function values(key) {
  if(key==='overview'){
@@ -233,6 +235,7 @@ function values(key) {
  return [];
 }
 function captionFor(key,c) {
+ if(!records()&&key!=='fingerprint')return noReleaseMessage();
  if(!usesV2())return customCharts.has(key)?t('publicV1Withheld'):key==='stress'?tr(c[4])+' '+aw('particles')+' '+aw('unknown'):tr(c[4]);
  const panel=key==='stress' ? panelFor('stressBands') ?? panelFor('stress') : panelFor(key);
  if(!panel&&key!=='overview'&&key!=='fingerprint')return t('withheld');
