@@ -1,4 +1,5 @@
 import {genres, translations} from '../../assets/scripts/i18n/results.js';
+import {v2Words,v2Labels} from '../../story/v2-words.js';
 import {genreColors} from '../../assets/scripts/design/chart-colors.js';
 
 const dataColors={...genreColors,hiphop_rnb:'#eaa16e',lofi_ambient:'#71cee5',pooled:'#d6bd8a',other:'#a3abc2'};
@@ -83,35 +84,41 @@ function bars(rows,label,share,withLegend=false) {
 export function researchContent({release,received,layout,language,index,t,onAngle=()=>{},angle=10}) {
   const content=document.createDocumentFragment();
   const text=key=>translations[key][index];
-  const fmt=new Intl.NumberFormat(language,{maximumFractionDigits:1});
+  const fmt=new Intl.NumberFormat(language,{maximumFractionDigits:release.version===2?2:1});
+  const v2=key=>v2Words[key][index];
+  const sampleTitle=v2(release.review?'reviewSampleShort':'groupSample');
+  const denominator=key=>release.denominators?.[key] !== undefined ? html('p',sampleTitle+' · '+fmt.format(release.denominators[key])) : document.createDocumentFragment();
   const share=value=>value===0?'< 5%':'≈ '+fmt.format(value)+'%';
   const sample=html('p',text('sample')+' · '+fmt.format(release.sample));sample.className='sample';
-  const note=html('p',text('note'));note.className='legendline';
+  const note=html('p',release.version===2?v2('v2Note'):text('note'));note.className='legendline';
   content.append(sample,html('p',t('denominatorNote')),note);
   if(release.genres.length){
-    const label=row=>genres[row.key][index];
+    const label=row=>(genres[row.key] ?? v2Labels[row.key])[index];
     if(layout==='galaxy'){
       content.append(genreGalaxy(release.genres,label,share,t('areaNote'),t('orbitAngle'),onAngle,angle));
       content.append(html('p',t('areaNote')),bars(release.genres,label,share,true));
     }else{
       content.append(bars(release.genres,label,share));
     }
-    content.append(html('p',text('percentNote')));
+    content.append(html('p',text('percentNote')),denominator('genres'));
   }else content.append(html('p',text('insufficient')));
   const other=html('details');
   other.append(html('summary',t('otherMeasures')));
   for(const key of ['stress','minutes']){
     const rows=release[key];
-    const label=row=>row.from+'–'+row.to+' '+text(key==='stress'?'point':'min');
-    other.append(html('h3',text(key)),rows.length?bars(rows,label,share):html('p',text('insufficient')));
+    const label=row=>(row.from===row.to ? String(row.from) : row.from+'–'+row.to)+' '+text(key==='stress'?'point':'min');
+    other.append(html('h3',text(key)),rows.length?bars(rows,label,share):html('p',text('insufficient')),denominator(key));
   }
   other.append(html('h3',text('correlation')));
   if(release.correlation===null)other.append(html('p',text('insufficient')));
-  else other.append(html('p','ρ ≈ '+fmt.format(release.correlation)),html('p',text('assocNote')));
+  else other.append(html('p','ρ ≈ '+fmt.format(release.correlation)),html('p',release.version===2?v2('correlationLimits'):text('assocNote')),denominator('correlation'));
   content.append(other);
-  if(received){
-    const time=html('time',new Intl.DateTimeFormat(language,{dateStyle:'short',timeStyle:'short'}).format(received));
-    time.dateTime=received.toISOString();
+  const formatDate = new Intl.DateTimeFormat(language,{dateStyle:'short',timeStyle:'short'});
+  for (const [label,value] of [[v2('purposeSourceTime'),release.sourceModifiedAt],[v2('generatedAt'),release.generatedAt],[v2('checked'),received]]) {
+    if (!value) continue;
+    const date=new Date(value);
+    const time=html('time',label+' · '+formatDate.format(date));
+    time.dateTime=date.toISOString();
     content.append(time);
   }
   return content;

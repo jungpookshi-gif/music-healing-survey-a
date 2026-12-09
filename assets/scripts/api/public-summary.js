@@ -10,7 +10,7 @@ function validBands(rows, upper) {
     rows.every((v,i) => keys(v,['from','to','percent']) && Number.isInteger(v.from) && Number.isInteger(v.to) &&
       v.from <= v.to && (i === 0 || v.from === rows[i - 1].to + 1) && percentage(v.percent))));
 }
-function validResult(value) {
+export function validResult(value) {
   return keys(value,['ok','schema','ready','sample','batch','stress','minutes','genres','correlation']) &&
     value.ok === true && value.schema === publicSummarySchema && typeof value.ready === 'boolean' &&
     Number.isSafeInteger(value.sample) && value.batch === 5 &&

@@ -11,3 +11,46 @@
 
 /* Visible, independent design specimens and released-data atlas. */
 .art-gallery{margin:1.25rem 0 2rem;padding:clamp(.75rem,2vw,1.5rem);border:1px solid #34435d;border-radius:1rem;background:#0b1322}.art-gallery h2{color:#dec79f;margin-bottom:.4rem}.atlas-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.atlas-card{min-width:0;background:#101a2c;border:1px solid #354762;border-radius:.8rem;padding:.85rem;overflow:hidden}.atlas-card h3{font:1.15rem Georgia,serif;color:#e2d5bd;margin:.2rem 0 .65rem}.atlas-specimen,.atlas-live{background:#080d19;border-radius:.5rem;overflow:hidden}.atlas-card svg{display:block;width:100%;height:auto}.atlas-badge{color:#f3d28c;font-size:.78rem;margin:.65rem 0}.atlas-card a{display:inline-flex;align-items:center;text-decoration:none;font-size:.83rem}.atlas-values{padding-inline-start:1.1rem;font-size:.8rem;color:#d4e0f4;margin:.5rem 0}.atlas-live .twinkle{animation:none}.story-runtime{font-size:.75rem} @media(max-width:650px){.atlas-grid{grid-template-columns:minmax(0,1fr)}}
+
+.story-progress{display:block;width:100%;height:.42rem;accent-color:var(--story-gold);margin-top:1rem}
+.story-visual[data-motion=on] #story-graphic svg{animation:story-chart-in .28s ease-out}
+.story-mark:focus,.story-mark:hover{outline:none;filter:brightness(1.45);stroke-opacity:1}
+@keyframes story-chart-in{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.story-visual[data-motion=on] #story-graphic svg{animation:none}}
+
+.story-visual .story-guide{position:absolute;inset:auto .65rem .7rem auto;width:3rem;height:3rem;min-height:0;pointer-events:none}
+.guide-aura{fill:#142941;stroke:#557797}.guide-coat{fill:#6f8ad0}.guide-face{fill:#ecc5a3}.guide-hair{fill:#203454}
+.guide-eyes,.guide-mouth,.guide-headset,.guide-earpads,.guide-hand,.guide-sound{fill:none;stroke:#f2d392;stroke-linecap:round;stroke-width:2}
+.guide-eyes,.guide-mouth{stroke:#344055}.guide-earpads{stroke-width:4}
+.guide-head,.guide-eyes,.guide-body,.guide-hand,.guide-sound{transform-box:fill-box;transform-origin:center}
+.guide-sound,.guide-hand,.guide-headset,.guide-earpads{opacity:0}
+[data-chapter=minutes] .guide-headset,[data-chapter=minutes] .guide-earpads,[data-chapter=genres] .guide-headset,[data-chapter=genres] .guide-earpads,[data-chapter=emotion] .guide-sound,[data-chapter=emotion] .guide-headset,[data-chapter=emotion] .guide-earpads,[data-chapter=fingerprint] .guide-hand{opacity:1}
+.story-visual[data-motion=on] .guide-eyes{animation:guide-blink 5.5s infinite}
+.story-visual[data-motion=on] .guide-body{animation:guide-breathe 4.2s ease-in-out infinite}
+.story-visual[data-motion=on][data-chapter=stress] .guide-head{transform:rotate(-8deg)}
+.story-visual[data-motion=on][data-chapter=emotion] .guide-sound{animation:guide-sound 2.6s ease-in-out infinite}
+.story-visual[data-motion=on][data-chapter=fingerprint] .guide-hand{animation:guide-wave .95s ease-in-out 2}
+@keyframes guide-blink{0%,42%,46%,100%{transform:scaleY(1)}44%{transform:scaleY(.12)}}
+@keyframes guide-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes guide-wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-11deg)}}
+@keyframes guide-sound{0%,100%{opacity:.4}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.story-visual[data-motion=on] .story-guide *{animation:none}}
+@media(max-width:800px){.story-visual .story-guide{width:2.5rem;height:2.5rem}}
+
+@media(max-width:800px){
+  .story-visual #story-graphic svg{max-height:24vh;max-height:24svh;min-height:95px}
+  .story-visual .legend{display:none}
+  .story-visual .story-toolbar{gap:.35rem;margin:.4rem 0}
+  .story-visual .story-toolbar .story-btn{min-height:36px}
+  .story-visual .story-guide{display:none}
+  .story-visual #story-caption{margin:.35rem 0}
+}
+
+.story-design{margin:1rem 0 1.5rem;color:var(--story-muted)}
+.story-design>summary{cursor:pointer;width:fit-content;padding:.55rem .15rem}
+.story-design>.art-gallery{margin:.6rem 0 0}
+.atlas-values{display:grid;gap:.25rem}
+
+@media (max-width:800px) {
+ .story-visual { overflow-anchor:none; }
+}
