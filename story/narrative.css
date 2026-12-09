@@ -50,3 +50,7 @@
 .story-design>summary{cursor:pointer;width:fit-content;padding:.55rem .15rem}
 .story-design>.art-gallery{margin:.6rem 0 0}
 .atlas-values{display:grid;gap:.25rem}
+
+@media (max-width:800px) {
+ .story-visual { overflow-anchor:none; }
+}
