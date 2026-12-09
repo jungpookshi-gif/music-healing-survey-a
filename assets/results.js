@@ -1,7 +1,7 @@
 import {languages as langCodes} from './scripts/i18n/languages.js';
 import {genres,translations} from './scripts/i18n/results.js';
-import {coreSummary,releaseStore} from './scripts/api/public-release.js';
-import {v2Words,v2Labels} from '../story/v2-words.js';
+import {coreSummary,releaseStore} from './scripts/api/public-release.js?v=baseline-v2-20261209';
+import {v2Words,v2Labels} from '../story/v2-words.js?v=baseline-v2-20261209';
 
 const refreshWords=['새로 고침','Làm mới','Refresh','刷新','Шинэчлэх'];
 const targets = [...document.querySelectorAll('[data-results]')];

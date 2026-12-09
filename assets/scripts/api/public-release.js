@@ -1,7 +1,7 @@
 import {fetchPublicSummary} from './public-summary.js';
 import {createStoryDataStore, refreshInterval} from '../../../story/live-store.js';
-import {storyV2Source} from '../../../story/public-summary-v2.config.js';
-import {fetchStoryV2, InvalidStorySummary} from '../../../story/public-summary-v2.js';
+import {storyV2Source} from '../../../story/public-summary-v2.config.js?v=baseline-v2-20261209';
+import {fetchStoryV2, InvalidStorySummary} from '../../../story/public-summary-v2.js?v=baseline-v2-20261209';
 import {reviewSnapshotPath} from '../../../story/review-profile.js';
 
 let current = {data:null, error:null, checkedAt:null, pending:false};
