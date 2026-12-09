@@ -1,5 +1,5 @@
-import {releaseStore} from '../assets/scripts/api/public-release.js';
-import {reviewMethodKeys, v2Words, v2Labels} from './v2-words.js';
+import {releaseStore} from '../assets/scripts/api/public-release.js?v=baseline-v2-20261209';
+import {reviewMethodKeys, v2Words, v2Labels} from './v2-words.js?v=baseline-v2-20261209';
 import {paintV2} from './v2-art.js';
 import {genres,translations} from '../assets/scripts/i18n/results.js';
 // The public page never requests raw responses, private APIs or new cross-tabs.

@@ -1,11 +1,11 @@
-import {createJourney} from './journey.js';
+import {createJourney} from './journey.js?v=baseline-v2-20261209';
 import {cameraEase,clamp,panInView,projectPoint,viewportScale} from './camera.js';
 import {resolveQuality,visualDesign} from './design.js';
 import {bindSkyInteraction} from './interaction-controls.js';
 import {createMusicPlayer} from './music-player.js';
 import {performanceProbe} from './performance-probe.js';
-import {createResearchData} from './research-data.js';
-import {v2Words} from '../../story/v2-words.js';
+import {createResearchData} from './research-data.js?v=baseline-v2-20261209';
+import {v2Words} from '../../story/v2-words.js?v=baseline-v2-20261209';
 import {genres as G,genreKeys as GENRE_KEYS,groups} from './genre-systems.js';
 import {words} from './localization.js';
 import {genres as releaseGenres, translations as releaseText} from '../../assets/scripts/i18n/results.js';

@@ -1,6 +1,6 @@
 import {genres, translations} from '../../assets/scripts/i18n/results.js';
-import {releaseStore as data} from '../../assets/scripts/api/public-release.js';
-import {reviewMethodKeys, v2Labels, v2Words} from '../../story/v2-words.js';
+import {releaseStore as data} from '../../assets/scripts/api/public-release.js?v=baseline-v2-20261209';
+import {reviewMethodKeys, v2Labels, v2Words} from '../../story/v2-words.js?v=baseline-v2-20261209';
 import {missingPanelReason, panelFor} from './journey-data.js';
 import {journeyChart, journeyValues} from './journey-charts.js';
 import {chapters, scenes, text, research, requiredData} from './journey-copy.js';
