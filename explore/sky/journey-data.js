@@ -67,5 +67,6 @@ export function panelFor(data, key) {
   if (!data?.release.ready) return null;
   const {version, release} = data;
   if (key === 'prologue') return {kind:'sample', value:release.sample};
+  if (release.baseline && v1Panels.has(key)) return v1Panel(release.baseline,key);
   return version === 2 ? v2Panel(release, key) : v1Panel(release, key);
 }

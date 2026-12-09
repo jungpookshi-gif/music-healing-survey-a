@@ -1,4 +1,4 @@
-import {coreSummary, releaseStore} from '../../assets/scripts/api/public-release.js?v=baseline-v2-20261209';
+import {coreSummary, releaseStore} from '../../assets/scripts/api/public-release.js?v=expanded-v2-20261209';
 
 export function createResearchData(onChange) {
   const state={release:null,status:'loading',pending:false,received:null};

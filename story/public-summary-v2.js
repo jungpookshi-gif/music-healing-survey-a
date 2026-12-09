@@ -31,6 +31,8 @@ const optionalDistributions = {
 const optionalMatrices = {durationStress:[distributions.minutes,bands]};
 const panelKeys = [...Object.keys(distributions), ...Object.keys(matrices), 'emotionalFlow','emotion','correlation'];
 const optionalPanelKeys = [...Object.keys(optionalDistributions), ...Object.keys(optionalMatrices)];
+export const publicExpansionKeys = ['purpose','frequency','ageOverview','genderOverview','cultureOverview','statusOverview','emotion'];
+export const publicExpansionSampleFloor = 30;
 const triples = ([stressLabels, genreLabels, purposeLabels]) => stressLabels.flatMap(stress =>
   genreLabels.flatMap(genre => purposeLabels.map(purpose => [stress,genre,purpose].join('|'))));
 const shape = (value, keys) => value && typeof value === 'object' && !Array.isArray(value)
@@ -60,14 +62,30 @@ export function validateV2(payload, {review = false} = {}) {
   const required = ['ok','schema','ready','sample','panels'];
   if (payload && Object.hasOwn(payload,'baseline')) {
     const baseline=payload.baseline;
-    return !review && shape(payload,[...required,'baseline'])
+    const expanded=Object.hasOwn(payload,'expandedAt');
+    const panels=payload.panels;
+    const coreValid=!review && shape(payload,[...required,'baseline',...(expanded?['expandedAt']:[])])
       && payload.ok === true && payload.schema === v2Schema
       && validResult(baseline)
       && baseline.ready === payload.ready && baseline.sample === payload.sample
       && new Set(baseline.genres.map(row=>row.key)).size === baseline.genres.length
       && (baseline.ready || !(baseline.stress.length || baseline.minutes.length || baseline.genres.length
-        || baseline.correlation !== null))
-      && shape(payload.panels,panelKeys) && Object.values(payload.panels).every(panel=>panel === null);
+        || baseline.correlation !== null));
+    if (!coreValid) return false;
+    if (!expanded) return shape(panels,panelKeys) && Object.values(panels).every(panel=>panel===null);
+    const keys=[...new Set([...panelKeys,...publicExpansionKeys])];
+    if (!payload.ready || !validDate(payload.expandedAt) || !payload.expandedAt.endsWith('T00:00:00.000Z')
+      || !shape(panels,keys)) return false;
+    return keys.every(key=>{
+      const panel=panels[key];
+      if (panel===null) return true;
+      if (!publicExpansionKeys.includes(key) || !shape(panel,['sample','rows']) || panel.sample!==publicExpansionSampleFloor) return false;
+      if (key==='emotion') return entries(panel.rows,dimensions,row=>row.label,row=>shape(row,['label','mean'])
+        && decimals(row.mean,10) && row.mean>=0 && row.mean<=10);
+      return key==='purpose'
+        ? pooledValues(panel.rows,reviewPurposeChoices)
+        : values(panel.rows,reviewDistributions[key]);
+    });
   }
   const withTimestamp = payload && Object.hasOwn(payload,'generatedAt');
   const withPeriod = payload && Object.hasOwn(payload,'period');
